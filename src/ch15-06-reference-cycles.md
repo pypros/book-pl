@@ -1,21 +1,21 @@
-## Reference Cycles Can Leak Memory
+## Cykle referencji mogą powodować wycieki pamięci
 
-Rust’s memory safety guarantees make it difficult, but not impossible, to
-accidentally create memory that is never cleaned up (known as a _memory leak_).
-Preventing memory leaks entirely is not one of Rust’s guarantees, meaning
-memory leaks are memory safe in Rust. We can see that Rust allows memory leaks
-by using `Rc<T>` and `RefCell<T>`: It’s possible to create references where
-items refer to each other in a cycle. This creates memory leaks because the
-reference count of each item in the cycle will never reach 0, and the values
-will never be dropped.
+Gwarancje bezpieczeństwa pamięci Rusta sprawiają, że jest trudno, ale nie niemożliwe,
+przypadkowo utworzyć pamięć, która nigdy nie jest czyszczona (znaną jako _wyciek pamięci_).
+Całkowite zapobieganie wyciekom pamięci nie jest jedną z gwarancji Rusta, co oznacza,
+że wycieki pamięci są bezpieczne dla pamięci w Rust. Możemy zobaczyć, że Rust pozwala na wycieki pamięci
+używając `Rc<T>` i `RefCell<T>`: Możliwe jest utworzenie referencji, gdzie
+elementy odnoszą się do siebie nawzajem w cyklu. To tworzy wycieki pamięci, ponieważ
+liczba referencji każdego elementu w cyklu nigdy nie osiągnie 0, a wartości
+nigdy nie zostaną upuszczone.
 
-### Creating a Reference Cycle
+### Tworzenie cyklu referencji
 
-Let’s look at how a reference cycle might happen and how to prevent it,
-starting with the definition of the `List` enum and a `tail` method in Listing
+Spójrzmy, jak może się zdarzyć cykl referencji i jak go zapobiec,
+zaczynając od definicji enuma `List` i metody `tail` w Listingu
 15-25.
 
-<Listing number="15-25" file-name="src/main.rs" caption="A cons list definition that holds a `RefCell<T>` so that we can modify what a `Cons` variant is referring to">
+<Listing number="15-25" file-name="src/main.rs" caption="Definicja listy cons, która przechowuje `RefCell<T>`, abyśmy mogli modyfikować, do czego odnosi się wariant `Cons`">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-25/src/main.rs:here}}
@@ -23,20 +23,20 @@ starting with the definition of the `List` enum and a `tail` method in Listing
 
 </Listing>
 
-We’re using another variation of the `List` definition from Listing 15-5. The
-second element in the `Cons` variant is now `RefCell<Rc<List>>`, meaning that
-instead of having the ability to modify the `i32` value as we did in Listing
-15-24, we want to modify the `List` value a `Cons` variant is pointing to.
-We’re also adding a `tail` method to make it convenient for us to access the
-second item if we have a `Cons` variant.
+Używamy innej wariacji definicji `List` z Listingu 15-5. Drugi
+element w wariancie `Cons` to teraz `RefCell<Rc<List>>`, co oznacza, że
+zamiast mieć możliwość modyfikowania wartości `i32`, jak zrobiliśmy w Listingu
+15-24, chcemy modyfikować wartość `List`, na którą wskazuje wariant `Cons`.
+Dodajemy również metodę `tail`, aby ułatwić nam dostęp do
+drugiego elementu, jeśli mamy wariant `Cons`.
 
-In Listing 15-26, we’re adding a `main` function that uses the definitions in
-Listing 15-25. This code creates a list in `a` and a list in `b` that points to
-the list in `a`. Then, it modifies the list in `a` to point to `b`, creating a
-reference cycle. There are `println!` statements along the way to show what the
-reference counts are at various points in this process.
+W Listingu 15-26 dodajemy funkcję `main`, która używa definicji z
+Listingu 15-25. Ten kod tworzy listę w `a` i listę w `b`, która wskazuje na
+listę w `a`. Następnie modyfikuje listę w `a`, aby wskazywała na `b`, tworząc
+cykl referencji. Są instrukcje `println!` po drodze, aby pokazać, jakie są
+liczby referencji w różnych punktach tego procesu.
 
-<Listing number="15-26" file-name="src/main.rs" caption="Creating a reference cycle of two `List` values pointing to each other">
+<Listing number="15-26" file-name="src/main.rs" caption="Tworzenie cyklu referencji dwóch wartości `List` wskazujących na siebie nawzajem">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-26/src/main.rs:here}}
@@ -44,133 +44,132 @@ reference counts are at various points in this process.
 
 </Listing>
 
-We create an `Rc<List>` instance holding a `List` value in the variable `a`
-with an initial list of `5, Nil`. We then create an `Rc<List>` instance holding
-another `List` value in the variable `b` that contains the value `10` and
-points to the list in `a`.
+Tworzymy instancję `Rc<List>` przechowującą wartość `List` w zmiennej `a`
+z początkową listą `5, Nil`. Następnie tworzymy instancję `Rc<List>` przechowującą
+inną wartość `List` w zmiennej `b`, która zawiera wartość `10` i
+wskazuje na listę w `a`.
 
-We modify `a` so that it points to `b` instead of `Nil`, creating a cycle. We
-do that by using the `tail` method to get a reference to the
-`RefCell<Rc<List>>` in `a`, which we put in the variable `link`. Then, we use
-the `borrow_mut` method on the `RefCell<Rc<List>>` to change the value inside
-from an `Rc<List>` that holds a `Nil` value to the `Rc<List>` in `b`.
+Modyfikujemy `a` tak, aby wskazywało na `b` zamiast `Nil`, tworząc cykl.
+Robimy to, używając metody `tail`, aby uzyskać referencję do
+`RefCell<Rc<List>>` w `a`, którą umieszczamy w zmiennej `link`. Następnie używamy
+metody `borrow_mut` na `RefCell<Rc<List>>`, aby zmienić wartość wewnątrz
+z `Rc<List>`, który przechowuje wartość `Nil`, na `Rc<List>` w `b`.
 
-When we run this code, keeping the last `println!` commented out for the
-moment, we’ll get this output:
+Gdy uruchomimy ten kod, zachowując ostatni `println!` zakomentowany na
+chwilę, otrzymamy to wyjście:
 
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-26/output.txt}}
 ```
 
-The reference count of the `Rc<List>` instances in both `a` and `b` is 2 after
-we change the list in `a` to point to `b`. At the end of `main`, Rust drops the
-variable `b`, which decreases the reference count of the `b` `Rc<List>`
-instance from 2 to 1. The memory that `Rc<List>` has on the heap won’t be
-dropped at this point because its reference count is 1, not 0. Then, Rust drops
-`a`, which decreases the reference count of the `a` `Rc<List>` instance from 2
-to 1 as well. This instance’s memory can’t be dropped either, because the other
-`Rc<List>` instance still refers to it. The memory allocated to the list will
-remain uncollected forever. To visualize this reference cycle, we’ve created
-the diagram in Figure 15-4.
+Liczba referencji instancji `Rc<List>` zarówno w `a`, jak i `b` wynosi 2 po
+tym, jak zmienimy listę w `a`, aby wskazywała na `b`. Na końcu `main` Rust upuszcza
+zmienną `b`, co zmniejsza liczbę referencji instancji `b` `Rc<List>`
+z 2 do 1. Pamięć, którą `Rc<List>` ma na stercie, nie zostanie
+upuszczona w tym momencie, ponieważ jej liczba referencji wynosi 1, a nie 0. Następnie Rust upuszcza
+`a`, co zmniejsza liczbę referencji instancji `a` `Rc<List>` z 2
+do 1 również. Pamięć tej instancji również nie może być upuszczona, ponieważ inna
+instancja `Rc<List>` nadal się do niej odnosi. Pamięć przydzielona do listy
+pozostanie niezbierana na zawsze. Aby zwizualizować ten cykl referencji, utworzyliśmy
+diagram na Rysunku 15-4.
 
-<img alt="A rectangle labeled 'a' that points to a rectangle containing the integer 5. A rectangle labeled 'b' that points to a rectangle containing the integer 10. The rectangle containing 5 points to the rectangle containing 10, and the rectangle containing 10 points back to the rectangle containing 5, creating a cycle." src="img/trpl15-04.svg" class="center" />
+<img alt="Cykl referencji list a i b" src="img/trpl15-04.svg" class="center" />
 
-<span class="caption">Figure 15-4: A reference cycle of lists `a` and `b`
-pointing to each other</span>
+<span class="caption">Rysunek 15-4: Cykl referencji list `a` i `b`
+wskazujących na siebie nawzajem</span>
 
-If you uncomment the last `println!` and run the program, Rust will try to
-print this cycle with `a` pointing to `b` pointing to `a` and so forth until it
-overflows the stack.
+Jeśli odkomentujemy ostatni `println!` i uruchomimy program, Rust spróbuje
+wydrukować ten cykl z `a` wskazującym na `b` wskazujące na `a` i tak dalej, aż
+przepełni stos.
 
-Compared to a real-world program, the consequences of creating a reference
-cycle in this example aren’t very dire: Right after we create the reference
-cycle, the program ends. However, if a more complex program allocated lots of
-memory in a cycle and held onto it for a long time, the program would use more
-memory than it needed and might overwhelm the system, causing it to run out of
-available memory.
+W porównaniu do programu rzeczywistego konsekwencje utworzenia cyklu referencji
+w tym przykładzie nie są bardzo poważne: Zaraz po utworzeniu cyklu referencji
+program się kończy. Jednak jeśli bardziej złożony program alokował dużo
+pamięci w cyklu i trzymał ją przez długi czas, program używałby więcej
+pamięci niż potrzebuje i mógłby przytłoczyć system, powodując wyczerpanie
+dostępnej pamięci.
 
-Creating reference cycles is not easily done, but it’s not impossible either.
-If you have `RefCell<T>` values that contain `Rc<T>` values or similar nested
-combinations of types with interior mutability and reference counting, you must
-ensure that you don’t create cycles; you can’t rely on Rust to catch them.
-Creating a reference cycle would be a logic bug in your program that you should
-use automated tests, code reviews, and other software development practices to
-minimize.
+Tworzenie cykli referencji nie jest łatwe, ale nie jest też niemożliwe.
+Jeśli masz wartości `RefCell<T>`, które zawierają wartości `Rc<T>` lub podobne zagnieżdżone
+kombinacje typów z wewnętrzną mutowalnością i zliczaniem referencji, musisz
+zapewnić, że nie tworzysz cykli; nie możesz polegać na Rust, aby je wychwycił.
+Utworzenie cyklu referencji byłoby błędem logicznym w twoim programie, który powinieneś
+minimalizować za pomocą automatycznych testów, przeglądów kodu i innych praktyk rozwoju oprogramowania.
 
-Another solution for avoiding reference cycles is reorganizing your data
-structures so that some references express ownership and some references don’t.
-As a result, you can have cycles made up of some ownership relationships and
-some non-ownership relationships, and only the ownership relationships affect
-whether or not a value can be dropped. In Listing 15-25, we always want `Cons`
-variants to own their list, so reorganizing the data structure isn’t possible.
-Let’s look at an example using graphs made up of parent nodes and child nodes
-to see when non-ownership relationships are an appropriate way to prevent
-reference cycles.
+Innym rozwiązaniem unikania cykli referencji jest reorganizacja twoich struktur
+danych tak, aby niektóre referencje wyrażały własność, a niektóre nie.
+W rezultacie możesz mieć cykle składające się z niektórych relacji własności i
+niektórych relacji nie-własności, i tylko relacje własności wpływają na
+to, czy wartość może być upuszczona. W Listingu 15-25 zawsze chcemy, aby warianty `Cons`
+posiadały swoją listę, więc reorganizacja struktury danych nie jest możliwa.
+Spójrzmy na przykład używający grafów składających się z węzłów rodzicielskich i węzłów potomnych,
+aby zobaczyć, kiedy relacje nie-własności są odpowiednim sposobem zapobiegania
+cyklom referencji.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a>
 
-### Preventing Reference Cycles Using `Weak<T>`
+### Zapobieganie cyklom referencji za pomocą `Weak<T>`
 
-So far, we’ve demonstrated that calling `Rc::clone` increases the
-`strong_count` of an `Rc<T>` instance, and an `Rc<T>` instance is only cleaned
-up if its `strong_count` is 0. You can also create a weak reference to the
-value within an `Rc<T>` instance by calling `Rc::downgrade` and passing a
-reference to the `Rc<T>`. *Strong references* are how you can share ownership
-of an `Rc<T>` instance. *Weak references* don’t express an ownership
-relationship, and their count doesn’t affect when an `Rc<T>` instance is
-cleaned up. They won’t cause a reference cycle, because any cycle involving
-some weak references will be broken once the strong reference count of values
-involved is 0.
+Do tej pory pokazaliśmy, że wywołanie `Rc::clone` zwiększa
+`strong_count` instancji `Rc<T>`, a instancja `Rc<T>` jest czyszczona
+tylko jeśli jej `strong_count` wynosi 0. Możesz również utworzyć słabą referencję do
+wartości wewnątrz instancji `Rc<T>`, wywołując `Rc::downgrade` i przekazując
+referencję do `Rc<T>`. *Silne referencje* to sposób, w jaki możesz dzielić własność
+instancji `Rc<T>`. *Słabe referencje* nie wyrażają relacji własności,
+i ich liczba nie wpływa na to, kiedy instancja `Rc<T>` jest
+czyszczona. Nie spowodują cyklu referencji, ponieważ każdy cykl obejmujący
+niektóre słabe referencje zostanie przerwany, gdy liczba silnych referencji zaangażowanych
+wartości wyniesie 0.
 
-When you call `Rc::downgrade`, you get a smart pointer of type `Weak<T>`.
-Instead of increasing the `strong_count` in the `Rc<T>` instance by 1, calling
-`Rc::downgrade` increases the `weak_count` by 1. The `Rc<T>` type uses
-`weak_count` to keep track of how many `Weak<T>` references exist, similar to
-`strong_count`. The difference is the `weak_count` doesn’t need to be 0 for the
-`Rc<T>` instance to be cleaned up.
+Gdy wywołujesz `Rc::downgrade`, otrzymujesz inteligentny wskaźnik typu `Weak<T>`.
+Zamiast zwiększać `strong_count` w instancji `Rc<T>` o 1, wywołanie
+`Rc::downgrade` zwiększa `weak_count` o 1. Typ `Rc<T>` używa
+`weak_count`, aby śledzić, ile istnieje referencji `Weak<T>`, podobnie do
+`strong_count`. Różnica polega na tym, że `weak_count` nie musi wynosić 0, aby
+instancja `Rc<T>` została wyczyszczona.
 
-Because the value that `Weak<T>` references might have been dropped, to do
-anything with the value that a `Weak<T>` is pointing to you must make sure the
-value still exists. Do this by calling the `upgrade` method on a `Weak<T>`
-instance, which will return an `Option<Rc<T>>`. You’ll get a result of `Some`
-if the `Rc<T>` value has not been dropped yet and a result of `None` if the
-`Rc<T>` value has been dropped. Because `upgrade` returns an `Option<Rc<T>>`,
-Rust will ensure that the `Some` case and the `None` case are handled, and
-there won’t be an invalid pointer.
+Ponieważ wartość, do której odnosi się `Weak<T>`, mogła zostać upuszczona, aby zrobić
+cokolwiek z wartością, na którą wskazuje `Weak<T>`, musisz upewnić się, że
+wartość nadal istnieje. Zrób to, wywołując metodę `upgrade` na instancji `Weak<T>`,
+która zwróci `Option<Rc<T>>`. Otrzymasz wynik `Some`,
+jeśli wartość `Rc<T>` nie została jeszcze upuszczona, i wynik `None`, jeśli
+wartość `Rc<T>` została upuszczona. Ponieważ `upgrade` zwraca `Option<Rc<T>>`,
+Rust zapewni, że przypadek `Some` i przypadek `None` są obsługiwane, i
+nie będzie nieprawidłowego wskaźnika.
 
-As an example, rather than using a list whose items know only about the next
-item, we’ll create a tree whose items know about their child items _and_ their
-parent items.
+Jako przykład, zamiast używać listy, której elementy znają tylko następny
+element, utworzymy drzewo, którego elementy znają swoje elementy potomne _i_ swoje
+elementy rodzicielskie.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-a-tree-data-structure-a-node-with-child-nodes"></a>
 
-#### Creating a Tree Data Structure
+#### Tworzenie struktury danych drzewa
 
-To start, we’ll build a tree with nodes that know about their child nodes.
-We’ll create a struct named `Node` that holds its own `i32` value as well as
-references to its child `Node` values:
+Na początek zbudujemy drzewo z węzłami, które znają swoje węzły potomne.
+Utworzymy strukturę o nazwie `Node`, która przechowuje własną wartość `i32`, a także
+referencje do swoich wartości potomnych `Node`:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-27/src/main.rs:here}}
 ```
 
-We want a `Node` to own its children, and we want to share that ownership with
-variables so that we can access each `Node` in the tree directly. To do this,
-we define the `Vec<T>` items to be values of type `Rc<Node>`. We also want to
-modify which nodes are children of another node, so we have a `RefCell<T>` in
-`children` around the `Vec<Rc<Node>>`.
+Chcemy, aby `Node` posiadał swoje dzieci, i chcemy dzielić tę własność ze
+zmiennymi, abyśmy mogli uzyskać bezpośredni dostęp do każdego `Node` w drzewie. Aby to zrobić,
+definiujemy elementy `Vec<T>` jako wartości typu `Rc<Node>`. Chcemy również
+modyfikować, które węzły są dziećmi innego węzła, więc mamy `RefCell<T>` w
+`children` wokół `Vec<Rc<Node>>`.
 
-Next, we’ll use our struct definition and create one `Node` instance named
-`leaf` with the value `3` and no children, and another instance named `branch`
-with the value `5` and `leaf` as one of its children, as shown in Listing 15-27.
+Następnie użyjemy naszej definicji struktury i utworzymy jedną instancję `Node` o nazwie
+`leaf` z wartością `3` i bez dzieci, oraz inną instancję o nazwie `branch`
+z wartością `5` i `leaf` jako jednym z jej dzieci, jak pokazano w Listingu 15-27.
 
-<Listing number="15-27" file-name="src/main.rs" caption="Creating a `leaf` node with no children and a `branch` node with `leaf` as one of its children">
+<Listing number="15-27" file-name="src/main.rs" caption="Tworzenie węzła `leaf` bez dzieci i węzła `branch` z `leaf` jako jednym z jego dzieci">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-27/src/main.rs:there}}
@@ -178,42 +177,42 @@ with the value `5` and `leaf` as one of its children, as shown in Listing 15-27.
 
 </Listing>
 
-We clone the `Rc<Node>` in `leaf` and store that in `branch`, meaning the
-`Node` in `leaf` now has two owners: `leaf` and `branch`. We can get from
-`branch` to `leaf` through `branch.children`, but there’s no way to get from
-`leaf` to `branch`. The reason is that `leaf` has no reference to `branch` and
-doesn’t know they’re related. We want `leaf` to know that `branch` is its
-parent. We’ll do that next.
+Klonujemy `Rc<Node>` w `leaf` i przechowujemy to w `branch`, co oznacza, że
+`Node` w `leaf` ma teraz dwóch właścicieli: `leaf` i `branch`. Możemy przejść z
+`branch` do `leaf` przez `branch.children`, ale nie ma sposobu, aby przejść z
+`leaf` do `branch`. Powodem jest to, że `leaf` nie ma referencji do `branch` i
+nie wie, że są powiązane. Chcemy, aby `leaf` wiedział, że `branch` jest jego
+rodzicem. Zrobimy to dalej.
 
-#### Adding a Reference from a Child to Its Parent
+#### Dodawanie referencji od dziecka do jego rodzica
 
-To make the child node aware of its parent, we need to add a `parent` field to
-our `Node` struct definition. The trouble is in deciding what the type of
-`parent` should be. We know it can’t contain an `Rc<T>`, because that would
-create a reference cycle with `leaf.parent` pointing to `branch` and
-`branch.children` pointing to `leaf`, which would cause their `strong_count`
-values to never be 0.
+Aby węzeł potomny był świadomy swojego rodzica, musimy dodać pole `parent` do
+naszej definicji struktury `Node`. Problem polega na decyzji, jaki powinien być typ
+`parent`. Wiemy, że nie może zawierać `Rc<T>`, ponieważ to stworzyłoby
+cykl referencji z `leaf.parent` wskazującym na `branch` i
+`branch.children` wskazującym na `leaf`, co spowodowałoby, że ich wartości `strong_count`
+nigdy nie byłyby 0.
 
-Thinking about the relationships another way, a parent node should own its
-children: If a parent node is dropped, its child nodes should be dropped as
-well. However, a child should not own its parent: If we drop a child node, the
-parent should still exist. This is a case for weak references!
+Myśląc o relacjach w inny sposób, węzeł rodzicielski powinien posiadać swoje
+dzieci: Jeśli węzeł rodzicielski jest upuszczany, jego węzły potomne powinny być również upuszczone.
+Jednak dziecko nie powinno posiadać swojego rodzica: Jeśli upuścimy węzeł potomny,
+rodzic powinien nadal istnieć. To jest przypadek dla słabych referencji!
 
-So, instead of `Rc<T>`, we’ll make the type of `parent` use `Weak<T>`,
-specifically a `RefCell<Weak<Node>>`. Now our `Node` struct definition looks
-like this:
+Więc zamiast `Rc<T>` uczynimy typ `parent` używającym `Weak<T>`,
+konkretnie `RefCell<Weak<Node>>`. Teraz nasza definicja struktury `Node` wygląda
+tak:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-28/src/main.rs:here}}
 ```
 
-A node will be able to refer to its parent node but doesn’t own its parent. In
-Listing 15-28, we update `main` to use this new definition so that the `leaf`
-node will have a way to refer to its parent, `branch`.
+Węzeł będzie mógł odwoływać się do swojego węzła rodzicielskiego, ale nie posiada swojego rodzica. W
+Listingu 15-28 aktualizujemy `main`, aby używać tej nowej definicji, aby węzeł `leaf`
+miał sposób odwoływania się do swojego rodzica, `branch`.
 
-<Listing number="15-28" file-name="src/main.rs" caption="A `leaf` node with a weak reference to its parent node, `branch`">
+<Listing number="15-28" file-name="src/main.rs" caption="Węzeł `leaf` ze słabą referencją do swojego węzła rodzicielskiego, `branch`">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-28/src/main.rs:there}}
@@ -221,30 +220,30 @@ node will have a way to refer to its parent, `branch`.
 
 </Listing>
 
-Creating the `leaf` node looks similar to Listing 15-27 with the exception of
-the `parent` field: `leaf` starts out without a parent, so we create a new,
-empty `Weak<Node>` reference instance.
+Tworzenie węzła `leaf` wygląda podobnie do Listingu 15-27 z wyjątkiem
+pola `parent`: `leaf` zaczyna się bez rodzica, więc tworzymy nową,
+pustą instancję referencji `Weak<Node>`.
 
-At this point, when we try to get a reference to the parent of `leaf` by using
-the `upgrade` method, we get a `None` value. We see this in the output from the
-first `println!` statement:
+W tym momencie, gdy próbujemy uzyskać referencję do rodzica `leaf` używając
+metody `upgrade`, otrzymujemy wartość `None`. Widzimy to w wyjściu z
+pierwszej instrukcji `println!`:
 
 ```text
 leaf parent = None
 ```
 
-When we create the `branch` node, it will also have a new `Weak<Node>`
-reference in the `parent` field because `branch` doesn’t have a parent node. We
-still have `leaf` as one of the children of `branch`. Once we have the `Node`
-instance in `branch`, we can modify `leaf` to give it a `Weak<Node>` reference
-to its parent. We use the `borrow_mut` method on the `RefCell<Weak<Node>>` in
-the `parent` field of `leaf`, and then we use the `Rc::downgrade` function to
-create a `Weak<Node>` reference to `branch` from the `Rc<Node>` in `branch`.
+Gdy tworzymy węzeł `branch`, będzie również miał nową referencję `Weak<Node>`
+w polu `parent`, ponieważ `branch` nie ma węzła rodzicielskiego.
+Nadal mamy `leaf` jako jedno z dzieci `branch`. Gdy mamy instancję `Node`
+w `branch`, możemy zmodyfikować `leaf`, aby dać mu referencję `Weak<Node>`
+do jego rodzica. Używamy metody `borrow_mut` na `RefCell<Weak<Node>>` w
+polu `parent` `leaf`, a następnie używamy funkcji `Rc::downgrade`, aby
+utworzyć referencję `Weak<Node>` do `branch` z `Rc<Node>` w `branch`.
 
-When we print the parent of `leaf` again, this time we’ll get a `Some` variant
-holding `branch`: Now `leaf` can access its parent! When we print `leaf`, we
-also avoid the cycle that eventually ended in a stack overflow like we had in
-Listing 15-26; the `Weak<Node>` references are printed as `(Weak)`:
+Gdy drukujemy rodzica `leaf` ponownie, tym razem otrzymamy wariant `Some`
+przechowujący `branch`: Teraz `leaf` może uzyskać dostęp do swojego rodzica! Gdy drukujemy `leaf`,
+również unikamy cyklu, który ostatecznie zakończył się przepełnieniem stosu, jak mieliśmy w
+Listingu 15-26; referencje `Weak<Node>` są drukowane jako `(Weak)`:
 
 ```text
 leaf parent = Some(Node { value: 5, parent: RefCell { value: (Weak) },
@@ -252,19 +251,19 @@ children: RefCell { value: [Node { value: 3, parent: RefCell { value: (Weak) },
 children: RefCell { value: [] } }] } })
 ```
 
-The lack of infinite output indicates that this code didn’t create a reference
-cycle. We can also tell this by looking at the values we get from calling
-`Rc::strong_count` and `Rc::weak_count`.
+Brak nieskończonego wyjścia wskazuje, że ten kod nie utworzył cyklu referencji.
+Możemy również to stwierdzić, patrząc na wartości, które otrzymujemy z wywołania
+`Rc::strong_count` i `Rc::weak_count`.
 
-#### Visualizing Changes to `strong_count` and `weak_count`
+#### Wizualizacja zmian `strong_count` i `weak_count`
 
-Let’s look at how the `strong_count` and `weak_count` values of the `Rc<Node>`
-instances change by creating a new inner scope and moving the creation of
-`branch` into that scope. By doing so, we can see what happens when `branch` is
-created and then dropped when it goes out of scope. The modifications are shown
-in Listing 15-29.
+Spójrzmy, jak wartości `strong_count` i `weak_count` instancji `Rc<Node>`
+zmieniają się przez utworzenie nowego wewnętrznego zakresu i przeniesienie utworzenia
+`branch` do tego zakresu. Dzięki temu możemy zobaczyć, co się dzieje, gdy `branch` jest
+tworzony, a następnie upuszczany, gdy wychodzi poza zakres. Modyfikacje są pokazane
+w Listingu 15-29.
 
-<Listing number="15-29" file-name="src/main.rs" caption="Creating `branch` in an inner scope and examining strong and weak reference counts">
+<Listing number="15-29" file-name="src/main.rs" caption="Tworzenie `branch` w wewnętrznym zakresie i badanie liczb silnych i słabych referencji">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-29/src/main.rs:here}}
@@ -272,52 +271,52 @@ in Listing 15-29.
 
 </Listing>
 
-After `leaf` is created, its `Rc<Node>` has a strong count of 1 and a weak
-count of 0. In the inner scope, we create `branch` and associate it with
-`leaf`, at which point when we print the counts, the `Rc<Node>` in `branch`
-will have a strong count of 1 and a weak count of 1 (for `leaf.parent` pointing
-to `branch` with a `Weak<Node>`). When we print the counts in `leaf`, we’ll see
-it will have a strong count of 2 because `branch` now has a clone of the
-`Rc<Node>` of `leaf` stored in `branch.children` but will still have a weak
-count of 0.
+Po utworzeniu `leaf` jego `Rc<Node>` ma silną liczbę 1 i słabą
+liczbę 0. W wewnętrznym zakresie tworzymy `branch` i kojarzymy go z
+`leaf`, w którym to momencie, gdy drukujemy liczby, `Rc<Node>` w `branch`
+będzie miał silną liczbę 1 i słabą liczbę 1 (dla `leaf.parent` wskazującego
+na `branch` z `Weak<Node>`). Gdy drukujemy liczby w `leaf`, zobaczymy,
+że będzie miał silną liczbę 2, ponieważ `branch` ma teraz klon
+`Rc<Node>` `leaf` przechowywany w `branch.children`, ale nadal będzie miał słabą
+liczbę 0.
 
-When the inner scope ends, `branch` goes out of scope and the strong count of
-the `Rc<Node>` decreases to 0, so its `Node` is dropped. The weak count of 1
-from `leaf.parent` has no bearing on whether or not `Node` is dropped, so we
-don’t get any memory leaks!
+Gdy wewnętrzny zakres się kończy, `branch` wychodzi poza zakres, a silna liczba
+`Rc<Node>` zmniejsza się do 0, więc jego `Node` jest upuszczany. Słaba liczba 1
+z `leaf.parent` nie ma wpływu na to, czy `Node` jest upuszczany, więc
+nie otrzymujemy żadnych wycieków pamięci!
 
-If we try to access the parent of `leaf` after the end of the scope, we’ll get
-`None` again. At the end of the program, the `Rc<Node>` in `leaf` has a strong
-count of 1 and a weak count of 0 because the variable `leaf` is now the only
-reference to the `Rc<Node>` again.
+Jeśli spróbujemy uzyskać dostęp do rodzica `leaf` po zakończeniu zakresu, otrzymamy
+ponownie `None`. Na końcu programu `Rc<Node>` w `leaf` ma silną
+liczbę 1 i słabą liczbę 0, ponieważ zmienna `leaf` jest teraz jedyną
+referencją do `Rc<Node>` ponownie.
 
-All of the logic that manages the counts and value dropping is built into
-`Rc<T>` and `Weak<T>` and their implementations of the `Drop` trait. By
-specifying that the relationship from a child to its parent should be a
-`Weak<T>` reference in the definition of `Node`, you’re able to have parent
-nodes point to child nodes and vice versa without creating a reference cycle
-and memory leaks.
+Cała logika, która zarządza licznikami i upuszczaniem wartości, jest wbudowana w
+`Rc<T>` i `Weak<T>` oraz ich implementacje cechy `Drop`. Przez
+określenie, że relacja od dziecka do jego rodzica powinna być
+referencją `Weak<T>` w definicji `Node`, możesz mieć węzły rodzicielskie
+wskazujące na węzły potomne i odwrotnie bez tworzenia cyklu referencji
+i wycieków pamięci.
 
-## Summary
+## Podsumowanie
 
-This chapter covered how to use smart pointers to make different guarantees and
-trade-offs from those Rust makes by default with regular references. The
-`Box<T>` type has a known size and points to data allocated on the heap. The
-`Rc<T>` type keeps track of the number of references to data on the heap so
-that the data can have multiple owners. The `RefCell<T>` type with its interior
-mutability gives us a type that we can use when we need an immutable type but
-need to change an inner value of that type; it also enforces the borrowing
-rules at runtime instead of at compile time.
+Ten rozdział omówił, jak używać inteligentnych wskaźników do tworzenia różnych gwarancji i
+kompromisów od tych, które Rust tworzy domyślnie ze zwykłymi referencjami.
+Typ `Box<T>` ma znany rozmiar i wskazuje na dane alokowane na stercie.
+Typ `Rc<T>` śledzi liczbę referencji do danych na stercie, aby
+dane mogły mieć wielu właścicieli. Typ `RefCell<T>` z jego wewnętrzną
+mutowalnością daje nam typ, którego możemy użyć, gdy potrzebujemy niemutowalnego typu, ale
+musimy zmienić wewnętrzną wartość tego typu; wymusza również zasady
+pożyczania w czasie wykonania zamiast w czasie kompilacji.
 
-Also discussed were the `Deref` and `Drop` traits, which enable a lot of the
-functionality of smart pointers. We explored reference cycles that can cause
-memory leaks and how to prevent them using `Weak<T>`.
+Omówiliśmy również cechy `Deref` i `Drop`, które umożliwiają wiele
+funkcjonalności inteligentnych wskaźników. Zbadaliśmy cykle referencji, które mogą powodować
+wycieki pamięci i jak im zapobiegać używając `Weak<T>`.
 
-If this chapter has piqued your interest and you want to implement your own
-smart pointers, check out [“The Rustonomicon”][nomicon] for more useful
-information.
+Jeśli ten rozdział wzbudził twoje zainteresowanie i chcesz zaimplementować własne
+inteligentne wskaźniki, sprawdź ["The Rustonomicon"][nomicon] dla bardziej użytecznych
+informacji.
 
-Next, we’ll talk about concurrency in Rust. You’ll even learn about a few new
-smart pointers.
+Następnie porozmawiamy o współbieżności w Rust. Dowiesz się nawet o kilku nowych
+inteligentnych wskaźnikach.
 
 [nomicon]: ../nomicon/index.html

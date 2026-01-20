@@ -1,49 +1,49 @@
-# Fearless Concurrency
+# Nieustraszona współbieżność
 
-Handling concurrent programming safely and efficiently is another of Rust’s
-major goals. _Concurrent programming_, in which different parts of a program
-execute independently, and _parallel programming_, in which different parts of
-a program execute at the same time, are becoming increasingly important as more
-computers take advantage of their multiple processors. Historically,
-programming in these contexts has been difficult and error-prone. Rust hopes to
-change that.
+Bezpieczna i wydajna obsługa programowania współbieżnego to kolejny z głównych
+celów Rusta. _Programowanie współbieżne_, w którym różne części programu
+wykonują się niezależnie, i _programowanie równoległe_, w którym różne części
+programu wykonują się w tym samym czasie, stają się coraz ważniejsze, gdy więcej
+komputerów wykorzystuje swoje wiele procesorów. Historycznie
+programowanie w tych kontekstach było trudne i podatne na błędy. Rust ma nadzieję
+to zmienić.
 
-Initially, the Rust team thought that ensuring memory safety and preventing
-concurrency problems were two separate challenges to be solved with different
-methods. Over time, the team discovered that the ownership and type systems are
-a powerful set of tools to help manage memory safety _and_ concurrency
-problems! By leveraging ownership and type checking, many concurrency errors
-are compile-time errors in Rust rather than runtime errors. Therefore, rather
-than making you spend lots of time trying to reproduce the exact circumstances
-under which a runtime concurrency bug occurs, incorrect code will refuse to
-compile and present an error explaining the problem. As a result, you can fix
-your code while you’re working on it rather than potentially after it has been
-shipped to production. We’ve nicknamed this aspect of Rust _fearless
-concurrency_. Fearless concurrency allows you to write code that is free of
-subtle bugs and is easy to refactor without introducing new bugs.
+Początkowo zespół Rusta myślał, że zapewnienie bezpieczeństwa pamięci i zapobieganie
+problemom współbieżności to dwa oddzielne wyzwania do rozwiązania różnymi
+metodami. Z czasem zespół odkrył, że systemy własności i typów są
+potężnym zestawem narzędzi pomagających zarządzać bezpieczeństwem pamięci _i_ problemami
+współbieżności! Wykorzystując własność i sprawdzanie typów, wiele błędów współbieżności
+to błędy czasu kompilacji w Rust, a nie błędy czasu wykonania. Dlatego zamiast
+zmuszać cię do spędzania dużo czasu na próbach odtworzenia dokładnych okoliczności,
+w których występuje błąd współbieżności w czasie wykonania, niepoprawny kod odmówi
+kompilacji i przedstawi błąd wyjaśniający problem. W rezultacie możesz naprawić
+swój kod podczas pracy nad nim, a nie potencjalnie po tym, jak został
+wysłany do produkcji. Nazwaliśmy ten aspekt Rusta _nieustraszoną
+współbieżnością_. Nieustraszona współbieżność pozwala pisać kod wolny od
+subtelnych błędów i łatwy do refaktoryzacji bez wprowadzania nowych błędów.
 
-> Note: For simplicity’s sake, we’ll refer to many of the problems as
-> _concurrent_ rather than being more precise by saying _concurrent and/or
-> parallel_. For this chapter, please mentally substitute _concurrent and/or
-> parallel_ whenever we use _concurrent_. In the next chapter, where the
-> distinction matters more, we’ll be more specific.
+> Uwaga: Dla uproszczenia będziemy odnosić się do wielu problemów jako
+> _współbieżnych_, zamiast być bardziej precyzyjnymi, mówiąc _współbieżnych i/lub
+> równoległych_. W tym rozdziale proszę mentalnie zastępować _współbieżne i/lub
+> równoległe_ za każdym razem, gdy używamy _współbieżne_. W następnym rozdziale, gdzie
+> rozróżnienie ma większe znaczenie, będziemy bardziej precyzyjni.
 
-Many languages are dogmatic about the solutions they offer for handling
-concurrent problems. For example, Erlang has elegant functionality for
-message-passing concurrency but has only obscure ways to share state between
-threads. Supporting only a subset of possible solutions is a reasonable
-strategy for higher-level languages because a higher-level language promises
-benefits from giving up some control to gain abstractions. However, lower-level
-languages are expected to provide the solution with the best performance in any
-given situation and have fewer abstractions over the hardware. Therefore, Rust
-offers a variety of tools for modeling problems in whatever way is appropriate
-for your situation and requirements.
+Wiele języków jest dogmatycznych co do rozwiązań, które oferują do obsługi
+problemów współbieżnych. Na przykład Erlang ma elegancką funkcjonalność dla
+współbieżności opartej na przekazywaniu wiadomości, ale ma tylko niejasne sposoby dzielenia stanu między
+wątkami. Wspieranie tylko podzbioru możliwych rozwiązań jest rozsądną
+strategią dla języków wyższego poziomu, ponieważ język wyższego poziomu obiecuje
+korzyści z rezygnacji z pewnej kontroli w celu uzyskania abstrakcji. Jednak języki niższego poziomu
+oczekuje się, że zapewnią rozwiązanie o najlepszej wydajności w każdej
+danej sytuacji i mają mniej abstrakcji nad sprzętem. Dlatego Rust
+oferuje różnorodność narzędzi do modelowania problemów w sposób odpowiedni
+dla twojej sytuacji i wymagań.
 
-Here are the topics we’ll cover in this chapter:
+Oto tematy, które omówimy w tym rozdziale:
 
-- How to create threads to run multiple pieces of code at the same time
-- _Message-passing_ concurrency, where channels send messages between threads
-- _Shared-state_ concurrency, where multiple threads have access to some piece
-  of data
-- The `Sync` and `Send` traits, which extend Rust’s concurrency guarantees to
-  user-defined types as well as types provided by the standard library
+- Jak tworzyć wątki do uruchamiania wielu fragmentów kodu w tym samym czasie
+- Współbieżność oparta na _przekazywaniu wiadomości_, gdzie kanały wysyłają wiadomości między wątkami
+- Współbieżność oparta na _współdzielonym stanie_, gdzie wiele wątków ma dostęp do jakiegoś fragmentu
+  danych
+- Cechy `Sync` i `Send`, które rozszerzają gwarancje współbieżności Rusta na
+  typy zdefiniowane przez użytkownika, a także typy dostarczone przez bibliotekę standardową

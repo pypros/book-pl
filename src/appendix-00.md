@@ -1,4 +1,4 @@
-# Appendix
+# Dodatek
 
-The following sections contain reference material you may find useful in your
-Rust journey.
+Poniższe sekcje zawierają materiały referencyjne, które mogą być przydatne w
+twojej podróży z Rustem.

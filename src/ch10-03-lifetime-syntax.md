@@ -1,37 +1,37 @@
-## Validating References with Lifetimes
+## Walidacja referencji za pomocą czasów życia
 
-Lifetimes are another kind of generic that we’ve already been using. Rather
-than ensuring that a type has the behavior we want, lifetimes ensure that
-references are valid as long as we need them to be.
+Czasy życia to kolejny rodzaj generyków, których już używaliśmy. Zamiast
+zapewniać, że typ ma zachowanie, którego chcemy, czasy życia zapewniają, że
+referencje są poprawne tak długo, jak ich potrzebujemy.
 
-One detail we didn’t discuss in the [“References and
-Borrowing”][references-and-borrowing]<!-- ignore --> section in Chapter 4 is
-that every reference in Rust has a lifetime, which is the scope for which
-that reference is valid. Most of the time, lifetimes are implicit and inferred,
-just like most of the time, types are inferred. We are only required to
-annotate types when multiple types are possible. In a similar way, we must
-annotate lifetimes when the lifetimes of references could be related in a few
-different ways. Rust requires us to annotate the relationships using generic
-lifetime parameters to ensure that the actual references used at runtime will
-definitely be valid.
+Jeden szczegół, którego nie omówiliśmy w sekcji ["Referencje i
+pożyczanie"][references-and-borrowing]<!-- ignore --> w Rozdziale 4, to
+że każda referencja w Rust ma czas życia, który jest zakresem, dla którego
+ta referencja jest poprawna. Przez większość czasu czasy życia są niejawne i wnioskowane,
+tak jak przez większość czasu typy są wnioskowane. Musimy tylko
+adnotować typy, gdy możliwe jest wiele typów. W podobny sposób musimy
+adnotować czasy życia, gdy czasy życia referencji mogą być powiązane na kilka
+różnych sposobów. Rust wymaga od nas adnotowania relacji używając generycznych
+parametrów czasów życia, aby zapewnić, że rzeczywiste referencje używane w czasie wykonania będą
+definitywnie poprawne.
 
-Annotating lifetimes is not even a concept most other programming languages
-have, so this is going to feel unfamiliar. Although we won’t cover lifetimes in
-their entirety in this chapter, we’ll discuss common ways you might encounter
-lifetime syntax so that you can get comfortable with the concept.
+Adnotowanie czasów życia nie jest nawet koncepcją, którą ma większość innych języków programowania,
+więc będzie to wydawać się nieznane. Chociaż nie omówimy czasów życia w
+całości w tym rozdziale, omówimy powszechne sposoby, w jakie możesz napotkać
+składnię czasów życia, abyś mógł oswoić się z koncepcją.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="preventing-dangling-references-with-lifetimes"></a>
 
-### Dangling References
+### Wiszące referencje
 
-The main aim of lifetimes is to prevent dangling references, which, if they
-were allowed to exist, would cause a program to reference data other than the
-data it’s intended to reference. Consider the program in Listing 10-16, which
-has an outer scope and an inner scope.
+Głównym celem czasów życia jest zapobieganie wiszącym referencjom, które, gdyby
+mogły istnieć, spowodowałyby, że program odwoływałby się do danych innych niż
+dane, do których ma się odwoływać. Rozważ program w Listingu 10-16, który
+ma zakres zewnętrzny i zakres wewnętrzny.
 
-<Listing number="10-16" caption="An attempt to use a reference whose value has gone out of scope">
+<Listing number="10-16" caption="Próba użycia referencji, której wartość wyszła poza zakres">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/src/main.rs}}
@@ -39,39 +39,39 @@ has an outer scope and an inner scope.
 
 </Listing>
 
-> Note: The examples in Listings 10-16, 10-17, and 10-23 declare variables
-> without giving them an initial value, so the variable name exists in the outer
-> scope. At first glance, this might appear to be in conflict with Rust having
-> no null values. However, if we try to use a variable before giving it a value,
-> we’ll get a compile-time error, which shows that indeed Rust does not allow
-> null values.
+> Uwaga: Przykłady w Listingach 10-16, 10-17 i 10-23 deklarują zmienne
+> bez nadawania im wartości początkowej, więc nazwa zmiennej istnieje w zakresie zewnętrznym.
+> Na pierwszy rzut oka może się to wydawać sprzeczne z tym, że Rust nie ma
+> wartości null. Jednak jeśli spróbujemy użyć zmiennej przed nadaniem jej wartości,
+> otrzymamy błąd w czasie kompilacji, co pokazuje, że rzeczywiście Rust nie pozwala na
+> wartości null.
 
-The outer scope declares a variable named `r` with no initial value, and the
-inner scope declares a variable named `x` with the initial value of `5`. Inside
-the inner scope, we attempt to set the value of `r` as a reference to `x`.
-Then, the inner scope ends, and we attempt to print the value in `r`. This code
-won’t compile, because the value that `r` is referring to has gone out of scope
-before we try to use it. Here is the error message:
+Zakres zewnętrzny deklaruje zmienną o nazwie `r` bez wartości początkowej, a
+zakres wewnętrzny deklaruje zmienną o nazwie `x` z wartością początkową `5`. Wewnątrz
+zakresu wewnętrznego próbujemy ustawić wartość `r` jako referencję do `x`.
+Następnie zakres wewnętrzny się kończy i próbujemy wypisać wartość w `r`. Ten kod
+się nie skompiluje, ponieważ wartość, do której odnosi się `r`, wyszła poza zakres
+zanim spróbujemy jej użyć. Oto komunikat błędu:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/output.txt}}
 ```
 
-The error message says that the variable `x` “does not live long enough.” The
-reason is that `x` will be out of scope when the inner scope ends on line 7.
-But `r` is still valid for the outer scope; because its scope is larger, we say
-that it “lives longer.” If Rust allowed this code to work, `r` would be
-referencing memory that was deallocated when `x` went out of scope, and
-anything we tried to do with `r` wouldn’t work correctly. So, how does Rust
-determine that this code is invalid? It uses a borrow checker.
+Komunikat błędu mówi, że zmienna `x` "nie żyje wystarczająco długo". Powodem
+jest to, że `x` będzie poza zakresem, gdy zakres wewnętrzny zakończy się w linii 7.
+Ale `r` jest nadal poprawne dla zakresu zewnętrznego; ponieważ jego zakres jest większy, mówimy,
+że "żyje dłużej". Gdyby Rust pozwolił na działanie tego kodu, `r` odwoływałoby się
+do pamięci, która została zwolniona, gdy `x` wyszło poza zakres, i
+cokolwiek próbowalibyśmy zrobić z `r`, nie działałoby poprawnie. Jak więc Rust
+określa, że ten kod jest niepoprawny? Używa sprawdzacza pożyczek.
 
-### The Borrow Checker
+### Sprawdzacz pożyczek
 
-The Rust compiler has a _borrow checker_ that compares scopes to determine
-whether all borrows are valid. Listing 10-17 shows the same code as Listing
-10-16 but with annotations showing the lifetimes of the variables.
+Kompilator Rusta ma _sprawdzacz pożyczek_, który porównuje zakresy, aby określić,
+czy wszystkie pożyczenia są poprawne. Listing 10-17 pokazuje ten sam kod co Listing
+10-16, ale z adnotacjami pokazującymi czasy życia zmiennych.
 
-<Listing number="10-17" caption="Annotations of the lifetimes of `r` and `x`, named `'a` and `'b`, respectively">
+<Listing number="10-17" caption="Adnotacje czasów życia `r` i `x`, nazwane odpowiednio `'a` i `'b`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-17/src/main.rs}}
@@ -79,17 +79,17 @@ whether all borrows are valid. Listing 10-17 shows the same code as Listing
 
 </Listing>
 
-Here, we’ve annotated the lifetime of `r` with `'a` and the lifetime of `x`
-with `'b`. As you can see, the inner `'b` block is much smaller than the outer
-`'a` lifetime block. At compile time, Rust compares the size of the two
-lifetimes and sees that `r` has a lifetime of `'a` but that it refers to memory
-with a lifetime of `'b`. The program is rejected because `'b` is shorter than
-`'a`: The subject of the reference doesn’t live as long as the reference.
+Tutaj zaadnotowaliśmy czas życia `r` jako `'a`, a czas życia `x`
+jako `'b`. Jak widać, wewnętrzny blok `'b` jest znacznie mniejszy niż zewnętrzny
+blok czasu życia `'a`. W czasie kompilacji Rust porównuje rozmiar dwóch
+czasów życia i widzi, że `r` ma czas życia `'a`, ale odnosi się do pamięci
+z czasem życia `'b`. Program jest odrzucany, ponieważ `'b` jest krótsze niż
+`'a`: Przedmiot referencji nie żyje tak długo, jak referencja.
 
-Listing 10-18 fixes the code so that it doesn’t have a dangling reference and
-it compiles without any errors.
+Listing 10-18 naprawia kod tak, aby nie miał wiszących referencji i
+kompiluje się bez błędów.
 
-<Listing number="10-18" caption="A valid reference because the data has a longer lifetime than the reference">
+<Listing number="10-18" caption="Poprawna referencja, ponieważ dane mają dłuższy czas życia niż referencja">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-18/src/main.rs}}
@@ -97,22 +97,22 @@ it compiles without any errors.
 
 </Listing>
 
-Here, `x` has the lifetime `'b`, which in this case is larger than `'a`. This
-means `r` can reference `x` because Rust knows that the reference in `r` will
-always be valid while `x` is valid.
+Tutaj `x` ma czas życia `'b`, który w tym przypadku jest większy niż `'a`. To
+oznacza, że `r` może odwoływać się do `x`, ponieważ Rust wie, że referencja w `r` będzie
+zawsze poprawna, gdy `x` jest poprawne.
 
-Now that you know where the lifetimes of references are and how Rust analyzes
-lifetimes to ensure that references will always be valid, let’s explore generic
-lifetimes in function parameters and return values.
+Teraz, gdy wiesz, gdzie są czasy życia referencji i jak Rust analizuje
+czasy życia, aby zapewnić, że referencje będą zawsze poprawne, zbadajmy generyczne
+czasy życia w parametrach funkcji i wartościach zwracanych.
 
-### Generic Lifetimes in Functions
+### Generyczne czasy życia w funkcjach
 
-We’ll write a function that returns the longer of two string slices. This
-function will take two string slices and return a single string slice. After
-we’ve implemented the `longest` function, the code in Listing 10-19 should
-print `The longest string is abcd`.
+Napiszemy funkcję, która zwraca dłuższy z dwóch wycinków ciągów. Ta
+funkcja przyjmie dwa wycinki ciągów i zwróci pojedynczy wycinek ciągu. Po
+zaimplementowaniu funkcji `longest` kod w Listingu 10-19 powinien
+wypisać `The longest string is abcd`.
 
-<Listing number="10-19" file-name="src/main.rs" caption="A `main` function that calls the `longest` function to find the longer of two string slices">
+<Listing number="10-19" file-name="src/main.rs" caption="Funkcja `main`, która wywołuje funkcję `longest`, aby znaleźć dłuższy z dwóch wycinków ciągów">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-19/src/main.rs}}
@@ -120,17 +120,17 @@ print `The longest string is abcd`.
 
 </Listing>
 
-Note that we want the function to take string slices, which are references,
-rather than strings, because we don’t want the `longest` function to take
-ownership of its parameters. Refer to [“String Slices as
-Parameters”][string-slices-as-parameters]<!-- ignore --> in Chapter 4 for more
-discussion about why the parameters we use in Listing 10-19 are the ones we
-want.
+Zauważ, że chcemy, aby funkcja przyjmowała wycinki ciągów, które są referencjami,
+a nie ciągi, ponieważ nie chcemy, aby funkcja `longest` przejmowała
+własność swoich parametrów. Odwołaj się do ["Wycinki ciągów jako
+parametry"][string-slices-as-parameters]<!-- ignore --> w Rozdziale 4, aby uzyskać więcej
+dyskusji o tym, dlaczego parametry, których używamy w Listingu 10-19, są tymi, których
+chcemy.
 
-If we try to implement the `longest` function as shown in Listing 10-20, it
-won’t compile.
+Jeśli spróbujemy zaimplementować funkcję `longest`, jak pokazano w Listingu 10-20,
+nie skompiluje się.
 
-<Listing number="10-20" file-name="src/main.rs" caption="An implementation of the `longest` function that returns the longer of two string slices but does not yet compile">
+<Listing number="10-20" file-name="src/main.rs" caption="Implementacja funkcji `longest`, która zwraca dłuższy z dwóch wycinków ciągów, ale jeszcze się nie kompiluje">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/src/main.rs:here}}
@@ -138,75 +138,75 @@ won’t compile.
 
 </Listing>
 
-Instead, we get the following error that talks about lifetimes:
+Zamiast tego otrzymujemy następujący błąd mówiący o czasach życia:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/output.txt}}
 ```
 
-The help text reveals that the return type needs a generic lifetime parameter
-on it because Rust can’t tell whether the reference being returned refers to
-`x` or `y`. Actually, we don’t know either, because the `if` block in the body
-of this function returns a reference to `x` and the `else` block returns a
-reference to `y`!
+Tekst pomocy ujawnia, że typ zwracany potrzebuje generycznego parametru czasu życia,
+ponieważ Rust nie może stwierdzić, czy zwracana referencja odnosi się do
+`x`, czy `y`. W rzeczywistości my też nie wiemy, ponieważ blok `if` w ciele
+tej funkcji zwraca referencję do `x`, a blok `else` zwraca
+referencję do `y`!
 
-When we’re defining this function, we don’t know the concrete values that will
-be passed into this function, so we don’t know whether the `if` case or the
-`else` case will execute. We also don’t know the concrete lifetimes of the
-references that will be passed in, so we can’t look at the scopes as we did in
-Listings 10-17 and 10-18 to determine whether the reference we return will
-always be valid. The borrow checker can’t determine this either, because it
-doesn’t know how the lifetimes of `x` and `y` relate to the lifetime of the
-return value. To fix this error, we’ll add generic lifetime parameters that
-define the relationship between the references so that the borrow checker can
-perform its analysis.
+Gdy definiujemy tę funkcję, nie znamy konkretnych wartości, które będą
+przekazane do tej funkcji, więc nie wiemy, czy przypadek `if`, czy
+przypadek `else` zostanie wykonany. Nie znamy również konkretnych czasów życia
+referencji, które będą przekazane, więc nie możemy spojrzeć na zakresy, jak zrobiliśmy w
+Listingach 10-17 i 10-18, aby określić, czy referencja, którą zwracamy, będzie
+zawsze poprawna. Sprawdzacz pożyczek również nie może tego określić, ponieważ
+nie wie, jak czasy życia `x` i `y` odnoszą się do czasu życia
+wartości zwracanej. Aby naprawić ten błąd, dodamy generyczne parametry czasów życia, które
+definiują relację między referencjami, aby sprawdzacz pożyczek mógł
+przeprowadzić swoją analizę.
 
-### Lifetime Annotation Syntax
+### Składnia adnotacji czasów życia
 
-Lifetime annotations don’t change how long any of the references live. Rather,
-they describe the relationships of the lifetimes of multiple references to each
-other without affecting the lifetimes. Just as functions can accept any type
-when the signature specifies a generic type parameter, functions can accept
-references with any lifetime by specifying a generic lifetime parameter.
+Adnotacje czasów życia nie zmieniają tego, jak długo żyją referencje. Raczej
+opisują relacje czasów życia wielu referencji względem siebie
+bez wpływania na czasy życia. Tak jak funkcje mogą akceptować dowolny typ,
+gdy sygnatura określa generyczny parametr typu, funkcje mogą akceptować
+referencje z dowolnym czasem życia przez określenie generycznego parametru czasu życia.
 
-Lifetime annotations have a slightly unusual syntax: The names of lifetime
-parameters must start with an apostrophe (`'`) and are usually all lowercase
-and very short, like generic types. Most people use the name `'a` for the first
-lifetime annotation. We place lifetime parameter annotations after the `&` of a
-reference, using a space to separate the annotation from the reference’s type.
+Adnotacje czasów życia mają nieco niezwykłą składnię: Nazwy parametrów
+czasów życia muszą zaczynać się od apostrofu (`'`) i są zwykle małymi literami
+i bardzo krótkie, jak typy generyczne. Większość ludzi używa nazwy `'a` dla pierwszej
+adnotacji czasu życia. Umieszczamy adnotacje parametrów czasów życia po `&`
+referencji, używając spacji do oddzielenia adnotacji od typu referencji.
 
-Here are some examples—a reference to an `i32` without a lifetime parameter, a
-reference to an `i32` that has a lifetime parameter named `'a`, and a mutable
-reference to an `i32` that also has the lifetime `'a`:
+Oto kilka przykładów—referencja do `i32` bez parametru czasu życia,
+referencja do `i32`, która ma parametr czasu życia o nazwie `'a`, i mutowalna
+referencja do `i32`, która również ma czas życia `'a`:
 
 ```rust,ignore
-&i32        // a reference
-&'a i32     // a reference with an explicit lifetime
-&'a mut i32 // a mutable reference with an explicit lifetime
+&i32        // referencja
+&'a i32     // referencja z jawnym czasem życia
+&'a mut i32 // mutowalna referencja z jawnym czasem życia
 ```
 
-One lifetime annotation by itself doesn’t have much meaning, because the
-annotations are meant to tell Rust how generic lifetime parameters of multiple
-references relate to each other. Let’s examine how the lifetime annotations
-relate to each other in the context of the `longest` function.
+Jedna adnotacja czasu życia sama w sobie nie ma dużego znaczenia, ponieważ
+adnotacje mają na celu powiedzieć Rustowi, jak generyczne parametry czasów życia wielu
+referencji odnoszą się do siebie nawzajem. Zbadajmy, jak adnotacje czasów życia
+odnoszą się do siebie w kontekście funkcji `longest`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-function-signatures"></a>
 
-### In Function Signatures
+### W sygnaturach funkcji
 
-To use lifetime annotations in function signatures, we need to declare the
-generic lifetime parameters inside angle brackets between the function name and
-the parameter list, just as we did with generic type parameters.
+Aby używać adnotacji czasów życia w sygnaturach funkcji, musimy zadeklarować
+generyczne parametry czasów życia wewnątrz nawiasów kątowych między nazwą funkcji a
+listą parametrów, tak jak zrobiliśmy z generycznymi parametrami typu.
 
-We want the signature to express the following constraint: The returned
-reference will be valid as long as both of the parameters are valid. This is
-the relationship between lifetimes of the parameters and the return value.
-We’ll name the lifetime `'a` and then add it to each reference, as shown in
-Listing 10-21.
+Chcemy, aby sygnatura wyrażała następujące ograniczenie: Zwrócona
+referencja będzie poprawna tak długo, jak oba parametry są poprawne. To jest
+relacja między czasami życia parametrów a wartością zwracaną.
+Nazwiemy czas życia `'a`, a następnie dodamy go do każdej referencji, jak pokazano w
+Listingu 10-21.
 
-<Listing number="10-21" file-name="src/main.rs" caption="The `longest` function definition specifying that all the references in the signature must have the same lifetime `'a`">
+<Listing number="10-21" file-name="src/main.rs" caption="Definicja funkcji `longest` określająca, że wszystkie referencje w sygnaturze muszą mieć ten sam czas życia `'a`">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-21/src/main.rs:here}}
@@ -214,49 +214,49 @@ Listing 10-21.
 
 </Listing>
 
-This code should compile and produce the result we want when we use it with the
-`main` function in Listing 10-19.
+Ten kod powinien się skompilować i wyprodukować wynik, którego chcemy, gdy użyjemy go z
+funkcją `main` w Listingu 10-19.
 
-The function signature now tells Rust that for some lifetime `'a`, the function
-takes two parameters, both of which are string slices that live at least as
-long as lifetime `'a`. The function signature also tells Rust that the string
-slice returned from the function will live at least as long as lifetime `'a`.
-In practice, it means that the lifetime of the reference returned by the
-`longest` function is the same as the smaller of the lifetimes of the values
-referred to by the function arguments. These relationships are what we want
-Rust to use when analyzing this code.
+Sygnatura funkcji teraz mówi Rustowi, że dla pewnego czasu życia `'a` funkcja
+przyjmuje dwa parametry, z których oba są wycinkami ciągów, które żyją co najmniej tak
+długo, jak czas życia `'a`. Sygnatura funkcji mówi również Rustowi, że wycinek ciągu
+zwrócony z funkcji będzie żył co najmniej tak długo, jak czas życia `'a`.
+W praktyce oznacza to, że czas życia referencji zwróconej przez
+funkcję `longest` jest taki sam jak mniejszy z czasów życia wartości,
+do których odnoszą się argumenty funkcji. Te relacje to to, czego chcemy,
+aby Rust używał podczas analizowania tego kodu.
 
-Remember, when we specify the lifetime parameters in this function signature,
-we’re not changing the lifetimes of any values passed in or returned. Rather,
-we’re specifying that the borrow checker should reject any values that don’t
-adhere to these constraints. Note that the `longest` function doesn’t need to
-know exactly how long `x` and `y` will live, only that some scope can be
-substituted for `'a` that will satisfy this signature.
+Pamiętaj, że gdy określamy parametry czasów życia w tej sygnaturze funkcji,
+nie zmieniamy czasów życia żadnych wartości przekazanych lub zwróconych. Raczej
+określamy, że sprawdzacz pożyczek powinien odrzucić wszelkie wartości, które nie
+przestrzegają tych ograniczeń. Zauważ, że funkcja `longest` nie musi
+wiedzieć dokładnie, jak długo `x` i `y` będą żyły, tylko że jakiś zakres może być
+podstawiony za `'a`, który spełni tę sygnaturę.
 
-When annotating lifetimes in functions, the annotations go in the function
-signature, not in the function body. The lifetime annotations become part of
-the contract of the function, much like the types in the signature. Having
-function signatures contain the lifetime contract means the analysis the Rust
-compiler does can be simpler. If there’s a problem with the way a function is
-annotated or the way it is called, the compiler errors can point to the part of
-our code and the constraints more precisely. If, instead, the Rust compiler
-made more inferences about what we intended the relationships of the lifetimes
-to be, the compiler might only be able to point to a use of our code many steps
-away from the cause of the problem.
+Gdy adnotujemy czasy życia w funkcjach, adnotacje idą w sygnaturze
+funkcji, a nie w ciele funkcji. Adnotacje czasów życia stają się częścią
+kontraktu funkcji, podobnie jak typy w sygnaturze. Posiadanie
+sygnatur funkcji zawierających kontrakt czasu życia oznacza, że analiza, którą wykonuje
+kompilator Rusta, może być prostsza. Jeśli jest problem ze sposobem, w jaki funkcja jest
+adnotowana lub sposobem, w jaki jest wywoływana, błędy kompilatora mogą wskazać na część
+naszego kodu i ograniczenia bardziej precyzyjnie. Gdyby zamiast tego kompilator Rusta
+robił więcej wniosków o to, jakie zamierzaliśmy relacje czasów życia,
+kompilator mógłby tylko wskazać na użycie naszego kodu wiele kroków
+od przyczyny problemu.
 
-When we pass concrete references to `longest`, the concrete lifetime that is
-substituted for `'a` is the part of the scope of `x` that overlaps with the
-scope of `y`. In other words, the generic lifetime `'a` will get the concrete
-lifetime that is equal to the smaller of the lifetimes of `x` and `y`. Because
-we’ve annotated the returned reference with the same lifetime parameter `'a`,
-the returned reference will also be valid for the length of the smaller of the
-lifetimes of `x` and `y`.
+Gdy przekazujemy konkretne referencje do `longest`, konkretny czas życia, który jest
+podstawiony za `'a`, to część zakresu `x`, która nakłada się z
+zakresem `y`. Innymi słowy, generyczny czas życia `'a` otrzyma konkretny
+czas życia równy mniejszemu z czasów życia `x` i `y`. Ponieważ
+zaadnotowaliśmy zwróconą referencję tym samym parametrem czasu życia `'a`,
+zwrócona referencja będzie również poprawna przez długość mniejszego z
+czasów życia `x` i `y`.
 
-Let’s look at how the lifetime annotations restrict the `longest` function by
-passing in references that have different concrete lifetimes. Listing 10-22 is
-a straightforward example.
+Przyjrzyjmy się, jak adnotacje czasów życia ograniczają funkcję `longest` przez
+przekazanie referencji, które mają różne konkretne czasy życia. Listing 10-22 jest
+prostym przykładem.
 
-<Listing number="10-22" file-name="src/main.rs" caption="Using the `longest` function with references to `String` values that have different concrete lifetimes">
+<Listing number="10-22" file-name="src/main.rs" caption="Używanie funkcji `longest` z referencjami do wartości `String`, które mają różne konkretne czasy życia">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-22/src/main.rs:here}}
@@ -264,21 +264,21 @@ a straightforward example.
 
 </Listing>
 
-In this example, `string1` is valid until the end of the outer scope, `string2`
-is valid until the end of the inner scope, and `result` references something
-that is valid until the end of the inner scope. Run this code and you’ll see
-that the borrow checker approves; it will compile and print `The longest string
+W tym przykładzie `string1` jest poprawne do końca zakresu zewnętrznego, `string2`
+jest poprawne do końca zakresu wewnętrznego, a `result` odnosi się do czegoś,
+co jest poprawne do końca zakresu wewnętrznego. Uruchom ten kod, a zobaczysz,
+że sprawdzacz pożyczek zatwierdza; skompiluje się i wypisze `The longest string
 is long string is long`.
 
-Next, let’s try an example that shows that the lifetime of the reference in
-`result` must be the smaller lifetime of the two arguments. We’ll move the
-declaration of the `result` variable outside the inner scope but leave the
-assignment of the value to the `result` variable inside the scope with
-`string2`. Then, we’ll move the `println!` that uses `result` to outside the
-inner scope, after the inner scope has ended. The code in Listing 10-23 will
-not compile.
+Następnie spróbujmy przykładu, który pokazuje, że czas życia referencji w
+`result` musi być mniejszym czasem życia z dwóch argumentów. Przeniesiemy
+deklarację zmiennej `result` poza zakres wewnętrzny, ale zostawimy
+przypisanie wartości do zmiennej `result` wewnątrz zakresu z
+`string2`. Następnie przeniesiemy `println!`, które używa `result`, na zewnątrz
+zakresu wewnętrznego, po zakończeniu zakresu wewnętrznego. Kod w Listingu 10-23
+nie skompiluje się.
 
-<Listing number="10-23" file-name="src/main.rs" caption="Attempting to use `result` after `string2` has gone out of scope">
+<Listing number="10-23" file-name="src/main.rs" caption="Próba użycia `result` po tym, jak `string2` wyszło poza zakres">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/src/main.rs:here}}
@@ -286,42 +286,42 @@ not compile.
 
 </Listing>
 
-When we try to compile this code, we get this error:
+Gdy próbujemy skompilować ten kod, otrzymujemy ten błąd:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/output.txt}}
 ```
 
-The error shows that for `result` to be valid for the `println!` statement,
-`string2` would need to be valid until the end of the outer scope. Rust knows
-this because we annotated the lifetimes of the function parameters and return
-values using the same lifetime parameter `'a`.
+Błąd pokazuje, że aby `result` było poprawne dla instrukcji `println!`,
+`string2` musiałoby być poprawne do końca zakresu zewnętrznego. Rust wie
+o tym, ponieważ zaadnotowaliśmy czasy życia parametrów funkcji i wartości
+zwracanych używając tego samego parametru czasu życia `'a`.
 
-As humans, we can look at this code and see that `string1` is longer than
-`string2`, and therefore, `result` will contain a reference to `string1`.
-Because `string1` has not gone out of scope yet, a reference to `string1` will
-still be valid for the `println!` statement. However, the compiler can’t see
-that the reference is valid in this case. We’ve told Rust that the lifetime of
-the reference returned by the `longest` function is the same as the smaller of
-the lifetimes of the references passed in. Therefore, the borrow checker
-disallows the code in Listing 10-23 as possibly having an invalid reference.
+Jako ludzie możemy spojrzeć na ten kod i zobaczyć, że `string1` jest dłuższe niż
+`string2`, a zatem `result` będzie zawierało referencję do `string1`.
+Ponieważ `string1` jeszcze nie wyszło poza zakres, referencja do `string1` będzie
+nadal poprawna dla instrukcji `println!`. Jednak kompilator nie może zobaczyć,
+że referencja jest poprawna w tym przypadku. Powiedzieliśmy Rustowi, że czas życia
+referencji zwróconej przez funkcję `longest` jest taki sam jak mniejszy z
+czasów życia przekazanych referencji. Dlatego sprawdzacz pożyczek
+nie zezwala na kod w Listingu 10-23 jako potencjalnie mający niepoprawną referencję.
 
-Try designing more experiments that vary the values and lifetimes of the
-references passed in to the `longest` function and how the returned reference
-is used. Make hypotheses about whether or not your experiments will pass the
-borrow checker before you compile; then, check to see if you’re right!
+Spróbuj zaprojektować więcej eksperymentów, które zmieniają wartości i czasy życia
+referencji przekazanych do funkcji `longest` i sposób, w jaki zwrócona referencja
+jest używana. Postaw hipotezy o tym, czy twoje eksperymenty przejdą przez
+sprawdzacz pożyczek przed kompilacją; następnie sprawdź, czy masz rację!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="thinking-in-terms-of-lifetimes"></a>
 
-### Relationships
+### Relacje
 
-The way in which you need to specify lifetime parameters depends on what your
-function is doing. For example, if we changed the implementation of the
-`longest` function to always return the first parameter rather than the longest
-string slice, we wouldn’t need to specify a lifetime on the `y` parameter. The
-following code will compile:
+Sposób, w jaki musisz określić parametry czasów życia, zależy od tego, co robi twoja
+funkcja. Na przykład, gdybyśmy zmienili implementację funkcji
+`longest`, aby zawsze zwracała pierwszy parametr zamiast najdłuższego
+wycinka ciągu, nie musielibyśmy określać czasu życia dla parametru `y`.
+Następujący kod się skompiluje:
 
 <Listing file-name="src/main.rs">
 
@@ -331,17 +331,17 @@ following code will compile:
 
 </Listing>
 
-We’ve specified a lifetime parameter `'a` for the parameter `x` and the return
-type, but not for the parameter `y`, because the lifetime of `y` does not have
-any relationship with the lifetime of `x` or the return value.
+Określiliśmy parametr czasu życia `'a` dla parametru `x` i typu zwracanego,
+ale nie dla parametru `y`, ponieważ czas życia `y` nie ma
+żadnej relacji z czasem życia `x` lub wartością zwracaną.
 
-When returning a reference from a function, the lifetime parameter for the
-return type needs to match the lifetime parameter for one of the parameters. If
-the reference returned does _not_ refer to one of the parameters, it must refer
-to a value created within this function. However, this would be a dangling
-reference because the value will go out of scope at the end of the function.
-Consider this attempted implementation of the `longest` function that won’t
-compile:
+Gdy zwracamy referencję z funkcji, parametr czasu życia dla
+typu zwracanego musi pasować do parametru czasu życia jednego z parametrów. Jeśli
+zwrócona referencja _nie_ odnosi się do jednego z parametrów, musi odnosić się
+do wartości utworzonej wewnątrz tej funkcji. Jednak byłaby to wisząca
+referencja, ponieważ wartość wyjdzie poza zakres na końcu funkcji.
+Rozważ tę próbę implementacji funkcji `longest`, która się nie
+skompiluje:
 
 <Listing file-name="src/main.rs">
 
@@ -351,40 +351,40 @@ compile:
 
 </Listing>
 
-Here, even though we’ve specified a lifetime parameter `'a` for the return
-type, this implementation will fail to compile because the return value
-lifetime is not related to the lifetime of the parameters at all. Here is the
-error message we get:
+Tutaj, mimo że określiliśmy parametr czasu życia `'a` dla typu zwracanego,
+ta implementacja nie skompiluje się, ponieważ czas życia wartości zwracanej
+nie jest w ogóle powiązany z czasem życia parametrów. Oto
+komunikat błędu, który otrzymujemy:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-09-unrelated-lifetime/output.txt}}
 ```
 
-The problem is that `result` goes out of scope and gets cleaned up at the end
-of the `longest` function. We’re also trying to return a reference to `result`
-from the function. There is no way we can specify lifetime parameters that
-would change the dangling reference, and Rust won’t let us create a dangling
-reference. In this case, the best fix would be to return an owned data type
-rather than a reference so that the calling function is then responsible for
-cleaning up the value.
+Problem polega na tym, że `result` wychodzi poza zakres i jest czyszczony na końcu
+funkcji `longest`. Próbujemy również zwrócić referencję do `result`
+z funkcji. Nie ma sposobu, abyśmy mogli określić parametry czasów życia, które
+zmieniłyby wiszącą referencję, a Rust nie pozwoli nam utworzyć wiszących
+referencji. W tym przypadku najlepszym rozwiązaniem byłoby zwrócenie posiadanego typu danych
+zamiast referencji, aby funkcja wywołująca była wtedy odpowiedzialna za
+czyszczenie wartości.
 
-Ultimately, lifetime syntax is about connecting the lifetimes of various
-parameters and return values of functions. Once they’re connected, Rust has
-enough information to allow memory-safe operations and disallow operations that
-would create dangling pointers or otherwise violate memory safety.
+Ostatecznie składnia czasów życia polega na łączeniu czasów życia różnych
+parametrów i wartości zwracanych funkcji. Gdy są połączone, Rust ma
+wystarczające informacje, aby zezwolić na operacje bezpieczne dla pamięci i nie zezwolić na operacje, które
+utworzyłyby wiszące wskaźniki lub w inny sposób naruszyłyby bezpieczeństwo pamięci.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-struct-definitions"></a>
 
-### In Struct Definitions
+### W definicjach struktur
 
-So far, the structs we’ve defined all hold owned types. We can define structs
-to hold references, but in that case, we would need to add a lifetime
-annotation on every reference in the struct’s definition. Listing 10-24 has a
-struct named `ImportantExcerpt` that holds a string slice.
+Do tej pory wszystkie struktury, które zdefiniowaliśmy, przechowują posiadane typy. Możemy definiować struktury,
+aby przechowywały referencje, ale w tym przypadku musielibyśmy dodać adnotację
+czasu życia do każdej referencji w definicji struktury. Listing 10-24 ma
+strukturę o nazwie `ImportantExcerpt`, która przechowuje wycinek ciągu.
 
-<Listing number="10-24" file-name="src/main.rs" caption="A struct that holds a reference, requiring a lifetime annotation">
+<Listing number="10-24" file-name="src/main.rs" caption="Struktura, która przechowuje referencję, wymagająca adnotacji czasu życia">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-24/src/main.rs}}
@@ -392,28 +392,28 @@ struct named `ImportantExcerpt` that holds a string slice.
 
 </Listing>
 
-This struct has the single field `part` that holds a string slice, which is a
-reference. As with generic data types, we declare the name of the generic
-lifetime parameter inside angle brackets after the name of the struct so that
-we can use the lifetime parameter in the body of the struct definition. This
-annotation means an instance of `ImportantExcerpt` can’t outlive the reference
-it holds in its `part` field.
+Ta struktura ma pojedyncze pole `part`, które przechowuje wycinek ciągu, który jest
+referencją. Podobnie jak w przypadku generycznych typów danych, deklarujemy nazwę generycznego
+parametru czasu życia wewnątrz nawiasów kątowych po nazwie struktury, abyśmy
+mogli użyć parametru czasu życia w ciele definicji struktury. Ta
+adnotacja oznacza, że instancja `ImportantExcerpt` nie może przeżyć referencji,
+którą przechowuje w swoim polu `part`.
 
-The `main` function here creates an instance of the `ImportantExcerpt` struct
-that holds a reference to the first sentence of the `String` owned by the
-variable `novel`. The data in `novel` exists before the `ImportantExcerpt`
-instance is created. In addition, `novel` doesn’t go out of scope until after
-the `ImportantExcerpt` goes out of scope, so the reference in the
-`ImportantExcerpt` instance is valid.
+Funkcja `main` tutaj tworzy instancję struktury `ImportantExcerpt`,
+która przechowuje referencję do pierwszego zdania `String` posiadanego przez
+zmienną `novel`. Dane w `novel` istnieją przed utworzeniem instancji
+`ImportantExcerpt`. Dodatkowo `novel` nie wychodzi poza zakres, dopóki
+`ImportantExcerpt` nie wyjdzie poza zakres, więc referencja w
+instancji `ImportantExcerpt` jest poprawna.
 
-### Lifetime Elision
+### Elizja czasów życia
 
-You’ve learned that every reference has a lifetime and that you need to specify
-lifetime parameters for functions or structs that use references. However, we
-had a function in Listing 4-9, shown again in Listing 10-25, that compiled
-without lifetime annotations.
+Nauczyłeś się, że każda referencja ma czas życia i że musisz określić
+parametry czasów życia dla funkcji lub struktur, które używają referencji. Jednak
+mieliśmy funkcję w Listingu 4-9, pokazaną ponownie w Listingu 10-25, która skompilowała się
+bez adnotacji czasów życia.
 
-<Listing number="10-25" file-name="src/lib.rs" caption="A function we defined in Listing 4-9 that compiled without lifetime annotations, even though the parameter and return type are references">
+<Listing number="10-25" file-name="src/lib.rs" caption="Funkcja, którą zdefiniowaliśmy w Listingu 4-9, która skompilowała się bez adnotacji czasów życia, mimo że parametr i typ zwracany są referencjami">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-25/src/main.rs:here}}
@@ -421,221 +421,221 @@ without lifetime annotations.
 
 </Listing>
 
-The reason this function compiles without lifetime annotations is historical:
-In early versions (pre-1.0) of Rust, this code wouldn’t have compiled, because
-every reference needed an explicit lifetime. At that time, the function
-signature would have been written like this:
+Powodem, dla którego ta funkcja kompiluje się bez adnotacji czasów życia, jest historia:
+We wczesnych wersjach (przed 1.0) Rusta ten kod nie skompilowałby się, ponieważ
+każda referencja potrzebowała jawnego czasu życia. W tamtym czasie sygnatura
+funkcji byłaby napisana tak:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-After writing a lot of Rust code, the Rust team found that Rust programmers
-were entering the same lifetime annotations over and over in particular
-situations. These situations were predictable and followed a few deterministic
-patterns. The developers programmed these patterns into the compiler’s code so
-that the borrow checker could infer the lifetimes in these situations and
-wouldn’t need explicit annotations.
+Po napisaniu dużej ilości kodu Rusta zespół Rusta odkrył, że programiści Rusta
+wprowadzali te same adnotacje czasów życia w kółko w określonych
+sytuacjach. Te sytuacje były przewidywalne i podążały za kilkoma deterministycznymi
+wzorcami. Deweloperzy zaprogramowali te wzorce w kodzie kompilatora, aby
+sprawdzacz pożyczek mógł wnioskować czasy życia w tych sytuacjach i
+nie potrzebował jawnych adnotacji.
 
-This piece of Rust history is relevant because it’s possible that more
-deterministic patterns will emerge and be added to the compiler. In the future,
-even fewer lifetime annotations might be required.
+Ten fragment historii Rusta jest istotny, ponieważ możliwe jest, że więcej
+deterministycznych wzorców pojawi się i zostanie dodanych do kompilatora. W przyszłości
+może być wymaganych jeszcze mniej adnotacji czasów życia.
 
-The patterns programmed into Rust’s analysis of references are called the
-_lifetime elision rules_. These aren’t rules for programmers to follow; they’re
-a set of particular cases that the compiler will consider, and if your code
-fits these cases, you don’t need to write the lifetimes explicitly.
+Wzorce zaprogramowane w analizie referencji Rusta nazywane są
+_regułami elizji czasów życia_. Nie są to reguły, których programiści muszą przestrzegać;
+to zestaw szczególnych przypadków, które kompilator rozważy, a jeśli twój kod
+pasuje do tych przypadków, nie musisz pisać czasów życia jawnie.
 
-The elision rules don’t provide full inference. If there is still ambiguity
-about what lifetimes the references have after Rust applies the rules, the
-compiler won’t guess what the lifetime of the remaining references should be.
-Instead of guessing, the compiler will give you an error that you can resolve
-by adding the lifetime annotations.
+Reguły elizji nie zapewniają pełnego wnioskowania. Jeśli nadal istnieje niejednoznaczność
+co do tego, jakie czasy życia mają referencje po zastosowaniu reguł przez Rusta,
+kompilator nie zgadnie, jaki powinien być czas życia pozostałych referencji.
+Zamiast zgadywać, kompilator da ci błąd, który możesz rozwiązać
+przez dodanie adnotacji czasów życia.
 
-Lifetimes on function or method parameters are called _input lifetimes_, and
-lifetimes on return values are called _output lifetimes_.
+Czasy życia parametrów funkcji lub metody nazywane są _czasami życia wejściowymi_, a
+czasy życia wartości zwracanych nazywane są _czasami życia wyjściowymi_.
 
-The compiler uses three rules to figure out the lifetimes of the references
-when there aren’t explicit annotations. The first rule applies to input
-lifetimes, and the second and third rules apply to output lifetimes. If the
-compiler gets to the end of the three rules and there are still references for
-which it can’t figure out lifetimes, the compiler will stop with an error.
-These rules apply to `fn` definitions as well as `impl` blocks.
+Kompilator używa trzech reguł, aby ustalić czasy życia referencji,
+gdy nie ma jawnych adnotacji. Pierwsza reguła dotyczy czasów życia
+wejściowych, a druga i trzecia reguła dotyczą czasów życia wyjściowych. Jeśli
+kompilator dojdzie do końca trzech reguł i nadal są referencje, dla
+których nie może ustalić czasów życia, kompilator zatrzyma się z błędem.
+Te reguły dotyczą definicji `fn`, a także bloków `impl`.
 
-The first rule is that the compiler assigns a lifetime parameter to each
-parameter that’s a reference. In other words, a function with one parameter
-gets one lifetime parameter: `fn foo<'a>(x: &'a i32)`; a function with two
-parameters gets two separate lifetime parameters: `fn foo<'a, 'b>(x: &'a i32,
-y: &'b i32)`; and so on.
+Pierwsza reguła mówi, że kompilator przypisuje parametr czasu życia każdemu
+parametrowi, który jest referencją. Innymi słowy, funkcja z jednym parametrem
+otrzymuje jeden parametr czasu życia: `fn foo<'a>(x: &'a i32)`; funkcja z dwoma
+parametrami otrzymuje dwa oddzielne parametry czasów życia: `fn foo<'a, 'b>(x: &'a i32,
+y: &'b i32)`; i tak dalej.
 
-The second rule is that, if there is exactly one input lifetime parameter, that
-lifetime is assigned to all output lifetime parameters: `fn foo<'a>(x: &'a i32)
+Druga reguła mówi, że jeśli jest dokładnie jeden parametr czasu życia wejściowego, ten
+czas życia jest przypisywany do wszystkich parametrów czasu życia wyjściowego: `fn foo<'a>(x: &'a i32)
 -> &'a i32`.
 
-The third rule is that, if there are multiple input lifetime parameters, but
-one of them is `&self` or `&mut self` because this is a method, the lifetime of
-`self` is assigned to all output lifetime parameters. This third rule makes
-methods much nicer to read and write because fewer symbols are necessary.
+Trzecia reguła mówi, że jeśli jest wiele parametrów czasu życia wejściowego, ale
+jeden z nich to `&self` lub `&mut self`, ponieważ jest to metoda, czas życia
+`self` jest przypisywany do wszystkich parametrów czasu życia wyjściowego. Ta trzecia reguła sprawia,
+że metody są znacznie przyjemniejsze do czytania i pisania, ponieważ potrzeba mniej symboli.
 
-Let’s pretend we’re the compiler. We’ll apply these rules to figure out the
-lifetimes of the references in the signature of the `first_word` function in
-Listing 10-25. The signature starts without any lifetimes associated with the
-references:
+Udawajmy, że jesteśmy kompilatorem. Zastosujemy te reguły, aby ustalić
+czasy życia referencji w sygnaturze funkcji `first_word` w
+Listingu 10-25. Sygnatura zaczyna się bez żadnych czasów życia powiązanych z
+referencjami:
 
 ```rust,ignore
 fn first_word(s: &str) -> &str {
 ```
 
-Then, the compiler applies the first rule, which specifies that each parameter
-gets its own lifetime. We’ll call it `'a` as usual, so now the signature is
-this:
+Następnie kompilator stosuje pierwszą regułę, która określa, że każdy parametr
+otrzymuje własny czas życia. Nazwiemy go `'a` jak zwykle, więc teraz sygnatura to:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &str {
 ```
 
-The second rule applies because there is exactly one input lifetime. The second
-rule specifies that the lifetime of the one input parameter gets assigned to
-the output lifetime, so the signature is now this:
+Druga reguła ma zastosowanie, ponieważ jest dokładnie jeden czas życia wejściowy. Druga
+reguła określa, że czas życia jednego parametru wejściowego jest przypisywany do
+czasu życia wyjściowego, więc sygnatura jest teraz taka:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-Now all the references in this function signature have lifetimes, and the
-compiler can continue its analysis without needing the programmer to annotate
-the lifetimes in this function signature.
+Teraz wszystkie referencje w tej sygnaturze funkcji mają czasy życia, a
+kompilator może kontynuować swoją analizę bez potrzeby, aby programista adnotował
+czasy życia w tej sygnaturze funkcji.
 
-Let’s look at another example, this time using the `longest` function that had
-no lifetime parameters when we started working with it in Listing 10-20:
+Przyjrzyjmy się innemu przykładowi, tym razem używając funkcji `longest`, która nie miała
+parametrów czasów życia, gdy zaczęliśmy z nią pracować w Listingu 10-20:
 
 ```rust,ignore
 fn longest(x: &str, y: &str) -> &str {
 ```
 
-Let’s apply the first rule: Each parameter gets its own lifetime. This time we
-have two parameters instead of one, so we have two lifetimes:
+Zastosujmy pierwszą regułę: Każdy parametr otrzymuje własny czas życia. Tym razem mamy
+dwa parametry zamiast jednego, więc mamy dwa czasy życia:
 
 ```rust,ignore
 fn longest<'a, 'b>(x: &'a str, y: &'b str) -> &str {
 ```
 
-You can see that the second rule doesn’t apply, because there is more than one
-input lifetime. The third rule doesn’t apply either, because `longest` is a
-function rather than a method, so none of the parameters are `self`. After
-working through all three rules, we still haven’t figured out what the return
-type’s lifetime is. This is why we got an error trying to compile the code in
-Listing 10-20: The compiler worked through the lifetime elision rules but still
-couldn’t figure out all the lifetimes of the references in the signature.
+Widzisz, że druga reguła nie ma zastosowania, ponieważ jest więcej niż jeden
+czas życia wejściowy. Trzecia reguła również nie ma zastosowania, ponieważ `longest` jest
+funkcją, a nie metodą, więc żaden z parametrów nie jest `self`. Po
+przejściu przez wszystkie trzy reguły nadal nie ustaliliśmy, jaki jest czas życia
+typu zwracanego. Dlatego otrzymaliśmy błąd próbując skompilować kod w
+Listingu 10-20: Kompilator przeszedł przez reguły elizji czasów życia, ale nadal
+nie mógł ustalić wszystkich czasów życia referencji w sygnaturze.
 
-Because the third rule really only applies in method signatures, we’ll look at
-lifetimes in that context next to see why the third rule means we don’t have to
-annotate lifetimes in method signatures very often.
+Ponieważ trzecia reguła naprawdę ma zastosowanie tylko w sygnaturach metod, przyjrzymy się
+czasom życia w tym kontekście dalej, aby zobaczyć, dlaczego trzecia reguła oznacza, że nie musimy
+adnotować czasów życia w sygnaturach metod bardzo często.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-method-definitions"></a>
 
-### In Method Definitions
+### W definicjach metod
 
-When we implement methods on a struct with lifetimes, we use the same syntax as
-that of generic type parameters, as shown in Listing 10-11. Where we declare
-and use the lifetime parameters depends on whether they’re related to the
-struct fields or the method parameters and return values.
+Gdy implementujemy metody na strukturze z czasami życia, używamy tej samej składni co
+w przypadku generycznych parametrów typu, jak pokazano w Listingu 10-11. Gdzie deklarujemy
+i używamy parametrów czasów życia, zależy od tego, czy są powiązane z
+polami struktury, czy z parametrami metody i wartościami zwracanymi.
 
-Lifetime names for struct fields always need to be declared after the `impl`
-keyword and then used after the struct’s name because those lifetimes are part
-of the struct’s type.
+Nazwy czasów życia dla pól struktury zawsze muszą być deklarowane po słowie kluczowym `impl`,
+a następnie używane po nazwie struktury, ponieważ te czasy życia są częścią
+typu struktury.
 
-In method signatures inside the `impl` block, references might be tied to the
-lifetime of references in the struct’s fields, or they might be independent. In
-addition, the lifetime elision rules often make it so that lifetime annotations
-aren’t necessary in method signatures. Let’s look at some examples using the
-struct named `ImportantExcerpt` that we defined in Listing 10-24.
+W sygnaturach metod wewnątrz bloku `impl` referencje mogą być powiązane z
+czasem życia referencji w polach struktury lub mogą być niezależne.
+Dodatkowo reguły elizji czasów życia często sprawiają, że adnotacje czasów życia
+nie są konieczne w sygnaturach metod. Przyjrzyjmy się kilku przykładom używając
+struktury o nazwie `ImportantExcerpt`, którą zdefiniowaliśmy w Listingu 10-24.
 
-First, we’ll use a method named `level` whose only parameter is a reference to
-`self` and whose return value is an `i32`, which is not a reference to anything:
+Najpierw użyjemy metody o nazwie `level`, której jedynym parametrem jest referencja do
+`self`, a której wartością zwracaną jest `i32`, który nie jest referencją do niczego:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:1st}}
 ```
 
-The lifetime parameter declaration after `impl` and its use after the type name
-are required, but because of the first elision rule, we’re not required to
-annotate the lifetime of the reference to `self`.
+Deklaracja parametru czasu życia po `impl` i jego użycie po nazwie typu
+są wymagane, ale ze względu na pierwszą regułę elizji nie musimy
+adnotować czasu życia referencji do `self`.
 
-Here is an example where the third lifetime elision rule applies:
+Oto przykład, gdzie ma zastosowanie trzecia reguła elizji czasów życia:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:3rd}}
 ```
 
-There are two input lifetimes, so Rust applies the first lifetime elision rule
-and gives both `&self` and `announcement` their own lifetimes. Then, because
-one of the parameters is `&self`, the return type gets the lifetime of `&self`,
-and all lifetimes have been accounted for.
+Są dwa czasy życia wejściowe, więc Rust stosuje pierwszą regułę elizji czasów życia
+i daje zarówno `&self`, jak i `announcement` własne czasy życia. Następnie, ponieważ
+jeden z parametrów to `&self`, typ zwracany otrzymuje czas życia `&self`,
+i wszystkie czasy życia zostały uwzględnione.
 
-### The Static Lifetime
+### Statyczny czas życia
 
-One special lifetime we need to discuss is `'static`, which denotes that the
-affected reference _can_ live for the entire duration of the program. All
-string literals have the `'static` lifetime, which we can annotate as follows:
+Jednym specjalnym czasem życia, który musimy omówić, jest `'static`, który oznacza, że
+dotknięta referencja _może_ żyć przez cały czas trwania programu. Wszystkie
+literały ciągów mają czas życia `'static`, który możemy zaadnotować w następujący sposób:
 
 ```rust
 let s: &'static str = "I have a static lifetime.";
 ```
 
-The text of this string is stored directly in the program’s binary, which is
-always available. Therefore, the lifetime of all string literals is `'static`.
+Tekst tego ciągu jest przechowywany bezpośrednio w pliku binarnym programu, który jest
+zawsze dostępny. Dlatego czas życia wszystkich literałów ciągów to `'static`.
 
-You might see suggestions in error messages to use the `'static` lifetime. But
-before specifying `'static` as the lifetime for a reference, think about
-whether or not the reference you have actually lives the entire lifetime of
-your program, and whether you want it to. Most of the time, an error message
-suggesting the `'static` lifetime results from attempting to create a dangling
-reference or a mismatch of the available lifetimes. In such cases, the solution
-is to fix those problems, not to specify the `'static` lifetime.
+Możesz zobaczyć sugestie w komunikatach błędów, aby użyć czasu życia `'static`. Ale
+przed określeniem `'static` jako czasu życia dla referencji pomyśl o tym,
+czy referencja, którą masz, faktycznie żyje przez cały czas życia
+twojego programu i czy tego chcesz. Przez większość czasu komunikat błędu
+sugerujący czas życia `'static` wynika z próby utworzenia wiszących
+referencji lub niezgodności dostępnych czasów życia. W takich przypadkach rozwiązaniem
+jest naprawienie tych problemów, a nie określenie czasu życia `'static`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
 
-## Generic Type Parameters, Trait Bounds, and Lifetimes
+## Generyczne parametry typu, ograniczenia cech i czasy życia razem
 
-Let’s briefly look at the syntax of specifying generic type parameters, trait
-bounds, and lifetimes all in one function!
+Przyjrzyjmy się krótko składni określania generycznych parametrów typu, ograniczeń
+cech i czasów życia wszystkich w jednej funkcji!
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-11-generics-traits-and-lifetimes/src/main.rs:here}}
 ```
 
-This is the `longest` function from Listing 10-21 that returns the longer of
-two string slices. But now it has an extra parameter named `ann` of the generic
-type `T`, which can be filled in by any type that implements the `Display`
-trait as specified by the `where` clause. This extra parameter will be printed
-using `{}`, which is why the `Display` trait bound is necessary. Because
-lifetimes are a type of generic, the declarations of the lifetime parameter
-`'a` and the generic type parameter `T` go in the same list inside the angle
-brackets after the function name.
+To jest funkcja `longest` z Listingu 10-21, która zwraca dłuższy z
+dwóch wycinków ciągów. Ale teraz ma dodatkowy parametr o nazwie `ann` typu generycznego
+`T`, który może być wypełniony przez dowolny typ implementujący cechę `Display`,
+jak określono w klauzuli `where`. Ten dodatkowy parametr będzie wypisany
+używając `{}`, dlatego ograniczenie cechy `Display` jest konieczne. Ponieważ
+czasy życia są rodzajem generyków, deklaracje parametru czasu życia
+`'a` i generycznego parametru typu `T` idą w tej samej liście wewnątrz nawiasów
+kątowych po nazwie funkcji.
 
-## Summary
+## Podsumowanie
 
-We covered a lot in this chapter! Now that you know about generic type
-parameters, traits and trait bounds, and generic lifetime parameters, you’re
-ready to write code without repetition that works in many different situations.
-Generic type parameters let you apply the code to different types. Traits and
-trait bounds ensure that even though the types are generic, they’ll have the
-behavior the code needs. You learned how to use lifetime annotations to ensure
-that this flexible code won’t have any dangling references. And all of this
-analysis happens at compile time, which doesn’t affect runtime performance!
+Omówiliśmy wiele w tym rozdziale! Teraz, gdy wiesz o generycznych parametrach
+typu, cechach i ograniczeniach cech oraz generycznych parametrach czasów życia, jesteś
+gotowy do pisania kodu bez powtórzeń, który działa w wielu różnych sytuacjach.
+Generyczne parametry typu pozwalają zastosować kod do różnych typów. Cechy i
+ograniczenia cech zapewniają, że mimo iż typy są generyczne, będą miały
+zachowanie, którego kod potrzebuje. Nauczyłeś się, jak używać adnotacji czasów życia, aby zapewnić,
+że ten elastyczny kod nie będzie miał żadnych wiszących referencji. I cała ta
+analiza odbywa się w czasie kompilacji, co nie wpływa na wydajność w czasie wykonania!
 
-Believe it or not, there is much more to learn on the topics we discussed in
-this chapter: Chapter 18 discusses trait objects, which are another way to use
-traits. There are also more complex scenarios involving lifetime annotations
-that you will only need in very advanced scenarios; for those, you should read
-the [Rust Reference][reference]. But next, you’ll learn how to write tests in
-Rust so that you can make sure your code is working the way it should.
+Wierz lub nie, jest jeszcze wiele do nauczenia się na tematy, które omówiliśmy w
+tym rozdziale: Rozdział 18 omawia obiekty cech, które są innym sposobem używania
+cech. Są również bardziej złożone scenariusze obejmujące adnotacje czasów życia,
+których będziesz potrzebować tylko w bardzo zaawansowanych scenariuszach; dla nich powinieneś przeczytać
+[Rust Reference][reference]. Ale następnie nauczysz się, jak pisać testy w
+Rust, abyś mógł upewnić się, że twój kod działa tak, jak powinien.
 
 [references-and-borrowing]: ch04-02-references-and-borrowing.html#references-and-borrowing
 [string-slices-as-parameters]: ch04-03-slices.html#string-slices-as-parameters
 [reference]: ../reference/trait-bounds.html
+

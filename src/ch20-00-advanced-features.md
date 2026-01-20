@@ -1,22 +1,22 @@
-# Advanced Features
+# Zaawansowane funkcje
 
-By now, you’ve learned the most commonly used parts of the Rust programming
-language. Before we do one more project, in Chapter 21, we’ll look at a few
-aspects of the language you might run into every once in a while but may not
-use every day. You can use this chapter as a reference for when you encounter
-any unknowns. The features covered here are useful in very specific situations.
-Although you might not reach for them often, we want to make sure you have a
-grasp of all the features Rust has to offer.
+Do tej pory nauczyłeś się najczęściej używanych części języka programowania
+Rust. Zanim zrobimy jeszcze jeden projekt w Rozdziale 21, przyjrzymy się kilku
+aspektom języka, na które możesz natknąć się od czasu do czasu, ale możesz nie
+używać codziennie. Możesz użyć tego rozdziału jako odniesienia, gdy napotkasz
+coś nieznanego. Funkcje omówione tutaj są użyteczne w bardzo specyficznych sytuacjach.
+Chociaż możesz nie sięgać po nie często, chcemy upewnić się, że masz
+pojęcie o wszystkich funkcjach, które Rust ma do zaoferowania.
 
-In this chapter, we’ll cover:
+W tym rozdziale omówimy:
 
-- Unsafe Rust: How to opt out of some of Rust’s guarantees and take
-  responsibility for manually upholding those guarantees
-- Advanced traits: Associated types, default type parameters, fully qualified
-  syntax, supertraits, and the newtype pattern in relation to traits
-- Advanced types: More about the newtype pattern, type aliases, the never type,
-  and dynamically sized types
-- Advanced functions and closures: Function pointers and returning closures
-- Macros: Ways to define code that defines more code at compile time
+- Unsafe Rust: Jak zrezygnować z niektórych gwarancji Rusta i wziąć
+  odpowiedzialność za ręczne przestrzeganie tych gwarancji
+- Zaawansowane cechy: Typy powiązane, domyślne parametry typów, w pełni kwalifikowana
+  składnia, supercechy i wzorzec newtype w odniesieniu do cech
+- Zaawansowane typy: Więcej o wzorcu newtype, aliasy typów, typ never
+  i typy o dynamicznym rozmiarze
+- Zaawansowane funkcje i domknięcia: Wskaźniki funkcji i zwracanie domknięć
+- Makra: Sposoby definiowania kodu, który definiuje więcej kodu w czasie kompilacji
 
-It’s a panoply of Rust features with something for everyone! Let’s dive in!
+To panorama funkcji Rusta z czymś dla każdego! Zanurzmy się!

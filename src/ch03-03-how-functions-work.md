@@ -1,124 +1,124 @@
-## Functions
+## Funkcje
 
-Functions are prevalent in Rust code. You’ve already seen one of the most
-important functions in the language: the `main` function, which is the entry
-point of many programs. You’ve also seen the `fn` keyword, which allows you to
-declare new functions.
+Funkcje są powszechne w kodzie Rusta. Widziałeś już jedną z najważniejszych
+funkcji w języku: funkcję `main`, która jest punktem wejścia
+wielu programów. Widziałeś również słowo kluczowe `fn`, które pozwala
+deklarować nowe funkcje.
 
-Rust code uses _snake case_ as the conventional style for function and variable
-names, in which all letters are lowercase and underscores separate words.
-Here’s a program that contains an example function definition:
+Kod Rusta używa _snake case_ jako konwencjonalnego stylu dla nazw funkcji i zmiennych,
+w którym wszystkie litery są małe, a podkreślenia oddzielają słowa.
+Oto program, który zawiera przykładową definicję funkcji:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-16-functions/src/main.rs}}
 ```
 
-We define a function in Rust by entering `fn` followed by a function name and a
-set of parentheses. The curly brackets tell the compiler where the function
-body begins and ends.
+Definiujemy funkcję w Rust, wprowadzając `fn`, po którym następuje nazwa funkcji i
+zestaw nawiasów. Nawiasy klamrowe mówią kompilatorowi, gdzie ciało funkcji
+zaczyna się i kończy.
 
-We can call any function we’ve defined by entering its name followed by a set
-of parentheses. Because `another_function` is defined in the program, it can be
-called from inside the `main` function. Note that we defined `another_function`
-_after_ the `main` function in the source code; we could have defined it before
-as well. Rust doesn’t care where you define your functions, only that they’re
-defined somewhere in a scope that can be seen by the caller.
+Możemy wywołać dowolną funkcję, którą zdefiniowaliśmy, wprowadzając jej nazwę, po której następuje zestaw
+nawiasów. Ponieważ `another_function` jest zdefiniowana w programie, może być
+wywołana z wewnątrz funkcji `main`. Zauważ, że zdefiniowaliśmy `another_function`
+_po_ funkcji `main` w kodzie źródłowym; mogliśmy ją zdefiniować wcześniej
+również. Rust nie dba o to, gdzie definiujesz swoje funkcje, tylko że są
+zdefiniowane gdzieś w zakresie, który może być widziany przez wywołującego.
 
-Let’s start a new binary project named _functions_ to explore functions
-further. Place the `another_function` example in _src/main.rs_ and run it. You
-should see the following output:
+Zacznijmy nowy projekt binarny o nazwie _functions_, aby zbadać funkcje
+dalej. Umieść przykład `another_function` w _src/main.rs_ i uruchom go. Powinieneś
+zobaczyć następujący wynik:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-16-functions/output.txt}}
 ```
 
-The lines execute in the order in which they appear in the `main` function.
-First the “Hello, world!” message prints, and then `another_function` is called
-and its message is printed.
+Linie wykonują się w kolejności, w jakiej pojawiają się w funkcji `main`.
+Najpierw wypisuje się wiadomość "Hello, world!", a następnie `another_function` jest wywoływana
+i jej wiadomość jest wypisywana.
 
-### Parameters
+### Parametry
 
-We can define functions to have _parameters_, which are special variables that
-are part of a function’s signature. When a function has parameters, you can
-provide it with concrete values for those parameters. Technically, the concrete
-values are called _arguments_, but in casual conversation, people tend to use
-the words _parameter_ and _argument_ interchangeably for either the variables
-in a function’s definition or the concrete values passed in when you call a
-function.
+Możemy definiować funkcje, aby miały _parametry_, które są specjalnymi zmiennymi, które
+są częścią sygnatury funkcji. Gdy funkcja ma parametry, możesz
+dostarczyć jej konkretne wartości dla tych parametrów. Technicznie konkretne
+wartości nazywane są _argumentami_, ale w swobodnej rozmowie ludzie mają tendencję do używania
+słów _parametr_ i _argument_ zamiennie dla zmiennych
+w definicji funkcji lub konkretnych wartości przekazywanych podczas wywoływania
+funkcji.
 
-In this version of `another_function` we add a parameter:
+W tej wersji `another_function` dodajemy parametr:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/src/main.rs}}
 ```
 
-Try running this program; you should get the following output:
+Spróbuj uruchomić ten program; powinieneś otrzymać następujący wynik:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/output.txt}}
 ```
 
-The declaration of `another_function` has one parameter named `x`. The type of
-`x` is specified as `i32`. When we pass `5` in to `another_function`, the
-`println!` macro puts `5` where the pair of curly brackets containing `x` was
-in the format string.
+Deklaracja `another_function` ma jeden parametr o nazwie `x`. Typ
+`x` jest określony jako `i32`. Gdy przekazujemy `5` do `another_function`,
+macro `println!` umieszcza `5` tam, gdzie para nawiasów klamrowych zawierających `x` była
+w łańcuchu formatującym.
 
-In function signatures, you _must_ declare the type of each parameter. This is
-a deliberate decision in Rust’s design: Requiring type annotations in function
-definitions means the compiler almost never needs you to use them elsewhere in
-the code to figure out what type you mean. The compiler is also able to give
-more-helpful error messages if it knows what types the function expects.
+W sygnaturach funkcji _musisz_ zadeklarować typ każdego parametru. To jest
+celowa decyzja w projekcie Rusta: Wymaganie adnotacji typów w definicjach
+funkcji oznacza, że kompilator prawie nigdy nie potrzebuje, abyś ich używał gdzie indziej w
+kodzie, aby dowiedzieć się, jaki typ masz na myśli. Kompilator jest również w stanie dać
+bardziej pomocne komunikaty błędów, jeśli wie, jakich typów funkcja oczekuje.
 
-When defining multiple parameters, separate the parameter declarations with
-commas, like this:
+Podczas definiowania wielu parametrów oddziel deklaracje parametrów
+przecinkami, tak jak to:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/src/main.rs}}
 ```
 
-This example creates a function named `print_labeled_measurement` with two
-parameters. The first parameter is named `value` and is an `i32`. The second is
-named `unit_label` and is type `char`. The function then prints text containing
-both the `value` and the `unit_label`.
+Ten przykład tworzy funkcję o nazwie `print_labeled_measurement` z dwoma
+parametrami. Pierwszy parametr nazywa się `value` i jest `i32`. Drugi nazywa się
+`unit_label` i jest typu `char`. Funkcja następnie wypisuje tekst zawierający
+zarówno `value`, jak i `unit_label`.
 
-Let’s try running this code. Replace the program currently in your _functions_
-project’s _src/main.rs_ file with the preceding example and run it using `cargo
+Spróbujmy uruchomić ten kod. Zastąp program obecnie w pliku _src/main.rs_
+projektu _functions_ poprzednim przykładem i uruchom go używając `cargo
 run`:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/output.txt}}
 ```
 
-Because we called the function with `5` as the value for `value` and `'h'` as
-the value for `unit_label`, the program output contains those values.
+Ponieważ wywołaliśmy funkcję z `5` jako wartością dla `value` i `'h'` jako
+wartością dla `unit_label`, wynik programu zawiera te wartości.
 
-### Statements and Expressions
+### Instrukcje i wyrażenia
 
-Function bodies are made up of a series of statements optionally ending in an
-expression. So far, the functions we’ve covered haven’t included an ending
-expression, but you have seen an expression as part of a statement. Because
-Rust is an expression-based language, this is an important distinction to
-understand. Other languages don’t have the same distinctions, so let’s look at
-what statements and expressions are and how their differences affect the bodies
-of functions.
+Ciała funkcji składają się z serii instrukcji opcjonalnie kończących się
+wyrażeniem. Do tej pory funkcje, które omówiliśmy, nie zawierały kończącego
+wyrażenia, ale widziałeś wyrażenie jako część instrukcji. Ponieważ
+Rust jest językiem opartym na wyrażeniach, to jest ważne rozróżnienie do
+zrozumienia. Inne języki nie mają tych samych rozróżnień, więc przyjrzyjmy się,
+czym są instrukcje i wyrażenia oraz jak ich różnice wpływają na ciała
+funkcji.
 
-- _Statements_ are instructions that perform some action and do not return
-  a value.
-- _Expressions_ evaluate to a resultant value.
+- _Instrukcje_ to polecenia, które wykonują jakąś akcję i nie zwracają
+  wartości.
+- _Wyrażenia_ ewaluują do wynikowej wartości.
 
-Let’s look at some examples.
+Przyjrzyjmy się kilku przykładom.
 
-We’ve actually already used statements and expressions. Creating a variable and
-assigning a value to it with the `let` keyword is a statement. In Listing 3-1,
-`let y = 6;` is a statement.
+Faktycznie już używaliśmy instrukcji i wyrażeń. Tworzenie zmiennej i
+przypisywanie jej wartości za pomocą słowa kluczowego `let` jest instrukcją. W Listingu 3-1
+`let y = 6;` jest instrukcją.
 
-<Listing number="3-1" file-name="src/main.rs" caption="A `main` function declaration containing one statement">
+<Listing number="3-1" file-name="src/main.rs" caption="Deklaracja funkcji `main` zawierająca jedną instrukcję">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-01/src/main.rs}}
@@ -126,46 +126,46 @@ assigning a value to it with the `let` keyword is a statement. In Listing 3-1,
 
 </Listing>
 
-Function definitions are also statements; the entire preceding example is a
-statement in itself. (As we’ll see shortly, calling a function is not a
-statement, though.)
+Definicje funkcji są również instrukcjami; cały poprzedni przykład jest
+instrukcją sam w sobie. (Jak zobaczymy wkrótce, wywoływanie funkcji nie jest
+instrukcją.)
 
-Statements do not return values. Therefore, you can’t assign a `let` statement
-to another variable, as the following code tries to do; you’ll get an error:
+Instrukcje nie zwracają wartości. Dlatego nie możesz przypisać instrukcji `let`
+do innej zmiennej, jak próbuje zrobić następujący kod; otrzymasz błąd:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/src/main.rs}}
 ```
 
-When you run this program, the error you’ll get looks like this:
+Gdy uruchomisz ten program, błąd, który otrzymasz, wygląda tak:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/output.txt}}
 ```
 
-The `let y = 6` statement does not return a value, so there isn’t anything for
-`x` to bind to. This is different from what happens in other languages, such as
-C and Ruby, where the assignment returns the value of the assignment. In those
-languages, you can write `x = y = 6` and have both `x` and `y` have the value
-`6`; that is not the case in Rust.
+Instrukcja `let y = 6` nie zwraca wartości, więc nie ma niczego, z czym
+`x` mogłoby się związać. To różni się od tego, co dzieje się w innych językach, takich jak
+C i Ruby, gdzie przypisanie zwraca wartość przypisania. W tych
+językach możesz napisać `x = y = 6` i mieć zarówno `x`, jak i `y` z wartością
+`6`; to nie jest przypadek w Rust.
 
-Expressions evaluate to a value and make up most of the rest of the code that
-you’ll write in Rust. Consider a math operation, such as `5 + 6`, which is an
-expression that evaluates to the value `11`. Expressions can be part of
-statements: In Listing 3-1, the `6` in the statement `let y = 6;` is an
-expression that evaluates to the value `6`. Calling a function is an
-expression. Calling a macro is an expression. A new scope block created with
-curly brackets is an expression, for example:
+Wyrażenia ewaluują do wartości i stanowią większość reszty kodu, który
+będziesz pisać w Rust. Rozważ operację matematyczną, taką jak `5 + 6`, która jest
+wyrażeniem, które ewaluuje do wartości `11`. Wyrażenia mogą być częścią
+instrukcji: W Listingu 3-1 `6` w instrukcji `let y = 6;` jest
+wyrażeniem, które ewaluuje do wartości `6`. Wywoływanie funkcji jest
+wyrażeniem. Wywoływanie macro jest wyrażeniem. Nowy blok zakresu stworzony za pomocą
+nawiasów klamrowych jest wyrażeniem, na przykład:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-20-blocks-are-expressions/src/main.rs}}
 ```
 
-This expression:
+To wyrażenie:
 
 ```rust,ignore
 {
@@ -174,80 +174,80 @@ This expression:
 }
 ```
 
-is a block that, in this case, evaluates to `4`. That value gets bound to `y`
-as part of the `let` statement. Note the `x + 1` line without a semicolon at
-the end, which is unlike most of the lines you’ve seen so far. Expressions do
-not include ending semicolons. If you add a semicolon to the end of an
-expression, you turn it into a statement, and it will then not return a value.
-Keep this in mind as you explore function return values and expressions next.
+jest blokiem, który w tym przypadku ewaluuje do `4`. Ta wartość zostaje związana z `y`
+jako część instrukcji `let`. Zauważ linię `x + 1` bez średnika na
+końcu, co jest niepodobne do większości linii, które widziałeś do tej pory. Wyrażenia nie
+zawierają kończących średników. Jeśli dodasz średnik na końcu
+wyrażenia, przekształcisz je w instrukcję, i wtedy nie zwróci wartości.
+Pamiętaj o tym, gdy będziesz eksplorować wartości zwracane funkcji i wyrażenia dalej.
 
-### Functions with Return Values
+### Funkcje z wartościami zwracanymi
 
-Functions can return values to the code that calls them. We don’t name return
-values, but we must declare their type after an arrow (`->`). In Rust, the
-return value of the function is synonymous with the value of the final
-expression in the block of the body of a function. You can return early from a
-function by using the `return` keyword and specifying a value, but most
-functions return the last expression implicitly. Here’s an example of a
-function that returns a value:
+Funkcje mogą zwracać wartości do kodu, który je wywołuje. Nie nazywamy wartości
+zwracanych, ale musimy zadeklarować ich typ po strzałce (`->`). W Rust
+wartość zwracana funkcji jest synonimem wartości końcowego
+wyrażenia w bloku ciała funkcji. Możesz wcześnie wrócić z
+funkcji, używając słowa kluczowego `return` i określając wartość, ale większość
+funkcji zwraca ostatnie wyrażenie niejawnie. Oto przykład
+funkcji, która zwraca wartość:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/src/main.rs}}
 ```
 
-There are no function calls, macros, or even `let` statements in the `five`
-function—just the number `5` by itself. That’s a perfectly valid function in
-Rust. Note that the function’s return type is specified too, as `-> i32`. Try
-running this code; the output should look like this:
+Nie ma wywołań funkcji, makr, ani nawet instrukcji `let` w funkcji `five`
+—tylko liczba `5` sama w sobie. To jest całkowicie poprawna funkcja w
+Rust. Zauważ, że typ zwracany funkcji jest również określony jako `-> i32`. Spróbuj
+uruchomić ten kod; wynik powinien wyglądać tak:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/output.txt}}
 ```
 
-The `5` in `five` is the function’s return value, which is why the return type
-is `i32`. Let’s examine this in more detail. There are two important bits:
-First, the line `let x = five();` shows that we’re using the return value of a
-function to initialize a variable. Because the function `five` returns a `5`,
-that line is the same as the following:
+`5` w `five` jest wartością zwracaną funkcji, dlatego typ zwracany
+to `i32`. Zbadajmy to bardziej szczegółowo. Są dwa ważne fragmenty:
+Po pierwsze, linia `let x = five();` pokazuje, że używamy wartości zwracanej
+funkcji do zainicjalizowania zmiennej. Ponieważ funkcja `five` zwraca `5`,
+ta linia jest taka sama jak następująca:
 
 ```rust
 let x = 5;
 ```
 
-Second, the `five` function has no parameters and defines the type of the
-return value, but the body of the function is a lonely `5` with no semicolon
-because it’s an expression whose value we want to return.
+Po drugie, funkcja `five` nie ma parametrów i definiuje typ
+wartości zwracanej, ale ciało funkcji to samotne `5` bez średnika,
+ponieważ jest to wyrażenie, którego wartość chcemy zwrócić.
 
-Let’s look at another example:
+Przyjrzyjmy się innemu przykładowi:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-22-function-parameter-and-return/src/main.rs}}
 ```
 
-Running this code will print `The value of x is: 6`. But what happens if we
-place a semicolon at the end of the line containing `x + 1`, changing it from
-an expression to a statement?
+Uruchomienie tego kodu wypisze `The value of x is: 6`. Ale co się stanie, jeśli
+umieścimy średnik na końcu linii zawierającej `x + 1`, zmieniając ją z
+wyrażenia na instrukcję?
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/src/main.rs}}
 ```
 
-Compiling this code will produce an error, as follows:
+Kompilacja tego kodu spowoduje błąd, jak następuje:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/output.txt}}
 ```
 
-The main error message, `mismatched types`, reveals the core issue with this
-code. The definition of the function `plus_one` says that it will return an
-`i32`, but statements don’t evaluate to a value, which is expressed by `()`,
-the unit type. Therefore, nothing is returned, which contradicts the function
-definition and results in an error. In this output, Rust provides a message to
-possibly help rectify this issue: It suggests removing the semicolon, which
-would fix the error.
+Główny komunikat błędu, `mismatched types`, ujawnia główny problem z tym
+kodem. Definicja funkcji `plus_one` mówi, że zwróci
+`i32`, ale instrukcje nie ewaluują do wartości, co jest wyrażone przez `()`,
+typ unit. Dlatego nic nie jest zwracane, co jest sprzeczne z definicją
+funkcji i skutkuje błędem. W tym wyniku Rust dostarcza komunikat, aby
+ewentualnie pomóc naprawić ten problem: Sugeruje usunięcie średnika, co
+naprawiłoby błąd.

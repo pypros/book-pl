@@ -2,29 +2,29 @@
 
 <a id="the-match-control-flow-operator"></a>
 
-## The `match` Control Flow Construct
+## Konstrukcja przepływu sterowania `match`
 
-Rust has an extremely powerful control flow construct called `match` that
-allows you to compare a value against a series of patterns and then execute
-code based on which pattern matches. Patterns can be made up of literal values,
-variable names, wildcards, and many other things; [Chapter
-19][ch19-00-patterns]<!-- ignore --> covers all the different kinds of patterns
-and what they do. The power of `match` comes from the expressiveness of the
-patterns and the fact that the compiler confirms that all possible cases are
-handled.
+Rust ma niezwykle potężną konstrukcję przepływu sterowania o nazwie `match`, która
+pozwala ci porównać wartość z serią wzorców, a następnie wykonać
+kod na podstawie tego, który wzorzec pasuje. Wzorce mogą składać się z wartości literalnych,
+nazw zmiennych, symboli wieloznacznych i wielu innych rzeczy; [Rozdział
+19][ch19-00-patterns]<!-- ignore --> omawia wszystkie różne rodzaje wzorców
+i co robią. Moc `match` pochodzi z ekspresyjności
+wzorców i faktu, że kompilator potwierdza, że wszystkie możliwe przypadki są
+obsłużone.
 
-Think of a `match` expression as being like a coin-sorting machine: Coins slide
-down a track with variously sized holes along it, and each coin falls through
-the first hole it encounters that it fits into. In the same way, values go
-through each pattern in a `match`, and at the first pattern the value “fits,”
-the value falls into the associated code block to be used during execution.
+Pomyśl o wyrażeniu `match` jak o maszynie sortującej monety: Monety ślizgają się
+w dół toru z otworami o różnych rozmiarach wzdłuż niego, a każda moneta wpada przez
+pierwszy otwór, który napotka i do którego pasuje. W ten sam sposób wartości przechodzą
+przez każdy wzorzec w `match`, a przy pierwszym wzorcu, do którego wartość "pasuje",
+wartość wpada do powiązanego bloku kodu, aby być użyta podczas wykonania.
 
-Speaking of coins, let’s use them as an example using `match`! We can write a
-function that takes an unknown US coin and, in a similar way as the counting
-machine, determines which coin it is and returns its value in cents, as shown
-in Listing 6-3.
+Mówiąc o monetach, użyjmy ich jako przykładu używając `match`! Możemy napisać
+funkcję, która przyjmuje nieznaną monetę amerykańską i, w podobny sposób jak maszyna
+licząca, określa, która to moneta i zwraca jej wartość w centach, jak pokazano
+w Listingu 6-3.
 
-<Listing number="6-3" caption="An enum and a `match` expression that has the variants of the enum as its patterns">
+<Listing number="6-3" caption="Enum i wyrażenie `match`, które ma warianty enuma jako swoje wzorce">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-03/src/main.rs:here}}
@@ -32,53 +32,53 @@ in Listing 6-3.
 
 </Listing>
 
-Let’s break down the `match` in the `value_in_cents` function. First, we list
-the `match` keyword followed by an expression, which in this case is the value
-`coin`. This seems very similar to a conditional expression used with `if`, but
-there’s a big difference: With `if`, the condition needs to evaluate to a
-Boolean value, but here it can be any type. The type of `coin` in this example
-is the `Coin` enum that we defined on the first line.
+Rozłóżmy `match` w funkcji `value_in_cents`. Najpierw wymieniamy
+słowo kluczowe `match`, po którym następuje wyrażenie, którym w tym przypadku jest wartość
+`coin`. To wydaje się bardzo podobne do wyrażenia warunkowego używanego z `if`, ale
+jest duża różnica: Z `if` warunek musi ewaluować do
+wartości logicznej, ale tutaj może być dowolnym typem. Typ `coin` w tym przykładzie
+to enum `Coin`, który zdefiniowaliśmy w pierwszej linii.
 
-Next are the `match` arms. An arm has two parts: a pattern and some code. The
-first arm here has a pattern that is the value `Coin::Penny` and then the `=>`
-operator that separates the pattern and the code to run. The code in this case
-is just the value `1`. Each arm is separated from the next with a comma.
+Następnie są ramiona `match`. Ramię ma dwie części: wzorzec i jakiś kod.
+Pierwsze ramię tutaj ma wzorzec, który jest wartością `Coin::Penny`, a następnie operator `=>`,
+który oddziela wzorzec i kod do uruchomienia. Kod w tym przypadku
+jest tylko wartością `1`. Każde ramię jest oddzielone od następnego przecinkiem.
 
-When the `match` expression executes, it compares the resultant value against
-the pattern of each arm, in order. If a pattern matches the value, the code
-associated with that pattern is executed. If that pattern doesn’t match the
-value, execution continues to the next arm, much as in a coin-sorting machine.
-We can have as many arms as we need: In Listing 6-3, our `match` has four arms.
+Gdy wyrażenie `match` się wykonuje, porównuje wynikową wartość z
+wzorcem każdego ramienia, po kolei. Jeśli wzorzec pasuje do wartości, kod
+powiązany z tym wzorcem jest wykonywany. Jeśli ten wzorzec nie pasuje do
+wartości, wykonanie kontynuuje do następnego ramienia, podobnie jak w maszynie sortującej monety.
+Możemy mieć tyle ramion, ile potrzebujemy: W Listingu 6-3 nasz `match` ma cztery ramiona.
 
-The code associated with each arm is an expression, and the resultant value of
-the expression in the matching arm is the value that gets returned for the
-entire `match` expression.
+Kod powiązany z każdym ramieniem jest wyrażeniem, a wynikowa wartość
+wyrażenia w pasującym ramieniu jest wartością, która jest zwracana dla
+całego wyrażenia `match`.
 
-We don’t typically use curly brackets if the match arm code is short, as it is
-in Listing 6-3 where each arm just returns a value. If you want to run multiple
-lines of code in a match arm, you must use curly brackets, and the comma
-following the arm is then optional. For example, the following code prints
-“Lucky penny!” every time the method is called with a `Coin::Penny`, but it
-still returns the last value of the block, `1`:
+Zazwyczaj nie używamy nawiasów klamrowych, jeśli kod ramienia match jest krótki, jak jest
+w Listingu 6-3, gdzie każde ramię po prostu zwraca wartość. Jeśli chcesz uruchomić wiele
+linii kodu w ramieniu match, musisz użyć nawiasów klamrowych, a przecinek
+następujący po ramieniu jest wtedy opcjonalny. Na przykład następujący kod wypisuje
+"Lucky penny!" za każdym razem, gdy metoda jest wywoływana z `Coin::Penny`, ale nadal
+zwraca ostatnią wartość bloku, `1`:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-08-match-arm-multiple-lines/src/main.rs:here}}
 ```
 
-### Patterns That Bind to Values
+### Wzorce, które wiążą się z wartościami
 
-Another useful feature of match arms is that they can bind to the parts of the
-values that match the pattern. This is how we can extract values out of enum
-variants.
+Inną użyteczną cechą ramion match jest to, że mogą wiązać się z częściami
+wartości, które pasują do wzorca. W ten sposób możemy wydobyć wartości z
+wariantów enuma.
 
-As an example, let’s change one of our enum variants to hold data inside it.
-From 1999 through 2008, the United States minted quarters with different
-designs for each of the 50 states on one side. No other coins got state
-designs, so only quarters have this extra value. We can add this information to
-our `enum` by changing the `Quarter` variant to include a `UsState` value
-stored inside it, which we’ve done in Listing 6-4.
+Jako przykład zmieńmy jeden z naszych wariantów enuma, aby przechowywał dane wewnątrz niego.
+Od 1999 do 2008 roku Stany Zjednoczone biły ćwierćdolarówki z różnymi
+projektami dla każdego z 50 stanów po jednej stronie. Żadne inne monety nie otrzymały projektów
+stanowych, więc tylko ćwierćdolarówki mają tę dodatkową wartość. Możemy dodać tę informację do
+naszego `enum` przez zmianę wariantu `Quarter`, aby zawierał wartość `UsState`
+przechowywaną wewnątrz niego, co zrobiliśmy w Listingu 6-4.
 
-<Listing number="6-4" caption="A `Coin` enum in which the `Quarter` variant also holds a `UsState` value">
+<Listing number="6-4" caption="Enum `Coin`, w którym wariant `Quarter` również przechowuje wartość `UsState`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-04/src/main.rs:here}}
@@ -86,49 +86,48 @@ stored inside it, which we’ve done in Listing 6-4.
 
 </Listing>
 
-Let’s imagine that a friend is trying to collect all 50 state quarters. While
-we sort our loose change by coin type, we’ll also call out the name of the
-state associated with each quarter so that if it’s one our friend doesn’t have,
-they can add it to their collection.
+Wyobraźmy sobie, że przyjaciel próbuje zebrać wszystkie 50 ćwierćdolarówek stanowych. Podczas gdy
+sortujemy naszą drobną resztę według typu monety, będziemy również wywoływać nazwę
+stanu powiązanego z każdą ćwierćdolarówką, aby jeśli jest to taka, której nasz przyjaciel nie ma,
+mógł dodać ją do swojej kolekcji.
 
-In the match expression for this code, we add a variable called `state` to the
-pattern that matches values of the variant `Coin::Quarter`. When a
-`Coin::Quarter` matches, the `state` variable will bind to the value of that
-quarter’s state. Then, we can use `state` in the code for that arm, like so:
+W wyrażeniu match dla tego kodu dodajemy zmienną o nazwie `state` do
+wzorca, który pasuje do wartości wariantu `Coin::Quarter`. Gdy
+`Coin::Quarter` pasuje, zmienna `state` zwiąże się z wartością
+stanu tej ćwierćdolarówki. Następnie możemy użyć `state` w kodzie dla tego ramienia, tak:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-09-variable-in-pattern/src/main.rs:here}}
 ```
 
-If we were to call `value_in_cents(Coin::Quarter(UsState::Alaska))`, `coin`
-would be `Coin::Quarter(UsState::Alaska)`. When we compare that value with each
-of the match arms, none of them match until we reach `Coin::Quarter(state)`. At
-that point, the binding for `state` will be the value `UsState::Alaska`. We can
-then use that binding in the `println!` expression, thus getting the inner
-state value out of the `Coin` enum variant for `Quarter`.
+Gdybyśmy wywołali `value_in_cents(Coin::Quarter(UsState::Alaska))`, `coin`
+byłby `Coin::Quarter(UsState::Alaska)`. Gdy porównamy tę wartość z każdym
+z ramion match, żadne z nich nie pasuje, dopóki nie dotrzemy do `Coin::Quarter(state)`. W
+tym momencie wiązanie dla `state` będzie wartością `UsState::Alaska`. Możemy
+następnie użyć tego wiązania w wyrażeniu `println!`, uzyskując w ten sposób wewnętrzną
+wartość stanu z wariantu enuma `Coin` dla `Quarter`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="matching-with-optiont"></a>
 
-### The `Option<T>` `match` Pattern
+### Wzorzec `match` dla `Option<T>`
 
+W poprzedniej sekcji chcieliśmy uzyskać wewnętrzną wartość `T` z przypadku `Some`
+podczas używania `Option<T>`; możemy również obsłużyć `Option<T>` używając `match`, jak
+zrobiliśmy z enumem `Coin`! Zamiast porównywać monety, będziemy porównywać
+warianty `Option<T>`, ale sposób, w jaki działa wyrażenie `match`, pozostaje taki
+sam.
 
-In the previous section, we wanted to get the inner `T` value out of the `Some`
-case when using `Option<T>`; we can also handle `Option<T>` using `match`, as
-we did with the `Coin` enum! Instead of comparing coins, we’ll compare the
-variants of `Option<T>`, but the way the `match` expression works remains the
-same.
+Powiedzmy, że chcemy napisać funkcję, która przyjmuje `Option<i32>` i, jeśli
+jest wartość wewnątrz, dodaje 1 do tej wartości. Jeśli nie ma wartości wewnątrz,
+funkcja powinna zwrócić wartość `None` i nie próbować wykonywać żadnych
+operacji.
 
-Let’s say we want to write a function that takes an `Option<i32>` and, if
-there’s a value inside, adds 1 to that value. If there isn’t a value inside,
-the function should return the `None` value and not attempt to perform any
-operations.
-
-This function is very easy to write, thanks to `match`, and will look like
+Ta funkcja jest bardzo łatwa do napisania dzięki `match` i będzie wyglądać jak
 Listing 6-5.
 
-<Listing number="6-5" caption="A function that uses a `match` expression on an `Option<i32>`">
+<Listing number="6-5" caption="Funkcja, która używa wyrażenia `match` na `Option<i32>`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:here}}
@@ -136,130 +135,130 @@ Listing 6-5.
 
 </Listing>
 
-Let’s examine the first execution of `plus_one` in more detail. When we call
-`plus_one(five)`, the variable `x` in the body of `plus_one` will have the
-value `Some(5)`. We then compare that against each match arm:
+Zbadajmy pierwsze wykonanie `plus_one` bardziej szczegółowo. Gdy wywołujemy
+`plus_one(five)`, zmienna `x` w ciele `plus_one` będzie miała
+wartość `Some(5)`. Następnie porównujemy to z każdym ramieniem match:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:first_arm}}
 ```
 
-The `Some(5)` value doesn’t match the pattern `None`, so we continue to the
-next arm:
+Wartość `Some(5)` nie pasuje do wzorca `None`, więc kontynuujemy do
+następnego ramienia:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:second_arm}}
 ```
 
-Does `Some(5)` match `Some(i)`? It does! We have the same variant. The `i`
-binds to the value contained in `Some`, so `i` takes the value `5`. The code in
-the match arm is then executed, so we add 1 to the value of `i` and create a
-new `Some` value with our total `6` inside.
+Czy `Some(5)` pasuje do `Some(i)`? Tak! Mamy ten sam wariant. `i`
+wiąże się z wartością zawartą w `Some`, więc `i` przyjmuje wartość `5`. Kod w
+ramieniu match jest następnie wykonywany, więc dodajemy 1 do wartości `i` i tworzymy
+nową wartość `Some` z naszą sumą `6` wewnątrz.
 
-Now let’s consider the second call of `plus_one` in Listing 6-5, where `x` is
-`None`. We enter the `match` and compare to the first arm:
+Teraz rozważmy drugie wywołanie `plus_one` w Listingu 6-5, gdzie `x` jest
+`None`. Wchodzimy do `match` i porównujemy z pierwszym ramieniem:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:first_arm}}
 ```
 
-It matches! There’s no value to add to, so the program stops and returns the
-`None` value on the right side of `=>`. Because the first arm matched, no other
-arms are compared.
+Pasuje! Nie ma wartości do dodania, więc program zatrzymuje się i zwraca
+wartość `None` po prawej stronie `=>`. Ponieważ pierwsze ramię pasowało, żadne inne
+ramiona nie są porównywane.
 
-Combining `match` and enums is useful in many situations. You’ll see this
-pattern a lot in Rust code: `match` against an enum, bind a variable to the
-data inside, and then execute code based on it. It’s a bit tricky at first, but
-once you get used to it, you’ll wish you had it in all languages. It’s
-consistently a user favorite.
+Łączenie `match` i enumów jest użyteczne w wielu sytuacjach. Zobaczysz ten
+wzorzec często w kodzie Rusta: `match` przeciwko enumowi, zwiąż zmienną z
+danymi wewnątrz, a następnie wykonaj kod na tej podstawie. To jest trochę trudne na początku, ale
+gdy się do tego przyzwyczaisz, będziesz żałować, że nie masz tego we wszystkich językach. Jest
+konsekwentnie ulubionym przez użytkowników.
 
-### Matches Are Exhaustive
+### Dopasowania są wyczerpujące
 
-There’s one other aspect of `match` we need to discuss: The arms’ patterns must
-cover all possibilities. Consider this version of our `plus_one` function,
-which has a bug and won’t compile:
+Jest jeszcze jeden aspekt `match`, który musimy omówić: Wzorce ramion muszą
+pokrywać wszystkie możliwości. Rozważ tę wersję naszej funkcji `plus_one`,
+która ma błąd i się nie skompiluje:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-10-non-exhaustive-match/src/main.rs:here}}
 ```
 
-We didn’t handle the `None` case, so this code will cause a bug. Luckily, it’s
-a bug Rust knows how to catch. If we try to compile this code, we’ll get this
-error:
+Nie obsłużyliśmy przypadku `None`, więc ten kod spowoduje błąd. Na szczęście jest to
+błąd, który Rust wie, jak wychwycić. Jeśli spróbujemy skompilować ten kod, otrzymamy ten
+błąd:
 
 ```console
 {{#include ../listings/ch06-enums-and-pattern-matching/no-listing-10-non-exhaustive-match/output.txt}}
 ```
 
-Rust knows that we didn’t cover every possible case and even knows which
-pattern we forgot! Matches in Rust are _exhaustive_: We must exhaust every last
-possibility in order for the code to be valid. Especially in the case of
-`Option<T>`, when Rust prevents us from forgetting to explicitly handle the
-`None` case, it protects us from assuming that we have a value when we might
-have null, thus making the billion-dollar mistake discussed earlier impossible.
+Rust wie, że nie pokryliśmy każdego możliwego przypadku i nawet wie, który
+wzorzec zapomnieliśmy! Dopasowania w Rust są _wyczerpujące_: Musimy wyczerpać każdą ostatnią
+możliwość, aby kod był poprawny. Szczególnie w przypadku
+`Option<T>`, gdy Rust zapobiega nam zapomnieniu o jawnej obsłudze przypadku
+`None`, chroni nas przed założeniem, że mamy wartość, gdy możemy
+mieć null, czyniąc w ten sposób błąd wartości miliarda dolarów omówiony wcześniej niemożliwym.
 
-### Catch-All Patterns and the `_` Placeholder
+### Wzorce przechwytujące wszystko i symbol zastępczy `_`
 
-Using enums, we can also take special actions for a few particular values, but
-for all other values take one default action. Imagine we’re implementing a game
-where, if you roll a 3 on a dice roll, your player doesn’t move but instead
-gets a fancy new hat. If you roll a 7, your player loses a fancy hat. For all
-other values, your player moves that number of spaces on the game board. Here’s
-a `match` that implements that logic, with the result of the dice roll
-hardcoded rather than a random value, and all other logic represented by
-functions without bodies because actually implementing them is out of scope for
-this example:
+Używając enumów, możemy również podjąć specjalne działania dla kilku konkretnych wartości, ale
+dla wszystkich innych wartości podjąć jedną domyślną akcję. Wyobraź sobie, że implementujemy grę,
+w której, jeśli wyrzucisz 3 na rzucie kością, twój gracz się nie porusza, ale zamiast tego
+dostaje fantazyjny nowy kapelusz. Jeśli wyrzucisz 7, twój gracz traci fantazyjny kapelusz. Dla wszystkich
+innych wartości twój gracz przesuwa się o tę liczbę pól na planszy gry. Oto
+`match`, który implementuje tę logikę, z wynikiem rzutu kością
+zakodowanym na stałe zamiast wartości losowej, a cała inna logika reprezentowana przez
+funkcje bez ciał, ponieważ faktyczne ich zaimplementowanie jest poza zakresem
+tego przykładu:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-15-binding-catchall/src/main.rs:here}}
 ```
 
-For the first two arms, the patterns are the literal values `3` and `7`. For
-the last arm that covers every other possible value, the pattern is the
-variable we’ve chosen to name `other`. The code that runs for the `other` arm
-uses the variable by passing it to the `move_player` function.
+Dla pierwszych dwóch ramion wzorce są wartościami literalnymi `3` i `7`. Dla
+ostatniego ramienia, które pokrywa każdą inną możliwą wartość, wzorcem jest
+zmienna, którą wybraliśmy nazwać `other`. Kod, który działa dla ramienia `other`,
+używa zmiennej przez przekazanie jej do funkcji `move_player`.
 
-This code compiles, even though we haven’t listed all the possible values a
-`u8` can have, because the last pattern will match all values not specifically
-listed. This catch-all pattern meets the requirement that `match` must be
-exhaustive. Note that we have to put the catch-all arm last because the
-patterns are evaluated in order. If we had put the catch-all arm earlier, the
-other arms would never run, so Rust will warn us if we add arms after a
-catch-all!
+Ten kod się kompiluje, mimo że nie wylistowaliśmy wszystkich możliwych wartości, jakie
+`u8` może mieć, ponieważ ostatni wzorzec będzie pasował do wszystkich wartości nie wymienionych
+konkretnie. Ten wzorzec przechwytujący wszystko spełnia wymaganie, że `match` musi być
+wyczerpujący. Zauważ, że musimy umieścić ramię przechwytujące wszystko na końcu, ponieważ
+wzorce są ewaluowane po kolei. Gdybyśmy umieścili ramię przechwytujące wszystko wcześniej,
+inne ramiona nigdy by się nie uruchomiły, więc Rust ostrzeże nas, jeśli dodamy ramiona po
+przechwytującym wszystko!
 
-Rust also has a pattern we can use when we want a catch-all but don’t want to
-_use_ the value in the catch-all pattern: `_` is a special pattern that matches
-any value and does not bind to that value. This tells Rust we aren’t going to
-use the value, so Rust won’t warn us about an unused variable.
+Rust ma również wzorzec, którego możemy użyć, gdy chcemy przechwytywać wszystko, ale nie chcemy
+_używać_ wartości we wzorcu przechwytującym wszystko: `_` jest specjalnym wzorcem, który pasuje
+do dowolnej wartości i nie wiąże się z tą wartością. To mówi Rustowi, że nie zamierzamy
+używać wartości, więc Rust nie ostrzeże nas o nieużywanej zmiennej.
 
-Let’s change the rules of the game: Now, if you roll anything other than a 3 or
-a 7, you must roll again. We no longer need to use the catch-all value, so we
-can change our code to use `_` instead of the variable named `other`:
+Zmieńmy zasady gry: Teraz, jeśli wyrzucisz cokolwiek innego niż 3 lub
+7, musisz rzucić ponownie. Nie potrzebujemy już używać wartości przechwytującej wszystko, więc
+możemy zmienić nasz kod, aby użyć `_` zamiast zmiennej o nazwie `other`:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-16-underscore-catchall/src/main.rs:here}}
 ```
 
-This example also meets the exhaustiveness requirement because we’re explicitly
-ignoring all other values in the last arm; we haven’t forgotten anything.
+Ten przykład również spełnia wymaganie wyczerpywalności, ponieważ jawnie
+ignorujemy wszystkie inne wartości w ostatnim ramieniu; nie zapomnieliśmy o niczym.
 
-Finally, we’ll change the rules of the game one more time so that nothing else
-happens on your turn if you roll anything other than a 3 or a 7. We can express
-that by using the unit value (the empty tuple type we mentioned in [“The Tuple
-Type”][tuples]<!-- ignore --> section) as the code that goes with the `_` arm:
+Na koniec zmienimy zasady gry jeszcze raz, tak aby nic innego
+nie działo się w twojej turze, jeśli wyrzucisz cokolwiek innego niż 3 lub 7. Możemy wyrazić
+to używając wartości jednostkowej (pustego typu krotki, o którym wspomnieliśmy w sekcji ["Typ
+krotka"][tuples]<!-- ignore -->) jako kodu, który idzie z ramieniem `_`:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-17-underscore-unit/src/main.rs:here}}
 ```
 
-Here, we’re telling Rust explicitly that we aren’t going to use any other value
-that doesn’t match a pattern in an earlier arm, and we don’t want to run any
-code in this case.
+Tutaj mówimy Rustowi jawnie, że nie zamierzamy używać żadnej innej wartości,
+która nie pasuje do wzorca we wcześniejszym ramieniu, i nie chcemy uruchamiać żadnego
+kodu w tym przypadku.
 
-There’s more about patterns and matching that we’ll cover in [Chapter
-19][ch19-00-patterns]<!-- ignore -->. For now, we’re going to move on to the
-`if let` syntax, which can be useful in situations where the `match` expression
-is a bit wordy.
+Jest więcej o wzorcach i dopasowywaniu, które omówimy w [Rozdziale
+19][ch19-00-patterns]<!-- ignore -->. Na razie przejdziemy do
+składni `if let`, która może być użyteczna w sytuacjach, gdzie wyrażenie `match`
+jest trochę rozwlekłe.
 
 [tuples]: ch03-02-data-types.html#the-tuple-type
 [ch19-00-patterns]: ch19-00-patterns.html

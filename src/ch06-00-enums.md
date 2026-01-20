@@ -1,11 +1,11 @@
-# Enums and Pattern Matching
+# Enumy i dopasowywanie wzorców
 
-In this chapter, we’ll look at enumerations, also referred to as _enums_.
-Enums allow you to define a type by enumerating its possible variants. First
-we’ll define and use an enum to show how an enum can encode meaning along with
-data. Next, we’ll explore a particularly useful enum, called `Option`, which
-expresses that a value can be either something or nothing. Then, we’ll look at
-how pattern matching in the `match` expression makes it easy to run different
-code for different values of an enum. Finally, we’ll cover how the `if let`
-construct is another convenient and concise idiom available to handle enums in
-your code.
+W tym rozdziale przyjrzymy się enumeracjom, nazywanym również _enumami_.
+Enumy pozwalają ci zdefiniować typ przez wyliczenie jego możliwych wariantów. Najpierw
+zdefiniujemy i użyjemy enuma, aby pokazać, jak enum może kodować znaczenie wraz z
+danymi. Następnie zbadamy szczególnie użyteczny enum o nazwie `Option`, który
+wyraża, że wartość może być czymś lub niczym. Następnie przyjrzymy się,
+jak dopasowywanie wzorców w wyrażeniu `match` ułatwia uruchamianie różnego
+kodu dla różnych wartości enuma. Na koniec omówimy, jak konstrukcja `if let`
+jest kolejnym wygodnym i zwięzłym idiomem dostępnym do obsługi enumów w
+twoim kodzie.

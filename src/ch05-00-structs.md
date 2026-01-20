@@ -1,14 +1,13 @@
-# Using Structs to Structure Related Data
+# Używanie struktur do strukturyzowania powiązanych danych
 
-A _struct_, or _structure_, is a custom data type that lets you package
-together and name multiple related values that make up a meaningful group. If
-you’re familiar with an object-oriented language, a struct is like an object’s
-data attributes. In this chapter, we’ll compare and contrast tuples with
-structs to build on what you already know and demonstrate when structs are a
-better way to group data.
+_Struct_, czyli _struktura_, jest niestandardowym typem danych, który pozwala ci spakować
+razem i nazwać wiele powiązanych wartości, które tworzą znaczącą grupę. Jeśli
+znasz język obiektowy, struktura jest jak atrybuty danych obiektu. W tym rozdziale porównamy i zestawimy krotki ze
+strukturami, aby zbudować na tym, co już wiesz, i zademonstrować, kiedy struktury są
+lepszym sposobem grupowania danych.
 
-We’ll demonstrate how to define and instantiate structs. We’ll discuss how to
-define associated functions, especially the kind of associated functions called
-_methods_, to specify behavior associated with a struct type. Structs and enums
-(discussed in Chapter 6) are the building blocks for creating new types in your
-program’s domain to take full advantage of Rust’s compile-time type checking.
+Zademonstrujemy, jak definiować i instancjonować struktury. Omówimy, jak
+definiować funkcje powiązane, szczególnie rodzaj funkcji powiązanych nazywanych
+_metodami_, aby określić zachowanie powiązane z typem struktury. Struktury i enumy
+(omówione w Rozdziale 6) są blokami budulcowymi do tworzenia nowych typów w
+domenie twojego programu, aby w pełni wykorzystać sprawdzanie typów w czasie kompilacji Rusta.

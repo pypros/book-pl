@@ -1,23 +1,23 @@
-# Common Programming Concepts
+# Podstawowe koncepcje programowania
 
-This chapter covers concepts that appear in almost every programming language
-and how they work in Rust. Many programming languages have much in common at
-their core. None of the concepts presented in this chapter are unique to Rust,
-but we’ll discuss them in the context of Rust and explain the conventions
-around using them.
+Ten rozdział omawia koncepcje, które pojawiają się w prawie każdym języku programowania
+i jak działają w Rust. Wiele języków programowania ma wiele wspólnego w
+swoim rdzeniu. Żadna z koncepcji przedstawionych w tym rozdziale nie jest unikalna dla Rusta,
+ale omówimy je w kontekście Rusta i wyjaśnimy konwencje
+dotyczące ich używania.
 
-Specifically, you’ll learn about variables, basic types, functions, comments,
-and control flow. These foundations will be in every Rust program, and learning
-them early will give you a strong core to start from.
+Konkretnie nauczysz się o zmiennych, podstawowych typach, funkcjach, komentarzach
+i przepływie sterowania. Te fundamenty będą w każdym programie Rust, a nauczenie się
+ich wcześnie da Ci silny rdzeń, od którego możesz zacząć.
 
-> #### Keywords
+> #### Słowa kluczowe
 >
-> The Rust language has a set of _keywords_ that are reserved for use by the
-> language only, much as in other languages. Keep in mind that you cannot use
-> these words as names of variables or functions. Most of the keywords have
-> special meanings, and you’ll be using them to do various tasks in your Rust
-> programs; a few have no current functionality associated with them but have
-> been reserved for functionality that might be added to Rust in the future. You
-> can find the list of the keywords in [Appendix A][appendix_a]<!-- ignore -->.
+> Język Rust ma zestaw _słów kluczowych_, które są zarezerwowane do użytku tylko przez
+> język, podobnie jak w innych językach. Pamiętaj, że nie możesz używać
+> tych słów jako nazw zmiennych lub funkcji. Większość słów kluczowych ma
+> specjalne znaczenia i będziesz ich używać do wykonywania różnych zadań w swoich programach
+> Rust; kilka nie ma obecnie powiązanej z nimi funkcjonalności, ale zostało
+> zarezerwowanych dla funkcjonalności, która może zostać dodana do Rusta w przyszłości.
+> Możesz znaleźć listę słów kluczowych w [Dodatku A][appendix_a]<!-- ignore -->.
 
 [appendix_a]: appendix-01-keywords.md

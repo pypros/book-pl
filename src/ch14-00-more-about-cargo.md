@@ -1,14 +1,14 @@
-# More About Cargo and Crates.io
+# Więcej o Cargo i Crates.io
 
-So far, we’ve used only the most basic features of Cargo to build, run, and
-test our code, but it can do a lot more. In this chapter, we’ll discuss some of
-its other, more advanced features to show you how to do the following:
+Do tej pory używaliśmy tylko najbardziej podstawowych funkcji Cargo do budowania, uruchamiania i
+testowania naszego kodu, ale może ono zrobić znacznie więcej. W tym rozdziale omówimy niektóre z
+jego innych, bardziej zaawansowanych funkcji, aby pokazać ci, jak wykonać następujące czynności:
 
-- Customize your build through release profiles.
-- Publish libraries on [crates.io](https://crates.io/)<!-- ignore -->.
-- Organize large projects with workspaces.
-- Install binaries from [crates.io](https://crates.io/)<!-- ignore -->.
-- Extend Cargo using custom commands.
+- Dostosować swoje budowanie za pomocą profili wydania.
+- Publikować biblioteki na [crates.io](https://crates.io/)<!-- ignore -->.
+- Organizować duże projekty za pomocą przestrzeni roboczych.
+- Instalować pliki binarne z [crates.io](https://crates.io/)<!-- ignore -->.
+- Rozszerzać Cargo za pomocą niestandardowych poleceń.
 
-Cargo can do even more than the functionality we cover in this chapter, so for
-a full explanation of all its features, see [its documentation](https://doc.rust-lang.org/cargo/).
+Cargo może zrobić jeszcze więcej niż funkcjonalność, którą omawiamy w tym rozdziale, więc dla
+pełnego wyjaśnienia wszystkich jego funkcji zobacz [jego dokumentację](https://doc.rust-lang.org/cargo/).

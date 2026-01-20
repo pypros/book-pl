@@ -3,28 +3,28 @@
 <a id="turning-our-single-threaded-server-into-a-multithreaded-server"></a>
 <a id="from-single-threaded-to-multithreaded-server"></a>
 
-## From a Single-Threaded to a Multithreaded Server
+## Od Jednowątkowego do Wielowątkowego Serwera
 
-Right now, the server will process each request in turn, meaning it won’t
-process a second connection until the first connection is finished processing.
-If the server received more and more requests, this serial execution would be
-less and less optimal. If the server receives a request that takes a long time
-to process, subsequent requests will have to wait until the long request is
-finished, even if the new requests can be processed quickly. We’ll need to fix
-this, but first we’ll look at the problem in action.
+W tej chwili serwer będzie przetwarzać każde żądanie po kolei, co oznacza, że
+nie przetworzy drugiego połączenia, dopóki pierwsze połączenie nie zakończy
+przetwarzania. Jeśli serwer otrzyma coraz więcej żądań, to szeregowe wykonanie
+będzie coraz mniej optymalne. Jeśli serwer otrzyma żądanie, którego
+przetworzenie zajmuje dużo czasu, kolejne żądania będą musiały czekać, aż długie
+żądanie się zakończy, nawet jeśli nowe żądania mogą być przetworzone szybko.
+Będziemy musieli to naprawić, ale najpierw przyjrzymy się problemowi w akcji.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="simulating-a-slow-request-in-the-current-server-implementation"></a>
 
-### Simulating a Slow Request
+### Symulowanie Wolnego Żądania
 
-We’ll look at how a slowly processing request can affect other requests made to
-our current server implementation. Listing 21-10 implements handling a request
-to _/sleep_ with a simulated slow response that will cause the server to sleep
-for five seconds before responding.
+Przyjrzymy się, jak wolno przetwarzane żądanie może wpłynąć na inne żądania
+wykonane do naszej obecnej implementacji serwera. Listing 21-10 implementuje
+obsługę żądania do _/sleep_ z symulowaną wolną odpowiedzią, która sprawi, że
+serwer będzie spał przez pięć sekund przed odpowiedzią.
 
-<Listing number="21-10" file-name="src/main.rs" caption="Simulating a slow request by sleeping for five seconds">
+<Listing number="21-10" file-name="src/main.rs" caption="Symulowanie wolnego żądania przez spanie przez pięć sekund">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-10/src/main.rs:here}}
@@ -32,92 +32,91 @@ for five seconds before responding.
 
 </Listing>
 
-We switched from `if` to `match` now that we have three cases. We need to
-explicitly match on a slice of `request_line` to pattern-match against the
-string literal values; `match` doesn’t do automatic referencing and
-dereferencing, like the equality method does.
+Przełączyliśmy się z `if` na `match` teraz, gdy mamy trzy przypadki. Musimy
+jawnie dopasować do wycinka `request_line`, aby dopasować wzorzec do wartości
+literałów ciągu; `match` nie wykonuje automatycznego referencjonowania i
+dereferencjonowania, jak robi to metoda równości.
 
-The first arm is the same as the `if` block from Listing 21-9. The second arm
-matches a request to _/sleep_. When that request is received, the server will
-sleep for five seconds before rendering the successful HTML page. The third arm
-is the same as the `else` block from Listing 21-9.
+Pierwsze ramię jest takie samo jak blok `if` z Listingu 21-9. Drugie ramię
+dopasowuje żądanie do _/sleep_. Gdy to żądanie zostanie odebrane, serwer będzie
+spał przez pięć sekund przed wyrenderowaniem udanej strony HTML. Trzecie ramię
+jest takie samo jak blok `else` z Listingu 21-9.
 
-You can see how primitive our server is: Real libraries would handle the
-recognition of multiple requests in a much less verbose way!
+Możesz zobaczyć, jak prymitywny jest nasz serwer: prawdziwe biblioteki
+obsługiwałyby rozpoznawanie wielu żądań w znacznie mniej rozwlekły sposób!
 
-Start the server using `cargo run`. Then, open two browser windows: one for
-_http://127.0.0.1:7878_ and the other for _http://127.0.0.1:7878/sleep_. If you
-enter the _/_ URI a few times, as before, you’ll see it respond quickly. But if
-you enter _/sleep_ and then load _/_, you’ll see that _/_ waits until `sleep`
-has slept for its full five seconds before loading.
+Uruchom serwer używając `cargo run`. Następnie otwórz dwa okna przeglądarki:
+jedno dla _http://127.0.0.1:7878_, a drugie dla _http://127.0.0.1:7878/sleep_.
+Jeśli wprowadzisz URI _/_ kilka razy, jak poprzednio, zobaczysz, że odpowiada
+szybko. Ale jeśli wprowadzisz _/sleep_, a następnie załadujesz _/_, zobaczysz,
+że _/_ czeka, aż `sleep` przespi swoje pełne pięć sekund przed załadowaniem.
 
-There are multiple techniques we could use to avoid requests backing up behind
-a slow request, including using async as we did Chapter 17; the one we’ll
-implement is a thread pool.
+Istnieje wiele technik, których moglibyśmy użyć, aby uniknąć gromadzenia się
+żądań za wolnym żądaniem, w tym użycie async, jak zrobiliśmy w Rozdziale 17;
+tą, którą zaimplementujemy, jest pula wątków.
 
-### Improving Throughput with a Thread Pool
+### Poprawa Przepustowości za Pomocą Puli Wątków
 
-A _thread pool_ is a group of spawned threads that are ready and waiting to
-handle a task. When the program receives a new task, it assigns one of the
-threads in the pool to the task, and that thread will process the task. The
-remaining threads in the pool are available to handle any other tasks that come
-in while the first thread is processing. When the first thread is done
-processing its task, it’s returned to the pool of idle threads, ready to handle
-a new task. A thread pool allows you to process connections concurrently,
-increasing the throughput of your server.
+_Pula wątków_ to grupa utworzonych wątków, które są gotowe i czekają na obsługę
+zadania. Gdy program otrzymuje nowe zadanie, przypisuje jedno z wątków w puli do
+zadania, a ten wątek przetworzy zadanie. Pozostałe wątki w puli są dostępne do
+obsługi innych zadań, które przychodzą, gdy pierwszy wątek przetwarza. Gdy
+pierwszy wątek zakończy przetwarzanie swojego zadania, jest zwracany do puli
+bezczynnych wątków, gotowy do obsługi nowego zadania. Pula wątków pozwala
+przetwarzać połączenia współbieżnie, zwiększając przepustowość twojego serwera.
 
-We’ll limit the number of threads in the pool to a small number to protect us
-from DoS attacks; if we had our program create a new thread for each request as
-it came in, someone making 10 million requests to our server could wreak havoc
-by using up all our server’s resources and grinding the processing of requests
-to a halt.
+Ograniczymy liczbę wątków w puli do małej liczby, aby chronić się przed atakami
+DoS; gdybyśmy mieli nasz program tworzący nowy wątek dla każdego żądania, gdy
+przychodzi, ktoś wykonujący 10 milionów żądań do naszego serwera mógłby
+spowodować chaos, zużywając wszystkie zasoby naszego serwera i zatrzymując
+przetwarzanie żądań.
 
-Rather than spawning unlimited threads, then, we’ll have a fixed number of
-threads waiting in the pool. Requests that come in are sent to the pool for
-processing. The pool will maintain a queue of incoming requests. Each of the
-threads in the pool will pop off a request from this queue, handle the request,
-and then ask the queue for another request. With this design, we can process up
-to _`N`_ requests concurrently, where _`N`_ is the number of threads. If each
-thread is responding to a long-running request, subsequent requests can still
-back up in the queue, but we’ve increased the number of long-running requests
-we can handle before reaching that point.
+Zamiast więc tworzyć nieograniczoną liczbę wątków, będziemy mieli stałą liczbę
+wątków czekających w puli. Żądania, które przychodzą, są wysyłane do puli do
+przetworzenia. Pula będzie utrzymywać kolejkę przychodzących żądań. Każdy z
+wątków w puli pobierze żądanie z tej kolejki, obsłuży żądanie, a następnie
+zapyta kolejkę o kolejne żądanie. Dzięki temu projektowi możemy przetwarzać do
+_`N`_ żądań współbieżnie, gdzie _`N`_ to liczba wątków. Jeśli każdy wątek
+odpowiada na długotrwałe żądanie, kolejne żądania mogą nadal gromadzić się w
+kolejce, ale zwiększyliśmy liczbę długotrwałych żądań, które możemy obsłużyć
+przed osiągnięciem tego punktu.
 
-This technique is just one of many ways to improve the throughput of a web
-server. Other options you might explore are the fork/join model, the
-single-threaded async I/O model, and the multithreaded async I/O model. If
-you’re interested in this topic, you can read more about other solutions and
-try to implement them; with a low-level language like Rust, all of these
-options are possible.
+Ta technika to tylko jeden z wielu sposobów poprawy przepustowości serwera WWW.
+Inne opcje, które możesz zbadać, to model fork/join, jednowątkowy model async
+I/O oraz wielowątkowy model async I/O. Jeśli jesteś zainteresowany tym tematem,
+możesz przeczytać więcej o innych rozwiązaniach i spróbować je zaimplementować;
+z językiem niskiego poziomu, takim jak Rust, wszystkie te opcje są możliwe.
 
-Before we begin implementing a thread pool, let’s talk about what using the
-pool should look like. When you’re trying to design code, writing the client
-interface first can help guide your design. Write the API of the code so that
-it’s structured in the way you want to call it; then, implement the
-functionality within that structure rather than implementing the functionality
-and then designing the public API.
+Zanim zaczniemy implementować pulę wątków, porozmawiajmy o tym, jak powinno
+wyglądać używanie puli. Gdy próbujesz zaprojektować kod, napisanie interfejsu
+klienta najpierw może pomóc w kierowaniu twoim projektem. Napisz API kodu tak,
+aby było ustrukturyzowane w sposób, w jaki chcesz go wywołać; następnie
+zaimplementuj funkcjonalność w tej strukturze, zamiast implementować
+funkcjonalność, a następnie projektować publiczne API.
 
-Similar to how we used test-driven development in the project in Chapter 12,
-we’ll use compiler-driven development here. We’ll write the code that calls the
-functions we want, and then we’ll look at errors from the compiler to determine
-what we should change next to get the code to work. Before we do that, however,
-we’ll explore the technique we’re not going to use as a starting point.
+Podobnie jak użyliśmy rozwoju sterowanego testami w projekcie w Rozdziale 12,
+użyjemy tutaj rozwoju sterowanego kompilatorem. Napiszemy kod, który wywołuje
+funkcje, które chcemy, a następnie przyjrzymy się błędom z kompilatora, aby
+określić, co powinniśmy zmienić dalej, aby kod działał. Zanim to zrobimy,
+zbadamy technikę, której nie zamierzamy użyć jako punktu wyjścia.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="code-structure-if-we-could-spawn-a-thread-for-each-request"></a>
 
-#### Spawning a Thread for Each Request
+#### Tworzenie Wątku dla Każdego Żądania
 
-First, let’s explore how our code might look if it did create a new thread for
-every connection. As mentioned earlier, this isn’t our final plan due to the
-problems with potentially spawning an unlimited number of threads, but it is a
-starting point to get a working multithreaded server first. Then, we’ll add the
-thread pool as an improvement, and contrasting the two solutions will be easier.
+Najpierw zbadajmy, jak mógłby wyglądać nasz kod, gdyby tworzył nowy wątek dla
+każdego połączenia. Jak wspomniano wcześniej, to nie jest nasz ostateczny plan
+ze względu na problemy z potencjalnym tworzeniem nieograniczonej liczby wątków,
+ale jest to punkt wyjścia, aby najpierw uzyskać działający wielowątkowy serwer.
+Następnie dodamy pulę wątków jako ulepszenie, a porównanie dwóch rozwiązań
+będzie łatwiejsze.
 
-Listing 21-11 shows the changes to make to `main` to spawn a new thread to
-handle each stream within the `for` loop.
+Listing 21-11 pokazuje zmiany do wprowadzenia w `main`, aby utworzyć nowy wątek
+do obsługi każdego strumienia w pętli `for`.
 
-<Listing number="21-11" file-name="src/main.rs" caption="Spawning a new thread for each stream">
+<Listing number="21-11" file-name="src/main.rs" caption="Tworzenie nowego wątku dla każdego strumienia">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-11/src/main.rs:here}}
@@ -125,29 +124,30 @@ handle each stream within the `for` loop.
 
 </Listing>
 
-As you learned in Chapter 16, `thread::spawn` will create a new thread and then
-run the code in the closure in the new thread. If you run this code and load
-_/sleep_ in your browser, then _/_ in two more browser tabs, you’ll indeed see
-that the requests to _/_ don’t have to wait for _/sleep_ to finish. However, as
-we mentioned, this will eventually overwhelm the system because you’d be making
-new threads without any limit.
+Jak nauczyłeś się w Rozdziale 16, `thread::spawn` utworzy nowy wątek, a
+następnie uruchomi kod w domknięciu w nowym wątku. Jeśli uruchomisz ten kod i
+załadujesz _/sleep_ w swojej przeglądarce, a następnie _/_ w dwóch kolejnych
+zakładkach przeglądarki, rzeczywiście zobaczysz, że żądania do _/_ nie muszą
+czekać na zakończenie _/sleep_. Jednak, jak wspomnieliśmy, to ostatecznie
+przytłoczy system, ponieważ tworzyłbyś nowe wątki bez żadnego limitu.
 
-You may also recall from Chapter 17 that this is exactly the kind of situation
-where async and await really shine! Keep that in mind as we build the thread
-pool and think about how things would look different or the same with async.
+Możesz również pamiętać z Rozdziału 17, że to jest dokładnie ten rodzaj
+sytuacji, w której async i await naprawdę błyszczą! Pamiętaj o tym, gdy
+budujemy pulę wątków i zastanów się, jak rzeczy wyglądałyby inaczej lub tak
+samo z async.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-a-similar-interface-for-a-finite-number-of-threads"></a>
 
-#### Creating a Finite Number of Threads
+#### Tworzenie Skończonej Liczby Wątków
 
-We want our thread pool to work in a similar, familiar way so that switching
-from threads to a thread pool doesn’t require large changes to the code that
-uses our API. Listing 21-12 shows the hypothetical interface for a `ThreadPool`
-struct we want to use instead of `thread::spawn`.
+Chcemy, aby nasza pula wątków działała w podobny, znajomy sposób, tak aby
+przełączenie z wątków na pulę wątków nie wymagało dużych zmian w kodzie, który
+używa naszego API. Listing 21-12 pokazuje hipotetyczny interfejs dla struktury
+`ThreadPool`, której chcemy użyć zamiast `thread::spawn`.
 
-<Listing number="21-12" file-name="src/main.rs" caption="Our ideal `ThreadPool` interface">
+<Listing number="21-12" file-name="src/main.rs" caption="Nasz idealny interfejs `ThreadPool`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-12/src/main.rs:here}}
@@ -155,37 +155,38 @@ struct we want to use instead of `thread::spawn`.
 
 </Listing>
 
-We use `ThreadPool::new` to create a new thread pool with a configurable number
-of threads, in this case four. Then, in the `for` loop, `pool.execute` has a
-similar interface as `thread::spawn` in that it takes a closure that the pool
-should run for each stream. We need to implement `pool.execute` so that it
-takes the closure and gives it to a thread in the pool to run. This code won’t
-yet compile, but we’ll try so that the compiler can guide us in how to fix it.
+Używamy `ThreadPool::new`, aby utworzyć nową pulę wątków z konfigurowalną
+liczbą wątków, w tym przypadku cztery. Następnie w pętli `for`, `pool.execute`
+ma podobny interfejs jak `thread::spawn` w tym sensie, że przyjmuje domknięcie,
+które pula powinna uruchomić dla każdego strumienia. Musimy zaimplementować
+`pool.execute` tak, aby przyjmowało domknięcie i przekazywało je do wątku w
+puli do uruchomienia. Ten kod jeszcze się nie skompiluje, ale spróbujemy, aby
+kompilator mógł nas poprowadzić, jak to naprawić.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="building-the-threadpool-struct-using-compiler-driven-development"></a>
 
-#### Building `ThreadPool` Using Compiler-Driven Development
+#### Budowanie `ThreadPool` za Pomocą Rozwoju Sterowanego Kompilatorem
 
-Make the changes in Listing 21-12 to _src/main.rs_, and then let’s use the
-compiler errors from `cargo check` to drive our development. Here is the first
-error we get:
+Wprowadź zmiany z Listingu 21-12 do _src/main.rs_, a następnie użyjmy błędów
+kompilatora z `cargo check`, aby kierować naszym rozwojem. Oto pierwszy błąd,
+który otrzymujemy:
 
 ```console
 {{#include ../listings/ch21-web-server/listing-21-12/output.txt}}
 ```
 
-Great! This error tells us we need a `ThreadPool` type or module, so we’ll
-build one now. Our `ThreadPool` implementation will be independent of the kind
-of work our web server is doing. So, let’s switch the `hello` crate from a
-binary crate to a library crate to hold our `ThreadPool` implementation. After
-we change to a library crate, we could also use the separate thread pool
-library for any work we want to do using a thread pool, not just for serving
-web requests.
+Świetnie! Ten błąd mówi nam, że potrzebujemy typu lub modułu `ThreadPool`, więc
+teraz go zbudujemy. Nasza implementacja `ThreadPool` będzie niezależna od
+rodzaju pracy, którą wykonuje nasz serwer WWW. Więc przełączmy skrzynię `hello`
+ze skrzyni binarnej na skrzynię biblioteczną, aby przechowywać naszą
+implementację `ThreadPool`. Po zmianie na skrzynię biblioteczną moglibyśmy
+również użyć oddzielnej biblioteki puli wątków dla każdej pracy, którą chcemy
+wykonać za pomocą puli wątków, nie tylko do obsługi żądań WWW.
 
-Create a _src/lib.rs_ file that contains the following, which is the simplest
-definition of a `ThreadPool` struct that we can have for now:
+Utwórz plik _src/lib.rs_, który zawiera następujące, co jest najprostszą
+definicją struktury `ThreadPool`, jaką możemy mieć na razie:
 
 <Listing file-name="src/lib.rs">
 
@@ -196,8 +197,8 @@ definition of a `ThreadPool` struct that we can have for now:
 </Listing>
 
 
-Then, edit the _main.rs_ file to bring `ThreadPool` into scope from the library
-crate by adding the following code to the top of _src/main.rs_:
+Następnie edytuj plik _main.rs_, aby wprowadzić `ThreadPool` do zakresu ze
+skrzyni bibliotecznej, dodając następujący kod na górze _src/main.rs_:
 
 <Listing file-name="src/main.rs">
 
@@ -207,18 +208,18 @@ crate by adding the following code to the top of _src/main.rs_:
 
 </Listing>
 
-This code still won’t work, but let’s check it again to get the next error that
-we need to address:
+Ten kod nadal nie będzie działać, ale sprawdźmy go ponownie, aby uzyskać
+kolejny błąd, który musimy rozwiązać:
 
 ```console
 {{#include ../listings/ch21-web-server/no-listing-01-define-threadpool-struct/output.txt}}
 ```
 
-This error indicates that next we need to create an associated function named
-`new` for `ThreadPool`. We also know that `new` needs to have one parameter
-that can accept `4` as an argument and should return a `ThreadPool` instance.
-Let’s implement the simplest `new` function that will have those
-characteristics:
+Ten błąd wskazuje, że następnie musimy utworzyć funkcję powiązaną o nazwie
+`new` dla `ThreadPool`. Wiemy również, że `new` musi mieć jeden parametr, który
+może przyjąć `4` jako argument i powinien zwrócić instancję `ThreadPool`.
+Zaimplementujmy najprostszą funkcję `new`, która będzie miała te
+charakterystyki:
 
 <Listing file-name="src/lib.rs">
 
@@ -228,33 +229,33 @@ characteristics:
 
 </Listing>
 
-We chose `usize` as the type of the `size` parameter because we know that a
-negative number of threads doesn’t make any sense. We also know we’ll use this
-`4` as the number of elements in a collection of threads, which is what the
-`usize` type is for, as discussed in the [“Integer Types”][integer-types]<!--
-ignore --> section in Chapter 3.
+Wybraliśmy `usize` jako typ parametru `size`, ponieważ wiemy, że ujemna liczba
+wątków nie ma sensu. Wiemy również, że użyjemy tego `4` jako liczby elementów w
+kolekcji wątków, do czego służy typ `usize`, jak omówiono w sekcji ["Typy
+całkowite"][integer-types]<!-- ignore --> w Rozdziale 3.
 
-Let’s check the code again:
+Sprawdźmy kod ponownie:
 
 ```console
 {{#include ../listings/ch21-web-server/no-listing-02-impl-threadpool-new/output.txt}}
 ```
 
-Now the error occurs because we don’t have an `execute` method on `ThreadPool`.
-Recall from the [“Creating a Finite Number of
-Threads”](#creating-a-finite-number-of-threads)<!-- ignore --> section that we
-decided our thread pool should have an interface similar to `thread::spawn`. In
-addition, we’ll implement the `execute` function so that it takes the closure
-it’s given and gives it to an idle thread in the pool to run.
+Teraz błąd występuje, ponieważ nie mamy metody `execute` na `ThreadPool`.
+Przypomnij sobie z sekcji ["Tworzenie Skończonej Liczby
+Wątków"](#creating-a-finite-number-of-threads)<!-- ignore -->, że
+zdecydowaliśmy, że nasza pula wątków powinna mieć interfejs podobny do
+`thread::spawn`. Ponadto zaimplementujemy funkcję `execute` tak, aby przyjmowała
+domknięcie, które jej przekazano, i przekazywała je do bezczynnego wątku w puli
+do uruchomienia.
 
-We’ll define the `execute` method on `ThreadPool` to take a closure as a
-parameter. Recall from the [“Moving Captured Values Out of
-Closures”][moving-out-of-closures]<!-- ignore --> in Chapter 13 that we can
-take closures as parameters with three different traits: `Fn`, `FnMut`, and
-`FnOnce`. We need to decide which kind of closure to use here. We know we’ll
-end up doing something similar to the standard library `thread::spawn`
-implementation, so we can look at what bounds the signature of `thread::spawn`
-has on its parameter. The documentation shows us the following:
+Zdefiniujemy metodę `execute` na `ThreadPool`, aby przyjmowała domknięcie jako
+parametr. Przypomnij sobie z sekcji ["Przenoszenie Przechwyconych Wartości z
+Domknięć"][moving-out-of-closures]<!-- ignore --> w Rozdziale 13, że możemy
+przyjmować domknięcia jako parametry z trzema różnymi cechami: `Fn`, `FnMut` i
+`FnOnce`. Musimy zdecydować, jakiego rodzaju domknięcia użyć tutaj. Wiemy, że
+ostatecznie zrobimy coś podobnego do implementacji `thread::spawn` z biblioteki
+standardowej, więc możemy spojrzeć, jakie ograniczenia ma sygnatura
+`thread::spawn` na swoim parametrze. Dokumentacja pokazuje nam następujące:
 
 ```rust,ignore
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
@@ -264,19 +265,19 @@ pub fn spawn<F, T>(f: F) -> JoinHandle<T>
         T: Send + 'static,
 ```
 
-The `F` type parameter is the one we’re concerned with here; the `T` type
-parameter is related to the return value, and we’re not concerned with that. We
-can see that `spawn` uses `FnOnce` as the trait bound on `F`. This is probably
-what we want as well, because we’ll eventually pass the argument we get in
-`execute` to `spawn`. We can be further confident that `FnOnce` is the trait we
-want to use because the thread for running a request will only execute that
-request’s closure one time, which matches the `Once` in `FnOnce`.
+Parametr typu `F` jest tym, którym się tutaj zajmujemy; parametr typu `T` jest
+związany z wartością zwracaną i nie zajmujemy się tym. Możemy zobaczyć, że
+`spawn` używa `FnOnce` jako ograniczenia cechy na `F`. To prawdopodobnie jest
+to, czego chcemy również, ponieważ ostatecznie przekażemy argument, który
+otrzymujemy w `execute`, do `spawn`. Możemy być bardziej pewni, że `FnOnce` to
+cecha, której chcemy użyć, ponieważ wątek do uruchamiania żądania wykona
+domknięcie tego żądania tylko raz, co pasuje do `Once` w `FnOnce`.
 
-The `F` type parameter also has the trait bound `Send` and the lifetime bound
-`'static`, which are useful in our situation: We need `Send` to transfer the
-closure from one thread to another and `'static` because we don’t know how long
-the thread will take to execute. Let’s create an `execute` method on
-`ThreadPool` that will take a generic parameter of type `F` with these bounds:
+Parametr typu `F` ma również ograniczenie cechy `Send` i ograniczenie czasu
+życia `'static`, które są przydatne w naszej sytuacji: potrzebujemy `Send`, aby
+przenieść domknięcie z jednego wątku do drugiego, i `'static`, ponieważ nie
+wiemy, jak długo wątek będzie wykonywał się. Stwórzmy metodę `execute` na
+`ThreadPool`, która przyjmie parametr generyczny typu `F` z tymi ograniczeniami:
 
 <Listing file-name="src/lib.rs">
 
@@ -286,45 +287,45 @@ the thread will take to execute. Let’s create an `execute` method on
 
 </Listing>
 
-We still use the `()` after `FnOnce` because this `FnOnce` represents a closure
-that takes no parameters and returns the unit type `()`. Just like function
-definitions, the return type can be omitted from the signature, but even if we
-have no parameters, we still need the parentheses.
+Nadal używamy `()` po `FnOnce`, ponieważ ten `FnOnce` reprezentuje domknięcie,
+które nie przyjmuje parametrów i zwraca typ jednostkowy `()`. Tak jak definicje
+funkcji, typ zwracany może być pominięty z sygnatury, ale nawet jeśli nie mamy
+parametrów, nadal potrzebujemy nawiasów.
 
-Again, this is the simplest implementation of the `execute` method: It does
-nothing, but we’re only trying to make our code compile. Let’s check it again:
+Ponownie, to jest najprostsza implementacja metody `execute`: nie robi nic, ale
+próbujemy tylko sprawić, aby nasz kod się skompilował. Sprawdźmy go ponownie:
 
 ```console
 {{#include ../listings/ch21-web-server/no-listing-03-define-execute/output.txt}}
 ```
 
-It compiles! But note that if you try `cargo run` and make a request in the
-browser, you’ll see the errors in the browser that we saw at the beginning of
-the chapter. Our library isn’t actually calling the closure passed to `execute`
-yet!
+Kompiluje się! Ale zauważ, że jeśli spróbujesz `cargo run` i wykonasz żądanie w
+przeglądarce, zobaczysz błędy w przeglądarce, które widzieliśmy na początku
+rozdziału. Nasza biblioteka faktycznie nie wywołuje jeszcze domknięcia
+przekazanego do `execute`!
 
-> Note: A saying you might hear about languages with strict compilers, such as
-> Haskell and Rust, is “If the code compiles, it works.” But this saying is not
-> universally true. Our project compiles, but it does absolutely nothing! If we
-> were building a real, complete project, this would be a good time to start
-> writing unit tests to check that the code compiles _and_ has the behavior we
-> want.
+> Uwaga: Powiedzenie, które możesz usłyszeć o językach ze ścisłymi
+> kompilatorami, takimi jak Haskell i Rust, brzmi: "Jeśli kod się kompiluje, to
+> działa." Ale to powiedzenie nie jest uniwersalnie prawdziwe. Nasz projekt się
+> kompiluje, ale nie robi absolutnie nic! Gdybyśmy budowali prawdziwy, kompletny
+> projekt, byłby to dobry moment, aby zacząć pisać testy jednostkowe, aby
+> sprawdzić, czy kod się kompiluje _i_ ma zachowanie, którego chcemy.
 
-Consider: What would be different here if we were going to execute a future
-instead of a closure?
+Zastanów się: Co byłoby inne tutaj, gdybyśmy mieli wykonać future zamiast
+domknięcia?
 
-#### Validating the Number of Threads in `new`
+#### Walidacja Liczby Wątków w `new`
 
-We aren’t doing anything with the parameters to `new` and `execute`. Let’s
-implement the bodies of these functions with the behavior we want. To start,
-let’s think about `new`. Earlier we chose an unsigned type for the `size`
-parameter because a pool with a negative number of threads makes no sense.
-However, a pool with zero threads also makes no sense, yet zero is a perfectly
-valid `usize`. We’ll add code to check that `size` is greater than zero before
-we return a `ThreadPool` instance, and we’ll have the program panic if it
-receives a zero by using the `assert!` macro, as shown in Listing 21-13.
+Nie robimy nic z parametrami do `new` i `execute`. Zaimplementujmy ciała tych
+funkcji z zachowaniem, którego chcemy. Na początek pomyślmy o `new`. Wcześniej
+wybraliśmy typ bez znaku dla parametru `size`, ponieważ pula z ujemną liczbą
+wątków nie ma sensu. Jednak pula z zerowymi wątkami również nie ma sensu, a
+jednak zero jest całkowicie prawidłowym `usize`. Dodamy kod, aby sprawdzić, czy
+`size` jest większe od zera, zanim zwrócimy instancję `ThreadPool`, i sprawimy,
+że program spanikuje, jeśli otrzyma zero, używając makra `assert!`, jak
+pokazano w Listingu 21-13.
 
-<Listing number="21-13" file-name="src/lib.rs" caption="Implementing `ThreadPool::new` to panic if `size` is zero">
+<Listing number="21-13" file-name="src/lib.rs" caption="Implementacja `ThreadPool::new`, aby spanikować, jeśli `size` wynosi zero">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-13/src/lib.rs:here}}
@@ -332,29 +333,29 @@ receives a zero by using the `assert!` macro, as shown in Listing 21-13.
 
 </Listing>
 
-We’ve also added some documentation for our `ThreadPool` with doc comments.
-Note that we followed good documentation practices by adding a section that
-calls out the situations in which our function can panic, as discussed in
-Chapter 14. Try running `cargo doc --open` and clicking the `ThreadPool` struct
-to see what the generated docs for `new` look like!
+Dodaliśmy również trochę dokumentacji dla naszego `ThreadPool` z komentarzami
+doc. Zauważ, że przestrzegaliśmy dobrych praktyk dokumentacji, dodając sekcję,
+która wskazuje sytuacje, w których nasza funkcja może spanikować, jak omówiono
+w Rozdziale 14. Spróbuj uruchomić `cargo doc --open` i kliknąć strukturę
+`ThreadPool`, aby zobaczyć, jak wyglądają wygenerowane dokumenty dla `new`!
 
-Instead of adding the `assert!` macro as we’ve done here, we could change `new`
-into `build` and return a `Result` like we did with `Config::build` in the I/O
-project in Listing 12-9. But we’ve decided in this case that trying to create a
-thread pool without any threads should be an unrecoverable error. If you’re
-feeling ambitious, try to write a function named `build` with the following
-signature to compare with the `new` function:
+Zamiast dodawać makro `assert!`, jak to zrobiliśmy tutaj, moglibyśmy zmienić
+`new` na `build` i zwrócić `Result`, jak zrobiliśmy z `Config::build` w
+projekcie I/O w Listingu 12-9. Ale zdecydowaliśmy w tym przypadku, że próba
+utworzenia puli wątków bez żadnych wątków powinna być błędem nieodwracalnym.
+Jeśli czujesz się ambitnie, spróbuj napisać funkcję o nazwie `build` z
+następującą sygnaturą, aby porównać z funkcją `new`:
 
 ```rust,ignore
 pub fn build(size: usize) -> Result<ThreadPool, PoolCreationError> {
 ```
 
-#### Creating Space to Store the Threads
+#### Tworzenie Miejsca do Przechowywania Wątków
 
-Now that we have a way to know we have a valid number of threads to store in
-the pool, we can create those threads and store them in the `ThreadPool` struct
-before returning the struct. But how do we “store” a thread? Let’s take another
-look at the `thread::spawn` signature:
+Teraz, gdy mamy sposób, aby wiedzieć, że mamy prawidłową liczbę wątków do
+przechowania w puli, możemy utworzyć te wątki i przechowywać je w strukturze
+`ThreadPool` przed zwróceniem struktury. Ale jak "przechowujemy" wątek?
+Przyjrzyjmy się ponownie sygnaturze `thread::spawn`:
 
 ```rust,ignore
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
@@ -364,18 +365,18 @@ pub fn spawn<F, T>(f: F) -> JoinHandle<T>
         T: Send + 'static,
 ```
 
-The `spawn` function returns a `JoinHandle<T>`, where `T` is the type that the
-closure returns. Let’s try using `JoinHandle` too and see what happens. In our
-case, the closures we’re passing to the thread pool will handle the connection
-and not return anything, so `T` will be the unit type `()`.
+Funkcja `spawn` zwraca `JoinHandle<T>`, gdzie `T` to typ, który zwraca
+domknięcie. Spróbujmy również użyć `JoinHandle` i zobaczmy, co się stanie. W
+naszym przypadku domknięcia, które przekazujemy do puli wątków, będą obsługiwać
+połączenie i nie zwrócą nic, więc `T` będzie typem jednostkowym `()`.
 
-The code in Listing 21-14 will compile, but it doesn’t create any threads yet.
-We’ve changed the definition of `ThreadPool` to hold a vector of
-`thread::JoinHandle<()>` instances, initialized the vector with a capacity of
-`size`, set up a `for` loop that will run some code to create the threads, and
-returned a `ThreadPool` instance containing them.
+Kod w Listingu 21-14 się skompiluje, ale nie tworzy jeszcze żadnych wątków.
+Zmieniliśmy definicję `ThreadPool`, aby przechowywać wektor instancji
+`thread::JoinHandle<()>`, zainicjalizowaliśmy wektor z pojemnością `size`,
+ustawiliśmy pętlę `for`, która uruchomi jakiś kod, aby utworzyć wątki, i
+zwróciliśmy instancję `ThreadPool` zawierającą je.
 
-<Listing number="21-14" file-name="src/lib.rs" caption="Creating a vector for `ThreadPool` to hold the threads">
+<Listing number="21-14" file-name="src/lib.rs" caption="Tworzenie wektora dla `ThreadPool` do przechowywania wątków">
 
 ```rust,ignore,not_desired_behavior
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-14/src/lib.rs:here}}
@@ -383,69 +384,69 @@ returned a `ThreadPool` instance containing them.
 
 </Listing>
 
-We’ve brought `std::thread` into scope in the library crate because we’re
-using `thread::JoinHandle` as the type of the items in the vector in
-`ThreadPool`.
+Wprowadziliśmy `std::thread` do zakresu w skrzyni bibliotecznej, ponieważ
+używamy `thread::JoinHandle` jako typu elementów w wektorze w `ThreadPool`.
 
-Once a valid size is received, our `ThreadPool` creates a new vector that can
-hold `size` items. The `with_capacity` function performs the same task as
-`Vec::new` but with an important difference: It pre-allocates space in the
-vector. Because we know we need to store `size` elements in the vector, doing
-this allocation up front is slightly more efficient than using `Vec::new`,
-which resizes itself as elements are inserted.
+Gdy otrzymany zostanie prawidłowy rozmiar, nasz `ThreadPool` tworzy nowy wektor,
+który może pomieścić `size` elementów. Funkcja `with_capacity` wykonuje to samo
+zadanie co `Vec::new`, ale z ważną różnicą: wstępnie alokuje miejsce w wektorze.
+Ponieważ wiemy, że musimy przechować `size` elementów w wektorze, wykonanie tej
+alokacji z góry jest nieco bardziej wydajne niż użycie `Vec::new`, który zmienia
+swój rozmiar w miarę wstawiania elementów.
 
-When you run `cargo check` again, it should succeed.
+Gdy uruchomisz `cargo check` ponownie, powinno się udać.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id ="a-worker-struct-responsible-for-sending-code-from-the-threadpool-to-a-thread"></a>
 
-#### Sending Code from the `ThreadPool` to a Thread
+#### Wysyłanie Kodu z `ThreadPool` do Wątku
 
-We left a comment in the `for` loop in Listing 21-14 regarding the creation of
-threads. Here, we’ll look at how we actually create threads. The standard
-library provides `thread::spawn` as a way to create threads, and
-`thread::spawn` expects to get some code the thread should run as soon as the
-thread is created. However, in our case, we want to create the threads and have
-them _wait_ for code that we’ll send later. The standard library’s
-implementation of threads doesn’t include any way to do that; we have to
-implement it manually.
+Zostawiliśmy komentarz w pętli `for` w Listingu 21-14 dotyczący tworzenia
+wątków. Tutaj przyjrzymy się, jak faktycznie tworzymy wątki. Biblioteka
+standardowa dostarcza `thread::spawn` jako sposób tworzenia wątków, a
+`thread::spawn` oczekuje otrzymania jakiegoś kodu, który wątek powinien
+uruchomić, jak tylko wątek zostanie utworzony. Jednak w naszym przypadku chcemy
+utworzyć wątki i sprawić, aby _czekały_ na kod, który wyślemy później.
+Implementacja wątków w bibliotece standardowej nie zawiera żadnego sposobu, aby
+to zrobić; musimy to zaimplementować ręcznie.
 
-We’ll implement this behavior by introducing a new data structure between the
-`ThreadPool` and the threads that will manage this new behavior. We’ll call
-this data structure _Worker_, which is a common term in pooling
-implementations. The `Worker` picks up code that needs to be run and runs the
-code in its thread.
+Zaimplementujemy to zachowanie, wprowadzając nową strukturę danych między
+`ThreadPool` a wątkami, która będzie zarządzać tym nowym zachowaniem. Nazwiemy
+tę strukturę danych _Worker_, co jest powszechnym terminem w implementacjach
+pul. `Worker` pobiera kod, który musi być uruchomiony, i uruchamia kod w swoim
+wątku.
 
-Think of people working in the kitchen at a restaurant: The workers wait until
-orders come in from customers, and then they’re responsible for taking those
-orders and filling them.
+Pomyśl o ludziach pracujących w kuchni w restauracji: pracownicy czekają, aż
+zamówienia przyjdą od klientów, a następnie są odpowiedzialni za przyjęcie tych
+zamówień i ich realizację.
 
-Instead of storing a vector of `JoinHandle<()>` instances in the thread pool,
-we’ll store instances of the `Worker` struct. Each `Worker` will store a single
-`JoinHandle<()>` instance. Then, we’ll implement a method on `Worker` that will
-take a closure of code to run and send it to the already running thread for
-execution. We’ll also give each `Worker` an `id` so that we can distinguish
-between the different instances of `Worker` in the pool when logging or
-debugging.
+Zamiast przechowywać wektor instancji `JoinHandle<()>` w puli wątków,
+będziemy przechowywać instancje struktury `Worker`. Każdy `Worker` będzie
+przechowywać pojedynczą instancję `JoinHandle<()>`. Następnie zaimplementujemy
+metodę na `Worker`, która przyjmie domknięcie kodu do uruchomienia i wyśle je
+do już działającego wątku do wykonania. Damy również każdemu `Worker` `id`, aby
+móc rozróżnić między różnymi instancjami `Worker` w puli podczas logowania lub
+debugowania.
 
-Here is the new process that will happen when we create a `ThreadPool`. We’ll
-implement the code that sends the closure to the thread after we have `Worker`
-set up in this way:
+Oto nowy proces, który się wydarzy, gdy utworzymy `ThreadPool`. Zaimplementujemy
+kod, który wysyła domknięcie do wątku po tym, jak skonfigurujemy `Worker` w ten
+sposób:
 
-1. Define a `Worker` struct that holds an `id` and a `JoinHandle<()>`.
-2. Change `ThreadPool` to hold a vector of `Worker` instances.
-3. Define a `Worker::new` function that takes an `id` number and returns a
-   `Worker` instance that holds the `id` and a thread spawned with an empty
-   closure.
-4. In `ThreadPool::new`, use the `for` loop counter to generate an `id`, create
-   a new `Worker` with that `id`, and store the `Worker` in the vector.
+1. Zdefiniuj strukturę `Worker`, która przechowuje `id` i `JoinHandle<()>`.
+2. Zmień `ThreadPool`, aby przechowywać wektor instancji `Worker`.
+3. Zdefiniuj funkcję `Worker::new`, która przyjmuje numer `id` i zwraca
+   instancję `Worker`, która przechowuje `id` i wątek utworzony z pustym
+   domknięciem.
+4. W `ThreadPool::new` użyj licznika pętli `for`, aby wygenerować `id`, utwórz
+   nowy `Worker` z tym `id` i przechowaj `Worker` w wektorze.
 
-If you’re up for a challenge, try implementing these changes on your own before
-looking at the code in Listing 21-15.
+Jeśli jesteś gotowy na wyzwanie, spróbuj zaimplementować te zmiany samodzielnie,
+zanim spojrzysz na kod w Listingu 21-15.
 
-Ready? Here is Listing 21-15 with one way to make the preceding modifications.
+Gotowy? Oto Listing 21-15 z jednym sposobem na wprowadzenie poprzednich
+modyfikacji.
 
-<Listing number="21-15" file-name="src/lib.rs" caption="Modifying `ThreadPool` to hold `Worker` instances instead of holding threads directly">
+<Listing number="21-15" file-name="src/lib.rs" caption="Modyfikacja `ThreadPool`, aby przechowywać instancje `Worker` zamiast bezpośrednio przechowywać wątki">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-15/src/lib.rs:here}}
@@ -453,59 +454,60 @@ Ready? Here is Listing 21-15 with one way to make the preceding modifications.
 
 </Listing>
 
-We’ve changed the name of the field on `ThreadPool` from `threads` to `workers`
-because it’s now holding `Worker` instances instead of `JoinHandle<()>`
-instances. We use the counter in the `for` loop as an argument to
-`Worker::new`, and we store each new `Worker` in the vector named `workers`.
+Zmieniliśmy nazwę pola w `ThreadPool` z `threads` na `workers`, ponieważ teraz
+przechowuje instancje `Worker` zamiast instancji `JoinHandle<()>`. Używamy
+licznika w pętli `for` jako argumentu do `Worker::new` i przechowujemy każdy
+nowy `Worker` w wektorze o nazwie `workers`.
 
-External code (like our server in _src/main.rs_) doesn’t need to know the
-implementation details regarding using a `Worker` struct within `ThreadPool`,
-so we make the `Worker` struct and its `new` function private. The
-`Worker::new` function uses the `id` we give it and stores a `JoinHandle<()>`
-instance that is created by spawning a new thread using an empty closure.
+Kod zewnętrzny (jak nasz serwer w _src/main.rs_) nie musi znać szczegółów
+implementacji dotyczących używania struktury `Worker` w `ThreadPool`, więc
+czynimy strukturę `Worker` i jej funkcję `new` prywatnymi. Funkcja `Worker::new`
+używa `id`, które jej przekazujemy, i przechowuje instancję `JoinHandle<()>`,
+która jest tworzona przez utworzenie nowego wątku za pomocą pustego domknięcia.
 
-> Note: If the operating system can’t create a thread because there aren’t
-> enough system resources, `thread::spawn` will panic. That will cause our
-> whole server to panic, even though the creation of some threads might
-> succeed. For simplicity’s sake, this behavior is fine, but in a production
-> thread pool implementation, you’d likely want to use
-> [`std::thread::Builder`][builder]<!-- ignore --> and its
-> [`spawn`][builder-spawn]<!-- ignore --> method that returns `Result` instead.
+> Uwaga: Jeśli system operacyjny nie może utworzyć wątku, ponieważ nie ma
+> wystarczających zasobów systemowych, `thread::spawn` spanikuje. To spowoduje,
+> że cały nasz serwer spanikuje, nawet jeśli utworzenie niektórych wątków może
+> się udać. Dla uproszczenia to zachowanie jest w porządku, ale w produkcyjnej
+> implementacji puli wątków prawdopodobnie chciałbyś użyć
+> [`std::thread::Builder`][builder]<!-- ignore --> i jego metody
+> [`spawn`][builder-spawn]<!-- ignore -->, która zwraca `Result`.
 
-This code will compile and will store the number of `Worker` instances we
-specified as an argument to `ThreadPool::new`. But we’re _still_ not processing
-the closure that we get in `execute`. Let’s look at how to do that next.
+Ten kod się skompiluje i będzie przechowywać liczbę instancji `Worker`, którą
+określiliśmy jako argument do `ThreadPool::new`. Ale _nadal_ nie przetwarzamy
+domknięcia, które otrzymujemy w `execute`. Przyjrzyjmy się, jak to zrobić
+dalej.
 
-#### Sending Requests to Threads via Channels
+#### Wysyłanie Żądań do Wątków przez Kanały
 
-The next problem we’ll tackle is that the closures given to `thread::spawn` do
-absolutely nothing. Currently, we get the closure we want to execute in the
-`execute` method. But we need to give `thread::spawn` a closure to run when we
-create each `Worker` during the creation of the `ThreadPool`.
+Następny problem, którym się zajmiemy, to to, że domknięcia przekazane do
+`thread::spawn` nie robią absolutnie nic. Obecnie otrzymujemy domknięcie, które
+chcemy wykonać, w metodzie `execute`. Ale musimy przekazać `thread::spawn`
+domknięcie do uruchomienia, gdy tworzymy każdy `Worker` podczas tworzenia
+`ThreadPool`.
 
-We want the `Worker` structs that we just created to fetch the code to run from
-a queue held in the `ThreadPool` and send that code to its thread to run.
+Chcemy, aby struktury `Worker`, które właśnie utworzyliśmy, pobierały kod do
+uruchomienia z kolejki przechowywanej w `ThreadPool` i wysyłały ten kod do
+swojego wątku do uruchomienia.
 
-The channels we learned about in Chapter 16—a simple way to communicate between
-two threads—would be perfect for this use case. We’ll use a channel to function
-as the queue of jobs, and `execute` will send a job from the `ThreadPool` to
-the `Worker` instances, which will send the job to its thread. Here is the plan:
+Kanały, o których dowiedzieliśmy się w Rozdziale 16 — prosty sposób komunikacji
+między dwoma wątkami — byłyby idealne dla tego przypadku użycia. Użyjemy kanału
+jako kolejki zadań, a `execute` wyśle zadanie z `ThreadPool` do instancji
+`Worker`, które wyślą zadanie do swojego wątku. Oto plan:
 
-1. The `ThreadPool` will create a channel and hold on to the sender.
-2. Each `Worker` will hold on to the receiver.
-3. We’ll create a new `Job` struct that will hold the closures we want to send
-   down the channel.
-4. The `execute` method will send the job it wants to execute through the
-   sender.
-5. In its thread, the `Worker` will loop over its receiver and execute the
-   closures of any jobs it receives.
+1. `ThreadPool` utworzy kanał i będzie trzymać nadawcę.
+2. Każdy `Worker` będzie trzymać odbiorcę.
+3. Utworzymy nową strukturę `Job`, która będzie przechowywać domknięcia, które
+   chcemy wysłać przez kanał.
+4. Metoda `execute` wyśle zadanie, które chce wykonać, przez nadawcę.
+5. W swoim wątku `Worker` będzie iterować po swoim odbiorniku i wykonywać
+   domknięcia wszelkich zadań, które otrzyma.
 
-Let’s start by creating a channel in `ThreadPool::new` and holding the sender
-in the `ThreadPool` instance, as shown in Listing 21-16. The `Job` struct
-doesn’t hold anything for now but will be the type of item we’re sending down
-the channel.
+Zacznijmy od utworzenia kanału w `ThreadPool::new` i przechowywania nadawcy w
+instancji `ThreadPool`, jak pokazano w Listingu 21-16. Struktura `Job` na razie
+nic nie przechowuje, ale będzie typem elementu, który wysyłamy przez kanał.
 
-<Listing number="21-16" file-name="src/lib.rs" caption="Modifying `ThreadPool` to store the sender of a channel that transmits `Job` instances">
+<Listing number="21-16" file-name="src/lib.rs" caption="Modyfikacja `ThreadPool`, aby przechowywać nadawcę kanału, który przesyła instancje `Job`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-16/src/lib.rs:here}}
@@ -513,15 +515,15 @@ the channel.
 
 </Listing>
 
-In `ThreadPool::new`, we create our new channel and have the pool hold the
-sender. This will successfully compile.
+W `ThreadPool::new` tworzymy nasz nowy kanał i sprawiamy, że pula przechowuje
+nadawcę. To się pomyślnie skompiluje.
 
-Let’s try passing a receiver of the channel into each `Worker` as the thread
-pool creates the channel. We know we want to use the receiver in the thread that
-the `Worker` instances spawn, so we’ll reference the `receiver` parameter in the
-closure. The code in Listing 21-17 won’t quite compile yet.
+Spróbujmy przekazać odbiorcę kanału do każdego `Worker`, gdy pula wątków tworzy
+kanał. Wiemy, że chcemy użyć odbiorcy w wątku, który tworzą instancje `Worker`,
+więc odwołamy się do parametru `receiver` w domknięciu. Kod w Listingu 21-17
+jeszcze się nie skompiluje.
 
-<Listing number="21-17" file-name="src/lib.rs" caption="Passing the receiver to each `Worker`">
+<Listing number="21-17" file-name="src/lib.rs" caption="Przekazywanie odbiorcy do każdego `Worker`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-17/src/lib.rs:here}}
@@ -529,34 +531,36 @@ closure. The code in Listing 21-17 won’t quite compile yet.
 
 </Listing>
 
-We’ve made some small and straightforward changes: We pass the receiver into
-`Worker::new`, and then we use it inside the closure.
+Wprowadziliśmy małe i proste zmiany: przekazujemy odbiorcę do `Worker::new`, a
+następnie używamy go wewnątrz domknięcia.
 
-When we try to check this code, we get this error:
+Gdy próbujemy sprawdzić ten kod, otrzymujemy ten błąd:
 
 ```console
 {{#include ../listings/ch21-web-server/listing-21-17/output.txt}}
 ```
 
-The code is trying to pass `receiver` to multiple `Worker` instances. This
-won’t work, as you’ll recall from Chapter 16: The channel implementation that
-Rust provides is multiple _producer_, single _consumer_. This means we can’t
-just clone the consuming end of the channel to fix this code. We also don’t
-want to send a message multiple times to multiple consumers; we want one list
-of messages with multiple `Worker` instances such that each message gets
-processed once.
+Kod próbuje przekazać `receiver` do wielu instancji `Worker`. To nie zadziała,
+jak przypomnisz sobie z Rozdziału 16: implementacja kanału, którą dostarcza
+Rust, to wiele _producentów_, jeden _konsument_. Oznacza to, że nie możemy po
+prostu sklonować końca konsumującego kanału, aby naprawić ten kod. Nie chcemy
+również wysyłać wiadomości wiele razy do wielu konsumentów; chcemy jedną listę
+wiadomości z wieloma instancjami `Worker` tak, aby każda wiadomość została
+przetworzona raz.
 
-Additionally, taking a job off the channel queue involves mutating the
-`receiver`, so the threads need a safe way to share and modify `receiver`;
-otherwise, we might get race conditions (as covered in Chapter 16).
+Dodatkowo, pobieranie zadania z kolejki kanału wymaga mutowania `receiver`, więc
+wątki potrzebują bezpiecznego sposobu na współdzielenie i modyfikowanie
+`receiver`; w przeciwnym razie możemy uzyskać warunki wyścigu (jak omówiono w
+Rozdziale 16).
 
-Recall the thread-safe smart pointers discussed in Chapter 16: To share
-ownership across multiple threads and allow the threads to mutate the value, we
-need to use `Arc<Mutex<T>>`. The `Arc` type will let multiple `Worker` instances
-own the receiver, and `Mutex` will ensure that only one `Worker` gets a job from
-the receiver at a time. Listing 21-18 shows the changes we need to make.
+Przypomnij sobie bezpieczne dla wątków inteligentne wskaźniki omówione w
+Rozdziale 16: aby współdzielić własność między wieloma wątkami i pozwolić
+wątkom mutować wartość, musimy użyć `Arc<Mutex<T>>`. Typ `Arc` pozwoli wielu
+instancjom `Worker` posiadać odbiorcę, a `Mutex` zapewni, że tylko jeden
+`Worker` otrzyma zadanie z odbiorcy na raz. Listing 21-18 pokazuje zmiany,
+które musimy wprowadzić.
 
-<Listing number="21-18" file-name="src/lib.rs" caption="Sharing the receiver among the `Worker` instances using `Arc` and `Mutex`">
+<Listing number="21-18" file-name="src/lib.rs" caption="Współdzielenie odbiorcy między instancjami `Worker` za pomocą `Arc` i `Mutex`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-18/src/lib.rs:here}}
@@ -564,21 +568,21 @@ the receiver at a time. Listing 21-18 shows the changes we need to make.
 
 </Listing>
 
-In `ThreadPool::new`, we put the receiver in an `Arc` and a `Mutex`. For each
-new `Worker`, we clone the `Arc` to bump the reference count so that the
-`Worker` instances can share ownership of the receiver.
+W `ThreadPool::new` umieszczamy odbiorcę w `Arc` i `Mutex`. Dla każdego nowego
+`Worker` klonujemy `Arc`, aby zwiększyć licznik referencji, tak aby instancje
+`Worker` mogły współdzielić własność odbiorcy.
 
-With these changes, the code compiles! We’re getting there!
+Z tymi zmianami kod się kompiluje! Zbliżamy się!
 
-#### Implementing the `execute` Method
+#### Implementacja Metody `execute`
 
-Let’s finally implement the `execute` method on `ThreadPool`. We’ll also change
-`Job` from a struct to a type alias for a trait object that holds the type of
-closure that `execute` receives. As discussed in the [“Type Synonyms and Type
-Aliases”][type-aliases]<!-- ignore --> section in Chapter 20, type aliases
-allow us to make long types shorter for ease of use. Look at Listing 21-19.
+Zaimplementujmy wreszcie metodę `execute` na `ThreadPool`. Zmienimy również
+`Job` ze struktury na alias typu dla obiektu cechy, który przechowuje typ
+domknięcia, które otrzymuje `execute`. Jak omówiono w sekcji ["Synonimy Typów i
+Aliasy Typów"][type-aliases]<!-- ignore --> w Rozdziale 20, aliasy typów
+pozwalają nam skrócić długie typy dla łatwości użycia. Spójrz na Listing 21-19.
 
-<Listing number="21-19" file-name="src/lib.rs" caption="Creating a `Job` type alias for a `Box` that holds each closure and then sending the job down the channel">
+<Listing number="21-19" file-name="src/lib.rs" caption="Tworzenie aliasu typu `Job` dla `Box`, który przechowuje każde domknięcie, a następnie wysyłanie zadania przez kanał">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-19/src/lib.rs:here}}
@@ -586,22 +590,23 @@ allow us to make long types shorter for ease of use. Look at Listing 21-19.
 
 </Listing>
 
-After creating a new `Job` instance using the closure we get in `execute`, we
-send that job down the sending end of the channel. We’re calling `unwrap` on
-`send` for the case that sending fails. This might happen if, for example, we
-stop all our threads from executing, meaning the receiving end has stopped
-receiving new messages. At the moment, we can’t stop our threads from
-executing: Our threads continue executing as long as the pool exists. The
-reason we use `unwrap` is that we know the failure case won’t happen, but the
-compiler doesn’t know that.
+Po utworzeniu nowej instancji `Job` za pomocą domknięcia, które otrzymujemy w
+`execute`, wysyłamy to zadanie przez wysyłający koniec kanału. Wywołujemy
+`unwrap` na `send` dla przypadku, gdy wysyłanie się nie powiedzie. Może się to
+zdarzyć, jeśli na przykład zatrzymamy wszystkie nasze wątki od wykonywania, co
+oznacza, że odbierający koniec przestał odbierać nowe wiadomości. W tej chwili
+nie możemy zatrzymać naszych wątków od wykonywania: nasze wątki kontynuują
+wykonywanie tak długo, jak istnieje pula. Powodem, dla którego używamy
+`unwrap`, jest to, że wiemy, że przypadek niepowodzenia nie nastąpi, ale
+kompilator tego nie wie.
 
-But we’re not quite done yet! In the `Worker`, our closure being passed to
-`thread::spawn` still only _references_ the receiving end of the channel.
-Instead, we need the closure to loop forever, asking the receiving end of the
-channel for a job and running the job when it gets one. Let’s make the change
-shown in Listing 21-20 to `Worker::new`.
+Ale jeszcze nie skończyliśmy! W `Worker` nasze domknięcie przekazywane do
+`thread::spawn` nadal tylko _referencjonuje_ odbierający koniec kanału. Zamiast
+tego potrzebujemy, aby domknięcie zapętlało się w nieskończoność, pytając
+odbierający koniec kanału o zadanie i uruchamiając zadanie, gdy je otrzyma.
+Wprowadźmy zmianę pokazaną w Listingu 21-20 do `Worker::new`.
 
-<Listing number="21-20" file-name="src/lib.rs" caption="Receiving and executing the jobs in the `Worker` instance’s thread">
+<Listing number="21-20" file-name="src/lib.rs" caption="Odbieranie i wykonywanie zadań w wątku instancji `Worker`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-20/src/lib.rs:here}}
@@ -609,25 +614,25 @@ shown in Listing 21-20 to `Worker::new`.
 
 </Listing>
 
-Here, we first call `lock` on the `receiver` to acquire the mutex, and then we
-call `unwrap` to panic on any errors. Acquiring a lock might fail if the mutex
-is in a _poisoned_ state, which can happen if some other thread panicked while
-holding the lock rather than releasing the lock. In this situation, calling
-`unwrap` to have this thread panic is the correct action to take. Feel free to
-change this `unwrap` to an `expect` with an error message that is meaningful to
-you.
+Tutaj najpierw wywołujemy `lock` na `receiver`, aby uzyskać mutex, a następnie
+wywołujemy `unwrap`, aby spanikować przy jakichkolwiek błędach. Uzyskanie
+blokady może się nie udać, jeśli mutex jest w stanie _zatrutym_, co może się
+zdarzyć, jeśli jakiś inny wątek spanikował, trzymając blokadę, zamiast zwolnić
+blokadę. W tej sytuacji wywołanie `unwrap`, aby ten wątek spanikował, jest
+prawidłowym działaniem. Możesz zmienić ten `unwrap` na `expect` z komunikatem
+błędu, który jest dla ciebie znaczący.
 
-If we get the lock on the mutex, we call `recv` to receive a `Job` from the
-channel. A final `unwrap` moves past any errors here as well, which might occur
-if the thread holding the sender has shut down, similar to how the `send`
-method returns `Err` if the receiver shuts down.
+Jeśli uzyskamy blokadę na mutexie, wywołujemy `recv`, aby otrzymać `Job` z
+kanału. Końcowy `unwrap` również omija wszelkie błędy tutaj, które mogą
+wystąpić, jeśli wątek trzymający nadawcę został zamknięty, podobnie jak metoda
+`send` zwraca `Err`, jeśli odbiorca się zamknie.
 
-The call to `recv` blocks, so if there is no job yet, the current thread will
-wait until a job becomes available. The `Mutex<T>` ensures that only one
-`Worker` thread at a time is trying to request a job.
+Wywołanie `recv` blokuje, więc jeśli nie ma jeszcze zadania, bieżący wątek
+będzie czekał, aż zadanie stanie się dostępne. `Mutex<T>` zapewnia, że tylko
+jeden wątek `Worker` na raz próbuje zażądać zadania.
 
-Our thread pool is now in a working state! Give it a `cargo run` and make some
-requests:
+Nasza pula wątków jest teraz w stanie roboczym! Daj jej `cargo run` i wykonaj
+kilka żądań:
 
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-20
@@ -674,27 +679,28 @@ Worker 0 got a job; executing.
 Worker 2 got a job; executing.
 ```
 
-Success! We now have a thread pool that executes connections asynchronously.
-There are never more than four threads created, so our system won’t get
-overloaded if the server receives a lot of requests. If we make a request to
-_/sleep_, the server will be able to serve other requests by having another
-thread run them.
+Sukces! Mamy teraz pulę wątków, która wykonuje połączenia asynchronicznie.
+Nigdy nie jest tworzonych więcej niż cztery wątki, więc nasz system nie zostanie
+przeciążony, jeśli serwer otrzyma wiele żądań. Jeśli wykonamy żądanie do
+_/sleep_, serwer będzie mógł obsługiwać inne żądania, mając inny wątek, który
+je uruchomi.
 
-> Note: If you open _/sleep_ in multiple browser windows simultaneously, they
-> might load one at a time in five-second intervals. Some web browsers execute
-> multiple instances of the same request sequentially for caching reasons. This
-> limitation is not caused by our web server.
+> Uwaga: Jeśli otworzysz _/sleep_ w wielu oknach przeglądarki jednocześnie, mogą
+> się ładować po kolei w pięciosekundowych odstępach. Niektóre przeglądarki
+> internetowe wykonują wiele instancji tego samego żądania sekwencyjnie ze
+> względu na buforowanie. To ograniczenie nie jest spowodowane przez nasz serwer
+> WWW.
 
-This is a good time to pause and consider how the code in Listings 21-18, 21-19,
-and 21-20 would be different if we were using futures instead of a closure for
-the work to be done. What types would change? How would the method signatures be
-different, if at all? What parts of the code would stay the same?
+To dobry moment, aby zatrzymać się i rozważyć, jak kod w Listingach 21-18,
+21-19 i 21-20 byłby inny, gdybyśmy używali futures zamiast domknięcia dla pracy
+do wykonania. Jakie typy by się zmieniły? Jak sygnatury metod byłyby inne,
+jeśli w ogóle? Które części kodu pozostałyby takie same?
 
-After learning about the `while let` loop in Chapter 17 and Chapter 19, you
-might be wondering why we didn’t write the `Worker` thread code as shown in
-Listing 21-21.
+Po nauczeniu się o pętli `while let` w Rozdziale 17 i Rozdziale 19, możesz się
+zastanawiać, dlaczego nie napisaliśmy kodu wątku `Worker` jak pokazano w
+Listingu 21-21.
 
-<Listing number="21-21" file-name="src/lib.rs" caption="An alternative implementation of `Worker::new` using `while let`">
+<Listing number="21-21" file-name="src/lib.rs" caption="Alternatywna implementacja `Worker::new` używająca `while let`">
 
 ```rust,ignore,not_desired_behavior
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-21/src/lib.rs:here}}
@@ -702,24 +708,23 @@ Listing 21-21.
 
 </Listing>
 
-This code compiles and runs but doesn’t result in the desired threading
-behavior: A slow request will still cause other requests to wait to be
-processed. The reason is somewhat subtle: The `Mutex` struct has no public
-`unlock` method because the ownership of the lock is based on the lifetime of
-the `MutexGuard<T>` within the `LockResult<MutexGuard<T>>` that the `lock`
-method returns. At compile time, the borrow checker can then enforce the rule
-that a resource guarded by a `Mutex` cannot be accessed unless we hold the
-lock. However, this implementation can also result in the lock being held
-longer than intended if we aren’t mindful of the lifetime of the
-`MutexGuard<T>`.
+Ten kod się kompiluje i działa, ale nie skutkuje pożądanym zachowaniem
+wątkowym: wolne żądanie nadal spowoduje, że inne żądania będą czekać na
+przetworzenie. Powód jest nieco subtelny: struktura `Mutex` nie ma publicznej
+metody `unlock`, ponieważ własność blokady opiera się na czasie życia
+`MutexGuard<T>` w `LockResult<MutexGuard<T>>`, który zwraca metoda `lock`. W
+czasie kompilacji sprawdzacz pożyczek może następnie wymusić regułę, że zasób
+chroniony przez `Mutex` nie może być dostępny, chyba że trzymamy blokadę.
+Jednak ta implementacja może również skutkować tym, że blokada jest trzymana
+dłużej niż zamierzono, jeśli nie jesteśmy świadomi czasu życia `MutexGuard<T>`.
 
-The code in Listing 21-20 that uses `let job =
-receiver.lock().unwrap().recv().unwrap();` works because with `let`, any
-temporary values used in the expression on the right-hand side of the equal
-sign are immediately dropped when the `let` statement ends. However, `while
-let` (and `if let` and `match`) does not drop temporary values until the end of
-the associated block. In Listing 21-21, the lock remains held for the duration
-of the call to `job()`, meaning other `Worker` instances cannot receive jobs.
+Kod w Listingu 21-20, który używa `let job =
+receiver.lock().unwrap().recv().unwrap();`, działa, ponieważ z `let` wszelkie
+wartości tymczasowe użyte w wyrażeniu po prawej stronie znaku równości są
+natychmiast usuwane, gdy instrukcja `let` się kończy. Jednak `while let` (oraz
+`if let` i `match`) nie usuwa wartości tymczasowych do końca powiązanego bloku.
+W Listingu 21-21 blokada pozostaje trzymana przez czas trwania wywołania
+`job()`, co oznacza, że inne instancje `Worker` nie mogą odbierać zadań.
 
 [type-aliases]: ch20-03-advanced-types.html#type-synonyms-and-type-aliases
 [integer-types]: ch03-02-data-types.html#integer-types

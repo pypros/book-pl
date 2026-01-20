@@ -1,34 +1,34 @@
-## Running Code on Cleanup with the `Drop` Trait
+## Uruchamianie kodu przy czyszczeniu za pomocą cechy `Drop`
 
-The second trait important to the smart pointer pattern is `Drop`, which lets
-you customize what happens when a value is about to go out of scope. You can
-provide an implementation for the `Drop` trait on any type, and that code can
-be used to release resources like files or network connections.
+Druga cecha ważna dla wzorca inteligentnego wskaźnika to `Drop`, która pozwala
+dostosować, co się dzieje, gdy wartość ma wyjść poza zakres. Możesz
+dostarczyć implementację cechy `Drop` dla dowolnego typu, a ten kod może
+być użyty do zwolnienia zasobów, takich jak pliki lub połączenia sieciowe.
 
-We’re introducing `Drop` in the context of smart pointers because the
-functionality of the `Drop` trait is almost always used when implementing a
-smart pointer. For example, when a `Box<T>` is dropped, it will deallocate the
-space on the heap that the box points to.
+Wprowadzamy `Drop` w kontekście inteligentnych wskaźników, ponieważ
+funkcjonalność cechy `Drop` jest prawie zawsze używana podczas implementacji
+inteligentnego wskaźnika. Na przykład, gdy `Box<T>` jest upuszczany, zdealokuje
+miejsce na stercie, na które wskazuje box.
 
-In some languages, for some types, the programmer must call code to free memory
-or resources every time they finish using an instance of those types. Examples
-include file handles, sockets, and locks. If the programmer forgets, the system
-might become overloaded and crash. In Rust, you can specify that a particular
-bit of code be run whenever a value goes out of scope, and the compiler will
-insert this code automatically. As a result, you don’t need to be careful about
-placing cleanup code everywhere in a program that an instance of a particular
-type is finished with—you still won’t leak resources!
+W niektórych językach, dla niektórych typów, programista musi wywołać kod, aby zwolnić pamięć
+lub zasoby za każdym razem, gdy kończy używać instancji tych typów. Przykłady
+obejmują uchwyty plików, gniazda i blokady. Jeśli programista zapomni, system
+może stać się przeciążony i zawiesić się. W Rust możesz określić, że określony
+fragment kodu ma być uruchamiany za każdym razem, gdy wartość wychodzi poza zakres, a kompilator
+wstawi ten kod automatycznie. W rezultacie nie musisz być ostrożny co do
+umieszczania kodu czyszczącego wszędzie w programie, gdzie instancja określonego
+typu jest zakończona—nadal nie będziesz wyciekać zasobów!
 
-You specify the code to run when a value goes out of scope by implementing the
-`Drop` trait. The `Drop` trait requires you to implement one method named
-`drop` that takes a mutable reference to `self`. To see when Rust calls `drop`,
-let’s implement `drop` with `println!` statements for now.
+Określasz kod do uruchomienia, gdy wartość wychodzi poza zakres, implementując
+cechę `Drop`. Cecha `Drop` wymaga zaimplementowania jednej metody o nazwie
+`drop`, która przyjmuje mutowalną referencję do `self`. Aby zobaczyć, kiedy Rust wywołuje `drop`,
+zaimplementujmy `drop` z instrukcjami `println!` na razie.
 
-Listing 15-14 shows a `CustomSmartPointer` struct whose only custom
-functionality is that it will print `Dropping CustomSmartPointer!` when the
-instance goes out of scope, to show when Rust runs the `drop` method.
+Listing 15-14 pokazuje strukturę `CustomSmartPointer`, której jedyną niestandardową
+funkcjonalnością jest to, że wydrukuje `Dropping CustomSmartPointer!`, gdy
+instancja wyjdzie poza zakres, aby pokazać, kiedy Rust uruchamia metodę `drop`.
 
-<Listing number="15-14" file-name="src/main.rs" caption="A `CustomSmartPointer` struct that implements the `Drop` trait where we would put our cleanup code">
+<Listing number="15-14" file-name="src/main.rs" caption="Struktura `CustomSmartPointer`, która implementuje cechę `Drop`, gdzie umieścilibyśmy nasz kod czyszczący">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-14/src/main.rs}}
@@ -36,50 +36,49 @@ instance goes out of scope, to show when Rust runs the `drop` method.
 
 </Listing>
 
-The `Drop` trait is included in the prelude, so we don’t need to bring it into
-scope. We implement the `Drop` trait on `CustomSmartPointer` and provide an
-implementation for the `drop` method that calls `println!`. The body of the
-`drop` method is where you would place any logic that you wanted to run when an
-instance of your type goes out of scope. We’re printing some text here to
-demonstrate visually when Rust will call `drop`.
+Cecha `Drop` jest zawarta w preludium, więc nie musimy jej wprowadzać do
+zakresu. Implementujemy cechę `Drop` na `CustomSmartPointer` i dostarczamy
+implementację metody `drop`, która wywołuje `println!`. Ciało metody
+`drop` to miejsce, w którym umieściłbyś dowolną logikę, którą chciałbyś uruchomić, gdy
+instancja twojego typu wychodzi poza zakres. Drukujemy tutaj trochę tekstu, aby
+zademonstrować wizualnie, kiedy Rust wywoła `drop`.
 
-In `main`, we create two instances of `CustomSmartPointer` and then print
-`CustomSmartPointers created`. At the end of `main`, our instances of
-`CustomSmartPointer` will go out of scope, and Rust will call the code we put
-in the `drop` method, printing our final message. Note that we didn’t need to
-call the `drop` method explicitly.
+W `main` tworzymy dwie instancje `CustomSmartPointer`, a następnie drukujemy
+`CustomSmartPointers created`. Na końcu `main` nasze instancje
+`CustomSmartPointer` wyjdą poza zakres, a Rust wywoła kod, który umieściliśmy
+w metodzie `drop`, drukując naszą końcową wiadomość. Zauważ, że nie musieliśmy
+wywołać metody `drop` jawnie.
 
-When we run this program, we’ll see the following output:
+Gdy uruchomimy ten program, zobaczymy następujące wyjście:
 
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-14/output.txt}}
 ```
 
-Rust automatically called `drop` for us when our instances went out of scope,
-calling the code we specified. Variables are dropped in the reverse order of
-their creation, so `d` was dropped before `c`. This example’s purpose is to
-give you a visual guide to how the `drop` method works; usually you would
-specify the cleanup code that your type needs to run rather than a print
-message.
+Rust automatycznie wywołał `drop` dla nas, gdy nasze instancje wyszły poza zakres,
+wywołując kod, który określiliśmy. Zmienne są upuszczane w odwrotnej kolejności
+ich utworzenia, więc `d` został upuszczony przed `c`. Celem tego przykładu jest
+dać ci wizualny przewodnik, jak działa metoda `drop`; zazwyczaj określiłbyś
+kod czyszczący, który twój typ musi uruchomić, zamiast komunikatu drukowania.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="dropping-a-value-early-with-std-mem-drop"></a>
 
-Unfortunately, it’s not straightforward to disable the automatic `drop`
-functionality. Disabling `drop` isn’t usually necessary; the whole point of the
-`Drop` trait is that it’s taken care of automatically. Occasionally, however,
-you might want to clean up a value early. One example is when using smart
-pointers that manage locks: You might want to force the `drop` method that
-releases the lock so that other code in the same scope can acquire the lock.
-Rust doesn’t let you call the `Drop` trait’s `drop` method manually; instead,
-you have to call the `std::mem::drop` function provided by the standard library
-if you want to force a value to be dropped before the end of its scope.
+Niestety, nie jest proste wyłączenie automatycznej funkcjonalności `drop`.
+Wyłączanie `drop` zazwyczaj nie jest konieczne; cały sens cechy
+`Drop` polega na tym, że jest obsługiwana automatycznie. Czasami jednak
+możesz chcieć wyczyścić wartość wcześnie. Jednym przykładem jest używanie inteligentnych
+wskaźników, które zarządzają blokadami: Możesz chcieć wymusić metodę `drop`, która
+zwalnia blokadę, aby inny kod w tym samym zakresie mógł uzyskać blokadę.
+Rust nie pozwala ci wywołać metody `drop` cechy `Drop` ręcznie; zamiast tego
+musisz wywołać funkcję `std::mem::drop` dostarczoną przez bibliotekę standardową,
+jeśli chcesz wymusić upuszczenie wartości przed końcem jej zakresu.
 
-Trying to call the `Drop` trait’s `drop` method manually by modifying the
-`main` function from Listing 15-14 won’t work, as shown in Listing 15-15.
+Próba wywołania metody `drop` cechy `Drop` ręcznie przez modyfikację
+funkcji `main` z Listingu 15-14 nie zadziała, jak pokazano w Listingu 15-15.
 
-<Listing number="15-15" file-name="src/main.rs" caption="Attempting to call the `drop` method from the `Drop` trait manually to clean up early">
+<Listing number="15-15" file-name="src/main.rs" caption="Próba wywołania metody `drop` z cechy `Drop` ręcznie, aby wyczyścić wcześnie">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-15/src/main.rs:here}}
@@ -87,32 +86,32 @@ Trying to call the `Drop` trait’s `drop` method manually by modifying the
 
 </Listing>
 
-When we try to compile this code, we’ll get this error:
+Gdy spróbujemy skompilować ten kod, otrzymamy ten błąd:
 
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-15/output.txt}}
 ```
 
-This error message states that we’re not allowed to explicitly call `drop`. The
-error message uses the term _destructor_, which is the general programming term
-for a function that cleans up an instance. A _destructor_ is analogous to a
-_constructor_, which creates an instance. The `drop` function in Rust is one
-particular destructor.
+Ten komunikat o błędzie stwierdza, że nie możemy jawnie wywołać `drop`. Komunikat
+o błędzie używa terminu _destruktor_, który jest ogólnym terminem programistycznym
+dla funkcji, która czyści instancję. _Destruktor_ jest analogiczny do
+_konstruktora_, który tworzy instancję. Funkcja `drop` w Rust to jeden
+konkretny destruktor.
 
-Rust doesn’t let us call `drop` explicitly, because Rust would still
-automatically call `drop` on the value at the end of `main`. This would cause a
-double free error because Rust would be trying to clean up the same value twice.
+Rust nie pozwala nam wywołać `drop` jawnie, ponieważ Rust nadal
+automatycznie wywoła `drop` na wartości na końcu `main`. To spowodowałoby
+błąd podwójnego zwolnienia, ponieważ Rust próbowałby wyczyścić tę samą wartość dwa razy.
 
-We can’t disable the automatic insertion of `drop` when a value goes out of
-scope, and we can’t call the `drop` method explicitly. So, if we need to force
-a value to be cleaned up early, we use the `std::mem::drop` function.
+Nie możemy wyłączyć automatycznego wstawiania `drop`, gdy wartość wychodzi poza
+zakres, i nie możemy wywołać metody `drop` jawnie. Więc jeśli musimy wymusić
+wyczyszczenie wartości wcześnie, używamy funkcji `std::mem::drop`.
 
-The `std::mem::drop` function is different from the `drop` method in the `Drop`
-trait. We call it by passing as an argument the value we want to force-drop.
-The function is in the prelude, so we can modify `main` in Listing 15-15 to
-call the `drop` function, as shown in Listing 15-16.
+Funkcja `std::mem::drop` różni się od metody `drop` w cesze `Drop`.
+Wywołujemy ją, przekazując jako argument wartość, którą chcemy wymusić upuszczenie.
+Funkcja jest w preludium, więc możemy zmodyfikować `main` w Listingu 15-15, aby
+wywołać funkcję `drop`, jak pokazano w Listingu 15-16.
 
-<Listing number="15-16" file-name="src/main.rs" caption="Calling `std::mem::drop` to explicitly drop a value before it goes out of scope">
+<Listing number="15-16" file-name="src/main.rs" caption="Wywoływanie `std::mem::drop`, aby jawnie upuścić wartość, zanim wyjdzie poza zakres">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-16/src/main.rs:here}}
@@ -120,27 +119,27 @@ call the `drop` function, as shown in Listing 15-16.
 
 </Listing>
 
-Running this code will print the following:
+Uruchomienie tego kodu wydrukuje następujące:
 
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-16/output.txt}}
 ```
 
-The text ``Dropping CustomSmartPointer with data `some data`!`` is printed
-between the `CustomSmartPointer created` and `CustomSmartPointer dropped before
-the end of main` text, showing that the `drop` method code is called to drop
-`c` at that point.
+Tekst ``Dropping CustomSmartPointer with data `some data`!`` jest drukowany
+między tekstem `CustomSmartPointer created` a `CustomSmartPointer dropped before
+the end of main`, pokazując, że kod metody `drop` jest wywoływany, aby upuścić
+`c` w tym momencie.
 
-You can use code specified in a `Drop` trait implementation in many ways to
-make cleanup convenient and safe: For instance, you could use it to create your
-own memory allocator! With the `Drop` trait and Rust’s ownership system, you
-don’t have to remember to clean up, because Rust does it automatically.
+Możesz użyć kodu określonego w implementacji cechy `Drop` na wiele sposobów, aby
+uczynić czyszczenie wygodnym i bezpiecznym: Na przykład możesz go użyć do utworzenia własnego
+alokatora pamięci! Dzięki cechy `Drop` i systemowi własności Rusta nie
+musisz pamiętać o czyszczeniu, ponieważ Rust robi to automatycznie.
 
-You also don’t have to worry about problems resulting from accidentally
-cleaning up values still in use: The ownership system that makes sure
-references are always valid also ensures that `drop` gets called only once when
-the value is no longer being used.
+Nie musisz się również martwić o problemy wynikające z przypadkowego
+czyszczenia wartości nadal używanych: System własności, który zapewnia,
+że referencje są zawsze prawidłowe, również zapewnia, że `drop` jest wywoływany tylko raz, gdy
+wartość nie jest już używana.
 
-Now that we’ve examined `Box<T>` and some of the characteristics of smart
-pointers, let’s look at a few other smart pointers defined in the standard
-library.
+Teraz, gdy zbadaliśmy `Box<T>` i niektóre cechy inteligentnych
+wskaźników, przyjrzyjmy się kilku innym inteligentnym wskaźnikom zdefiniowanym w bibliotece
+standardowej.

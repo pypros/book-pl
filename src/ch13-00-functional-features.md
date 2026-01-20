@@ -1,24 +1,24 @@
-# Functional Language Features: Iterators and Closures
+# Funkcjonalne cechy języka: Iteratory i domknięcia
 
-Rust’s design has taken inspiration from many existing languages and
-techniques, and one significant influence is _functional programming_.
-Programming in a functional style often includes using functions as values by
-passing them in arguments, returning them from other functions, assigning them
-to variables for later execution, and so forth.
+Projekt Rusta czerpał inspirację z wielu istniejących języków i
+technik, a jednym z istotnych wpływów jest _programowanie funkcyjne_.
+Programowanie w stylu funkcyjnym często obejmuje używanie funkcji jako wartości przez
+przekazywanie ich w argumentach, zwracanie ich z innych funkcji, przypisywanie ich
+do zmiennych do późniejszego wykonania i tak dalej.
 
-In this chapter, we won’t debate the issue of what functional programming is or
-isn’t but will instead discuss some features of Rust that are similar to
-features in many languages often referred to as functional.
+W tym rozdziale nie będziemy debatować nad kwestią tego, czym programowanie funkcyjne jest lub
+nie jest, ale zamiast tego omówimy niektóre cechy Rusta, które są podobne do
+cech w wielu językach często określanych jako funkcyjne.
 
-More specifically, we’ll cover:
+Dokładniej, omówimy:
 
-- _Closures_, a function-like construct you can store in a variable
-- _Iterators_, a way of processing a series of elements
-- How to use closures and iterators to improve the I/O project in Chapter 12
-- The performance of closures and iterators (spoiler alert: They’re faster than
-  you might think!)
+- _Domknięcia_, konstrukcję podobną do funkcji, którą możesz przechować w zmiennej
+- _Iteratory_, sposób przetwarzania serii elementów
+- Jak używać domknięć i iteratorów do ulepszenia projektu I/O z Rozdziału 12
+- Wydajność domknięć i iteratorów (ostrzeżenie: Są szybsze, niż
+  możesz myśleć!)
 
-We’ve already covered some other Rust features, such as pattern matching and
-enums, that are also influenced by the functional style. Because mastering
-closures and iterators is an important part of writing fast, idiomatic, Rust
-code, we’ll devote this entire chapter to them.
+Omówiliśmy już niektóre inne cechy Rusta, takie jak dopasowywanie wzorców i
+enumy, które również są pod wpływem stylu funkcyjnego. Ponieważ opanowanie
+domknięć i iteratorów jest ważną częścią pisania szybkiego, idiomatycznego kodu
+Rusta, poświęcimy im cały ten rozdział.

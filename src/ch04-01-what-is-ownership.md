@@ -1,120 +1,120 @@
-## What Is Ownership?
+## Czym jest własność?
 
-_Ownership_ is a set of rules that govern how a Rust program manages memory.
-All programs have to manage the way they use a computer’s memory while running.
-Some languages have garbage collection that regularly looks for no-longer-used
-memory as the program runs; in other languages, the programmer must explicitly
-allocate and free the memory. Rust uses a third approach: Memory is managed
-through a system of ownership with a set of rules that the compiler checks. If
-any of the rules are violated, the program won’t compile. None of the features
-of ownership will slow down your program while it’s running.
+_Własność_ to zestaw zasad, które regulują, jak program Rust zarządza pamięcią.
+Wszystkie programy muszą zarządzać sposobem, w jaki używają pamięci komputera podczas działania.
+Niektóre języki mają garbage collection, który regularnie szuka nieużywanej już
+pamięci podczas działania programu; w innych językach programista musi jawnie
+alokować i zwalniać pamięć. Rust używa trzeciego podejścia: Pamięć jest zarządzana
+przez system własności z zestawem zasad, które kompilator sprawdza. Jeśli
+którakolwiek z zasad jest naruszona, program się nie skompiluje. Żadna z cech
+własności nie spowolni twojego programu podczas jego działania.
 
-Because ownership is a new concept for many programmers, it does take some time
-to get used to. The good news is that the more experienced you become with Rust
-and the rules of the ownership system, the easier you’ll find it to naturally
-develop code that is safe and efficient. Keep at it!
+Ponieważ własność jest nową koncepcją dla wielu programistów, wymaga trochę czasu,
+aby się do niej przyzwyczaić. Dobra wiadomość jest taka, że im bardziej doświadczony staniesz się z Rust
+i zasadami systemu własności, tym łatwiej będzie ci naturalnie
+rozwijać kod, który jest bezpieczny i wydajny. Trzymaj się tego!
 
-When you understand ownership, you’ll have a solid foundation for understanding
-the features that make Rust unique. In this chapter, you’ll learn ownership by
-working through some examples that focus on a very common data structure:
-strings.
+Gdy zrozumiesz własność, będziesz miał solidne podstawy do zrozumienia
+cech, które czynią Rust unikalnym. W tym rozdziale nauczysz się własności przez
+pracę nad kilkoma przykładami, które skupiają się na bardzo powszechnej strukturze danych:
+łańcuchach.
 
-> ### The Stack and the Heap
+> ### Stos i sterta
 >
-> Many programming languages don’t require you to think about the stack and the
-> heap very often. But in a systems programming language like Rust, whether a
-> value is on the stack or the heap affects how the language behaves and why
-> you have to make certain decisions. Parts of ownership will be described in
-> relation to the stack and the heap later in this chapter, so here is a brief
-> explanation in preparation.
+> Wiele języków programowania nie wymaga od ciebie myślenia o stosie i
+> stercie zbyt często. Ale w języku programowania systemowego, takim jak Rust, to, czy
+> wartość jest na stosie, czy na stercie, wpływa na to, jak język się zachowuje i dlaczego
+> musisz podejmować pewne decyzje. Części własności będą opisane w
+> odniesieniu do stosu i sterty później w tym rozdziale, więc oto krótkie
+> wyjaśnienie w przygotowaniu.
 >
-> Both the stack and the heap are parts of memory available to your code to use
-> at runtime, but they are structured in different ways. The stack stores
-> values in the order it gets them and removes the values in the opposite
-> order. This is referred to as _last in, first out (LIFO)_. Think of a stack of
-> plates: When you add more plates, you put them on top of the pile, and when
-> you need a plate, you take one off the top. Adding or removing plates from
-> the middle or bottom wouldn’t work as well! Adding data is called _pushing
-> onto the stack_, and removing data is called _popping off the stack_. All
-> data stored on the stack must have a known, fixed size. Data with an unknown
-> size at compile time or a size that might change must be stored on the heap
-> instead.
+> Zarówno stos, jak i sterta są częściami pamięci dostępnymi dla twojego kodu do użycia
+> w czasie wykonania, ale są zorganizowane w różny sposób. Stos przechowuje
+> wartości w kolejności, w jakiej je otrzymuje, i usuwa wartości w odwrotnej
+> kolejności. Jest to określane jako _ostatni wchodzi, pierwszy wychodzi (LIFO)_. Pomyśl o stosie
+> talerzy: Gdy dodajesz więcej talerzy, kładziesz je na wierzchu stosu, a gdy
+> potrzebujesz talerza, bierzesz jeden z wierzchu. Dodawanie lub usuwanie talerzy ze
+> środka lub dołu nie działałoby tak dobrze! Dodawanie danych nazywa się _odkładaniem
+> na stos_, a usuwanie danych nazywa się _zdejmowaniem ze stosu_. Wszystkie
+> dane przechowywane na stosie muszą mieć znany, stały rozmiar. Dane o nieznanym
+> rozmiarze w czasie kompilacji lub rozmiarze, który może się zmienić, muszą być przechowywane na stercie
+> zamiast tego.
 >
-> The heap is less organized: When you put data on the heap, you request a
-> certain amount of space. The memory allocator finds an empty spot in the heap
-> that is big enough, marks it as being in use, and returns a _pointer_, which
-> is the address of that location. This process is called _allocating on the
-> heap_ and is sometimes abbreviated as just _allocating_ (pushing values onto
-> the stack is not considered allocating). Because the pointer to the heap is a
-> known, fixed size, you can store the pointer on the stack, but when you want
-> the actual data, you must follow the pointer. Think of being seated at a
-> restaurant. When you enter, you state the number of people in your group, and
-> the host finds an empty table that fits everyone and leads you there. If
-> someone in your group comes late, they can ask where you’ve been seated to
-> find you.
+> Sterta jest mniej zorganizowana: Gdy umieszczasz dane na stercie, żądasz
+> określonej ilości miejsca. Alokator pamięci znajduje puste miejsce na stercie,
+> które jest wystarczająco duże, oznacza je jako używane i zwraca _wskaźnik_, który
+> jest adresem tej lokalizacji. Ten proces nazywa się _alokowaniem na
+> stercie_ i jest czasami skracany do po prostu _alokowania_ (odkładanie wartości na
+> stos nie jest uważane za alokowanie). Ponieważ wskaźnik do sterty ma
+> znany, stały rozmiar, możesz przechowywać wskaźnik na stosie, ale gdy chcesz
+> rzeczywiste dane, musisz podążyć za wskaźnikiem. Pomyśl o siadaniu w
+> restauracji. Gdy wchodzisz, podajesz liczbę osób w twojej grupie, a
+> gospodarz znajduje pusty stolik, który pasuje do wszystkich, i prowadzi cię tam. Jeśli
+> ktoś z twojej grupy przychodzi późno, może zapytać, gdzie zostaliście posadzeni, aby
+> cię znaleźć.
 >
-> Pushing to the stack is faster than allocating on the heap because the
-> allocator never has to search for a place to store new data; that location is
-> always at the top of the stack. Comparatively, allocating space on the heap
-> requires more work because the allocator must first find a big enough space
-> to hold the data and then perform bookkeeping to prepare for the next
-> allocation.
+> Odkładanie na stos jest szybsze niż alokowanie na stercie, ponieważ
+> alokator nigdy nie musi szukać miejsca do przechowania nowych danych; ta lokalizacja jest
+> zawsze na wierzchu stosu. Porównawczo, alokowanie miejsca na stercie
+> wymaga więcej pracy, ponieważ alokator musi najpierw znaleźć wystarczająco duże miejsce,
+> aby pomieścić dane, a następnie wykonać księgowość, aby przygotować się na następną
+> alokację.
 >
-> Accessing data in the heap is generally slower than accessing data on the
-> stack because you have to follow a pointer to get there. Contemporary
-> processors are faster if they jump around less in memory. Continuing the
-> analogy, consider a server at a restaurant taking orders from many tables.
-> It’s most efficient to get all the orders at one table before moving on to
-> the next table. Taking an order from table A, then an order from table B,
-> then one from A again, and then one from B again would be a much slower
-> process. By the same token, a processor can usually do its job better if it
-> works on data that’s close to other data (as it is on the stack) rather than
-> farther away (as it can be on the heap).
+> Dostęp do danych na stercie jest generalnie wolniejszy niż dostęp do danych na
+> stosie, ponieważ musisz podążyć za wskaźnikiem, aby tam dotrzeć. Współczesne
+> procesory są szybsze, jeśli skaczą mniej w pamięci. Kontynuując
+> analogię, rozważ kelnera w restauracji przyjmującego zamówienia z wielu stolików.
+> Najbardziej wydajne jest zebranie wszystkich zamówień przy jednym stoliku przed przejściem do
+> następnego stolika. Przyjęcie zamówienia ze stolika A, następnie zamówienia ze stolika B,
+> następnie jednego z A ponownie, a następnie jednego z B ponownie byłoby znacznie wolniejszym
+> procesem. Podobnie procesor może zazwyczaj lepiej wykonywać swoją pracę, jeśli
+> pracuje na danych, które są blisko innych danych (jak to jest na stosie), a nie
+> dalej (jak to może być na stercie).
 >
-> When your code calls a function, the values passed into the function
-> (including, potentially, pointers to data on the heap) and the function’s
-> local variables get pushed onto the stack. When the function is over, those
-> values get popped off the stack.
+> Gdy twój kod wywołuje funkcję, wartości przekazane do funkcji
+> (w tym, potencjalnie, wskaźniki do danych na stercie) i lokalne zmienne funkcji
+> są odkładane na stos. Gdy funkcja się kończy, te
+> wartości są zdejmowane ze stosu.
 >
-> Keeping track of what parts of code are using what data on the heap,
-> minimizing the amount of duplicate data on the heap, and cleaning up unused
-> data on the heap so that you don’t run out of space are all problems that
-> ownership addresses. Once you understand ownership, you won’t need to think
-> about the stack and the heap very often. But knowing that the main purpose of
-> ownership is to manage heap data can help explain why it works the way it
-> does.
+> Śledzenie, które części kodu używają jakich danych na stercie,
+> minimalizowanie ilości zduplikowanych danych na stercie i czyszczenie nieużywanych
+> danych na stercie, aby nie zabrakło miejsca, to wszystko problemy, które
+> własność rozwiązuje. Gdy zrozumiesz własność, nie będziesz musiał myśleć
+> o stosie i stercie zbyt często. Ale wiedza, że głównym celem
+> własności jest zarządzanie danymi na stercie, może pomóc wyjaśnić, dlaczego działa tak, jak
+> działa.
 
-### Ownership Rules
+### Zasady własności
 
-First, let’s take a look at the ownership rules. Keep these rules in mind as we
-work through the examples that illustrate them:
+Najpierw przyjrzyjmy się zasadom własności. Pamiętaj o tych zasadach, gdy
+pracujemy nad przykładami, które je ilustrują:
 
-- Each value in Rust has an _owner_.
-- There can only be one owner at a time.
-- When the owner goes out of scope, the value will be dropped.
+- Każda wartość w Rust ma _właściciela_.
+- Może być tylko jeden właściciel w danym czasie.
+- Gdy właściciel wychodzi poza zakres, wartość zostanie usunięta.
 
-### Variable Scope
+### Zakres zmiennej
 
-Now that we’re past basic Rust syntax, we won’t include all the `fn main() {`
-code in the examples, so if you’re following along, make sure to put the
-following examples inside a `main` function manually. As a result, our examples
-will be a bit more concise, letting us focus on the actual details rather than
-boilerplate code.
+Teraz, gdy jesteśmy poza podstawową składnią Rusta, nie będziemy uwzględniać całego kodu `fn main() {`
+w przykładach, więc jeśli śledzisz, upewnij się, że umieścisz
+następujące przykłady wewnątrz funkcji `main` ręcznie. W rezultacie nasze przykłady
+będą trochę bardziej zwięzłe, pozwalając nam skupić się na rzeczywistych szczegółach, a nie
+na kodzie szablonowym.
 
-As a first example of ownership, we’ll look at the scope of some variables. A
-_scope_ is the range within a program for which an item is valid. Take the
-following variable:
+Jako pierwszy przykład własności przyjrzymy się zakresowi niektórych zmiennych.
+_Zakres_ to zasięg w programie, dla którego element jest poprawny. Weź
+następującą zmienną:
 
 ```rust
 let s = "hello";
 ```
 
-The variable `s` refers to a string literal, where the value of the string is
-hardcoded into the text of our program. The variable is valid from the point at
-which it’s declared until the end of the current scope. Listing 4-1 shows a
-program with comments annotating where the variable `s` would be valid.
+Zmienna `s` odnosi się do literału łańcuchowego, gdzie wartość łańcucha jest
+zakodowana na stałe w tekście naszego programu. Zmienna jest poprawna od punktu, w
+którym jest zadeklarowana, do końca bieżącego zakresu. Listing 4-1 pokazuje
+program z komentarzami adnotującymi, gdzie zmienna `s` byłaby poprawna.
 
-<Listing number="4-1" caption="A variable and the scope in which it is valid">
+<Listing number="4-1" caption="Zmienna i zakres, w którym jest poprawna">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-01/src/main.rs:here}}
@@ -122,127 +122,125 @@ program with comments annotating where the variable `s` would be valid.
 
 </Listing>
 
-In other words, there are two important points in time here:
+Innymi słowy, są tutaj dwa ważne punkty w czasie:
 
-- When `s` comes _into_ scope, it is valid.
-- It remains valid until it goes _out of_ scope.
+- Gdy `s` _wchodzi_ w zakres, jest poprawna.
+- Pozostaje poprawna, dopóki nie _wyjdzie_ poza zakres.
 
-At this point, the relationship between scopes and when variables are valid is
-similar to that in other programming languages. Now we’ll build on top of this
-understanding by introducing the `String` type.
+W tym momencie związek między zakresami a tym, kiedy zmienne są poprawne, jest
+podobny do tego w innych językach programowania. Teraz zbudujemy na tej
+wiedzy, wprowadzając typ `String`.
 
-### The `String` Type
+### Typ `String`
 
-To illustrate the rules of ownership, we need a data type that is more complex
-than those we covered in the [“Data Types”][data-types]<!-- ignore --> section
-of Chapter 3. The types covered previously are of a known size, can be stored
-on the stack and popped off the stack when their scope is over, and can be
-quickly and trivially copied to make a new, independent instance if another
-part of code needs to use the same value in a different scope. But we want to
-look at data that is stored on the heap and explore how Rust knows when to
-clean up that data, and the `String` type is a great example.
+Aby zilustrować zasady własności, potrzebujemy typu danych, który jest bardziej złożony
+niż te, które omówiliśmy w sekcji ["Typy danych"][data-types]<!-- ignore -->
+Rozdziału 3. Typy omówione wcześniej mają znany rozmiar, mogą być przechowywane
+na stosie i zdejmowane ze stosu, gdy ich zakres się kończy, i mogą być
+szybko i trywialnie kopiowane, aby stworzyć nową, niezależną instancję, jeśli inna
+część kodu musi użyć tej samej wartości w innym zakresie. Ale chcemy
+przyjrzeć się danym, które są przechowywane na stercie, i zbadać, jak Rust wie, kiedy
+wyczyścić te dane, a typ `String` jest świetnym przykładem.
 
-We’ll concentrate on the parts of `String` that relate to ownership. These
-aspects also apply to other complex data types, whether they are provided by
-the standard library or created by you. We’ll discuss non-ownership aspects of
-`String` in [Chapter 8][ch8]<!-- ignore -->.
+Skoncentrujemy się na częściach `String`, które odnoszą się do własności. Te
+aspekty dotyczą również innych złożonych typów danych, niezależnie od tego, czy są dostarczone przez
+bibliotekę standardową, czy stworzone przez ciebie. Omówimy aspekty `String` niezwiązane z własnością
+w [Rozdziale 8][ch8]<!-- ignore -->.
 
-We’ve already seen string literals, where a string value is hardcoded into our
-program. String literals are convenient, but they aren’t suitable for every
-situation in which we may want to use text. One reason is that they’re
-immutable. Another is that not every string value can be known when we write
-our code: For example, what if we want to take user input and store it? It is
-for these situations that Rust has the `String` type. This type manages
-data allocated on the heap and as such is able to store an amount of text that
-is unknown to us at compile time. You can create a `String` from a string
-literal using the `from` function, like so:
+Widzieliśmy już literały łańcuchowe, gdzie wartość łańcucha jest zakodowana na stałe w naszym
+programie. Literały łańcuchowe są wygodne, ale nie są odpowiednie dla każdej
+sytuacji, w której możemy chcieć użyć tekstu. Jednym z powodów jest to, że są
+niemutowalne. Innym jest to, że nie każda wartość łańcucha może być znana, gdy piszemy
+nasz kod: Na przykład, co jeśli chcemy wziąć dane wejściowe użytkownika i je przechować? To
+dla tych sytuacji Rust ma typ `String`. Ten typ zarządza
+danymi alokowanymi na stercie i jako taki jest w stanie przechować ilość tekstu, która
+jest nam nieznana w czasie kompilacji. Możesz stworzyć `String` z literału
+łańcuchowego używając funkcji `from`, tak:
 
 ```rust
 let s = String::from("hello");
 ```
 
-The double colon `::` operator allows us to namespace this particular `from`
-function under the `String` type rather than using some sort of name like
-`string_from`. We’ll discuss this syntax more in the [“Methods”][methods]<!--
-ignore --> section of Chapter 5, and when we talk about namespacing with
-modules in [“Paths for Referring to an Item in the Module
-Tree”][paths-module-tree]<!-- ignore --> in Chapter 7.
+Operator podwójnego dwukropka `::` pozwala nam przestrzennie nazwać tę konkretną funkcję `from`
+pod typem `String`, zamiast używać jakiejś nazwy, takiej jak
+`string_from`. Omówimy tę składnię więcej w sekcji ["Metody"][methods]<!--
+ignore --> Rozdziału 5 i gdy będziemy rozmawiać o przestrzeniach nazw z
+modułami w ["Ścieżki do odwoływania się do elementu w drzewie modułów"][paths-module-tree]<!-- ignore --> w Rozdziale 7.
 
-This kind of string _can_ be mutated:
+Ten rodzaj łańcucha _może_ być mutowany:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-01-can-mutate-string/src/main.rs:here}}
 ```
 
-So, what’s the difference here? Why can `String` be mutated but literals
-cannot? The difference is in how these two types deal with memory.
+Więc jaka jest tutaj różnica? Dlaczego `String` może być mutowany, ale literały
+nie mogą? Różnica polega na tym, jak te dwa typy radzą sobie z pamięcią.
 
-### Memory and Allocation
+### Pamięć i alokacja
 
-In the case of a string literal, we know the contents at compile time, so the
-text is hardcoded directly into the final executable. This is why string
-literals are fast and efficient. But these properties only come from the string
-literal’s immutability. Unfortunately, we can’t put a blob of memory into the
-binary for each piece of text whose size is unknown at compile time and whose
-size might change while running the program.
+W przypadku literału łańcuchowego znamy zawartość w czasie kompilacji, więc
+tekst jest zakodowany bezpośrednio w końcowym pliku wykonywalnym. Dlatego literały łańcuchowe
+są szybkie i wydajne. Ale te właściwości wynikają tylko z
+niemutowalności literału łańcuchowego. Niestety, nie możemy umieścić bloku pamięci w
+pliku binarnym dla każdego fragmentu tekstu, którego rozmiar jest nieznany w czasie kompilacji i którego
+rozmiar może się zmienić podczas działania programu.
 
-With the `String` type, in order to support a mutable, growable piece of text,
-we need to allocate an amount of memory on the heap, unknown at compile time,
-to hold the contents. This means:
+Z typem `String`, aby wspierać mutowalny, rosnący fragment tekstu,
+musimy alokować ilość pamięci na stercie, nieznaną w czasie kompilacji,
+aby przechować zawartość. To oznacza:
 
-- The memory must be requested from the memory allocator at runtime.
-- We need a way of returning this memory to the allocator when we’re done with
-  our `String`.
+- Pamięć musi być żądana od alokatora pamięci w czasie wykonania.
+- Potrzebujemy sposobu zwrócenia tej pamięci do alokatora, gdy skończymy z
+  naszym `String`.
 
-That first part is done by us: When we call `String::from`, its implementation
-requests the memory it needs. This is pretty much universal in programming
-languages.
+Ta pierwsza część jest wykonywana przez nas: Gdy wywołujemy `String::from`, jego implementacja
+żąda potrzebnej pamięci. To jest dość uniwersalne w językach
+programowania.
 
-However, the second part is different. In languages with a _garbage collector
-(GC)_, the GC keeps track of and cleans up memory that isn’t being used
-anymore, and we don’t need to think about it. In most languages without a GC,
-it’s our responsibility to identify when memory is no longer being used and to
-call code to explicitly free it, just as we did to request it. Doing this
-correctly has historically been a difficult programming problem. If we forget,
-we’ll waste memory. If we do it too early, we’ll have an invalid variable. If
-we do it twice, that’s a bug too. We need to pair exactly one `allocate` with
-exactly one `free`.
+Jednak druga część jest inna. W językach z _garbage collectorem
+(GC)_, GC śledzi i czyści pamięć, która nie jest już używana,
+i nie musimy o tym myśleć. W większości języków bez GC
+naszym obowiązkiem jest zidentyfikowanie, kiedy pamięć nie jest już używana, i
+wywołanie kodu, aby jawnie ją zwolnić, tak jak zrobiliśmy, aby ją zażądać. Robienie tego
+poprawnie było historycznie trudnym problemem programistycznym. Jeśli zapomnimy,
+zmarnujemy pamięć. Jeśli zrobimy to zbyt wcześnie, będziemy mieli niepoprawną zmienną. Jeśli
+zrobimy to dwa razy, to też jest błąd. Musimy sparować dokładnie jeden `allocate` z
+dokładnie jednym `free`.
 
-Rust takes a different path: The memory is automatically returned once the
-variable that owns it goes out of scope. Here’s a version of our scope example
-from Listing 4-1 using a `String` instead of a string literal:
+Rust idzie inną drogą: Pamięć jest automatycznie zwracana, gdy
+zmienna, która ją posiada, wychodzi poza zakres. Oto wersja naszego przykładu zakresu
+z Listingu 4-1 używająca `String` zamiast literału łańcuchowego:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-02-string-scope/src/main.rs:here}}
 ```
 
-There is a natural point at which we can return the memory our `String` needs
-to the allocator: when `s` goes out of scope. When a variable goes out of
-scope, Rust calls a special function for us. This function is called
-[`drop`][drop]<!-- ignore -->, and it’s where the author of `String` can put
-the code to return the memory. Rust calls `drop` automatically at the closing
-curly bracket.
+Jest naturalny punkt, w którym możemy zwrócić pamięć, której potrzebuje nasz `String`,
+do alokatora: gdy `s` wychodzi poza zakres. Gdy zmienna wychodzi poza
+zakres, Rust wywołuje dla nas specjalną funkcję. Ta funkcja nazywa się
+[`drop`][drop]<!-- ignore -->, i to tam autor `String` może umieścić
+kod do zwrócenia pamięci. Rust wywołuje `drop` automatycznie przy zamykającym
+nawiasie klamrowym.
 
-> Note: In C++, this pattern of deallocating resources at the end of an item’s
-> lifetime is sometimes called _Resource Acquisition Is Initialization (RAII)_.
-> The `drop` function in Rust will be familiar to you if you’ve used RAII
-> patterns.
+> Uwaga: W C++ ten wzorzec dealokacji zasobów na końcu czasu życia elementu
+> jest czasami nazywany _Resource Acquisition Is Initialization (RAII)_.
+> Funkcja `drop` w Rust będzie ci znana, jeśli używałeś wzorców RAII.
 
-This pattern has a profound impact on the way Rust code is written. It may seem
-simple right now, but the behavior of code can be unexpected in more
-complicated situations when we want to have multiple variables use the data
-we’ve allocated on the heap. Let’s explore some of those situations now.
+Ten wzorzec ma głęboki wpływ na sposób, w jaki kod Rusta jest pisany. Może wydawać się
+prosty teraz, ale zachowanie kodu może być nieoczekiwane w bardziej
+skomplikowanych sytuacjach, gdy chcemy, aby wiele zmiennych używało danych,
+które alokowaliśmy na stercie. Zbadajmy teraz niektóre z tych sytuacji.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ways-variables-and-data-interact-move"></a>
 
-#### Variables and Data Interacting with Move
+#### Zmienne i dane wchodzące w interakcję przez przeniesienie
 
-Multiple variables can interact with the same data in different ways in Rust.
-Listing 4-2 shows an example using an integer.
+Wiele zmiennych może wchodzić w interakcję z tymi samymi danymi na różne sposoby w Rust.
+Listing 4-2 pokazuje przykład używający liczby całkowitej.
 
-<Listing number="4-2" caption="Assigning the integer value of variable `x` to `y`">
+<Listing number="4-2" caption="Przypisywanie wartości całkowitej zmiennej `x` do `y`">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-02/src/main.rs:here}}
@@ -250,219 +248,218 @@ Listing 4-2 shows an example using an integer.
 
 </Listing>
 
-We can probably guess what this is doing: “Bind the value `5` to `x`; then, make
-a copy of the value in `x` and bind it to `y`.” We now have two variables, `x`
-and `y`, and both equal `5`. This is indeed what is happening, because integers
-are simple values with a known, fixed size, and these two `5` values are pushed
-onto the stack.
+Możemy prawdopodobnie zgadnąć, co to robi: "Zwiąż wartość `5` z `x`; następnie zrób
+kopię wartości w `x` i zwiąż ją z `y`." Mamy teraz dwie zmienne, `x`
+i `y`, i obie równają się `5`. To jest rzeczywiście to, co się dzieje, ponieważ liczby całkowite
+są prostymi wartościami o znanym, stałym rozmiarze, i te dwie wartości `5` są odkładane
+na stos.
 
-Now let’s look at the `String` version:
+Teraz przyjrzyjmy się wersji `String`:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-03-string-move/src/main.rs:here}}
 ```
 
-This looks very similar, so we might assume that the way it works would be the
-same: That is, the second line would make a copy of the value in `s1` and bind
-it to `s2`. But this isn’t quite what happens.
+To wygląda bardzo podobnie, więc możemy założyć, że sposób, w jaki to działa, byłby taki
+sam: To znaczy, druga linia zrobiłaby kopię wartości w `s1` i związałaby
+ją z `s2`. Ale to nie jest dokładnie to, co się dzieje.
 
-Take a look at Figure 4-1 to see what is happening to `String` under the
-covers. A `String` is made up of three parts, shown on the left: a pointer to
-the memory that holds the contents of the string, a length, and a capacity.
-This group of data is stored on the stack. On the right is the memory on the
-heap that holds the contents.
+Spójrz na Rysunek 4-1, aby zobaczyć, co dzieje się z `String` pod
+spodem. `String` składa się z trzech części, pokazanych po lewej: wskaźnika do
+pamięci, która przechowuje zawartość łańcucha, długości i pojemności.
+Ta grupa danych jest przechowywana na stosie. Po prawej jest pamięć na
+stercie, która przechowuje zawartość.
 
-<img alt="Two tables: the first table contains the representation of s1 on the
-stack, consisting of its length (5), capacity (5), and a pointer to the first
-value in the second table. The second table contains the representation of the
-string data on the heap, byte by byte." src="img/trpl04-01.svg" class="center"
+<img alt="Dwie tabele: pierwsza tabela zawiera reprezentację s1 na
+stosie, składającą się z jej długości (5), pojemności (5) i wskaźnika do pierwszej
+wartości w drugiej tabeli. Druga tabela zawiera reprezentację
+danych łańcucha na stercie, bajt po bajcie." src="img/trpl04-01.svg" class="center"
 style="width: 50%;" />
 
-<span class="caption">Figure 4-1: The representation in memory of a `String`
-holding the value `"hello"` bound to `s1`</span>
+<span class="caption">Rysunek 4-1: Reprezentacja w pamięci `String`
+przechowującego wartość `"hello"` związaną z `s1`</span>
 
-The length is how much memory, in bytes, the contents of the `String` are
-currently using. The capacity is the total amount of memory, in bytes, that the
-`String` has received from the allocator. The difference between length and
-capacity matters, but not in this context, so for now, it’s fine to ignore the
-capacity.
+Długość to ile pamięci, w bajtach, zawartość `String` obecnie
+używa. Pojemność to całkowita ilość pamięci, w bajtach, którą
+`String` otrzymał od alokatora. Różnica między długością a
+pojemnością ma znaczenie, ale nie w tym kontekście, więc na razie można zignorować
+pojemność.
 
-When we assign `s1` to `s2`, the `String` data is copied, meaning we copy the
-pointer, the length, and the capacity that are on the stack. We do not copy the
-data on the heap that the pointer refers to. In other words, the data
-representation in memory looks like Figure 4-2.
+Gdy przypisujemy `s1` do `s2`, dane `String` są kopiowane, co oznacza, że kopiujemy
+wskaźnik, długość i pojemność, które są na stosie. Nie kopiujemy
+danych na stercie, do których odnosi się wskaźnik. Innymi słowy, reprezentacja danych
+w pamięci wygląda jak Rysunek 4-2.
 
-<img alt="Three tables: tables s1 and s2 representing those strings on the
-stack, respectively, and both pointing to the same string data on the heap."
+<img alt="Trzy tabele: tabele s1 i s2 reprezentujące te łańcuchy na
+stosie, odpowiednio, i obie wskazujące na te same dane łańcucha na stercie."
 src="img/trpl04-02.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-2: The representation in memory of the variable
-`s2` that has a copy of the pointer, length, and capacity of `s1`</span>
+<span class="caption">Rysunek 4-2: Reprezentacja w pamięci zmiennej
+`s2`, która ma kopię wskaźnika, długości i pojemności `s1`</span>
 
-The representation does _not_ look like Figure 4-3, which is what memory would
-look like if Rust instead copied the heap data as well. If Rust did this, the
-operation `s2 = s1` could be very expensive in terms of runtime performance if
-the data on the heap were large.
+Reprezentacja _nie_ wygląda jak Rysunek 4-3, który pokazuje, jak pamięć wyglądałaby,
+gdyby Rust zamiast tego skopiował również dane sterty. Gdyby Rust to zrobił,
+operacja `s2 = s1` mogłaby być bardzo kosztowna pod względem wydajności czasu wykonania, jeśli
+dane na stercie byłyby duże.
 
-<img alt="Four tables: two tables representing the stack data for s1 and s2,
-and each points to its own copy of string data on the heap."
+<img alt="Cztery tabele: dwie tabele reprezentujące dane stosu dla s1 i s2,
+i każda wskazuje na własną kopię danych łańcucha na stercie."
 src="img/trpl04-03.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-3: Another possibility for what `s2 = s1` might
-do if Rust copied the heap data as well</span>
+<span class="caption">Rysunek 4-3: Inna możliwość tego, co `s2 = s1` mogłoby
+zrobić, gdyby Rust skopiował również dane sterty</span>
 
-Earlier, we said that when a variable goes out of scope, Rust automatically
-calls the `drop` function and cleans up the heap memory for that variable. But
-Figure 4-2 shows both data pointers pointing to the same location. This is a
-problem: When `s2` and `s1` go out of scope, they will both try to free the
-same memory. This is known as a _double free_ error and is one of the memory
-safety bugs we mentioned previously. Freeing memory twice can lead to memory
-corruption, which can potentially lead to security vulnerabilities.
+Wcześniej powiedzieliśmy, że gdy zmienna wychodzi poza zakres, Rust automatycznie
+wywołuje funkcję `drop` i czyści pamięć sterty dla tej zmiennej. Ale
+Rysunek 4-2 pokazuje oba wskaźniki danych wskazujące na tę samą lokalizację. To jest
+problem: Gdy `s2` i `s1` wychodzą poza zakres, oba spróbują zwolnić tę
+samą pamięć. Jest to znane jako błąd _podwójnego zwolnienia_ i jest jednym z błędów
+bezpieczeństwa pamięci, o których wspomnieliśmy wcześniej. Zwalnianie pamięci dwa razy może prowadzić do
+korupcji pamięci, co może potencjalnie prowadzić do luk w bezpieczeństwie.
 
-To ensure memory safety, after the line `let s2 = s1;`, Rust considers `s1` as
-no longer valid. Therefore, Rust doesn’t need to free anything when `s1` goes
-out of scope. Check out what happens when you try to use `s1` after `s2` is
-created; it won’t work:
+Aby zapewnić bezpieczeństwo pamięci, po linii `let s2 = s1;`, Rust uważa `s1` za
+już niepoprawne. Dlatego Rust nie musi niczego zwalniać, gdy `s1` wychodzi
+poza zakres. Sprawdź, co się dzieje, gdy próbujesz użyć `s1` po utworzeniu `s2`;
+to nie zadziała:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-04-cant-use-after-move/src/main.rs:here}}
 ```
 
-You’ll get an error like this because Rust prevents you from using the
-invalidated reference:
+Otrzymasz błąd taki jak ten, ponieważ Rust zapobiega używaniu
+unieważnionej referencji:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-04-cant-use-after-move/output.txt}}
 ```
 
-If you’ve heard the terms _shallow copy_ and _deep copy_ while working with
-other languages, the concept of copying the pointer, length, and capacity
-without copying the data probably sounds like making a shallow copy. But
-because Rust also invalidates the first variable, instead of being called a
-shallow copy, it’s known as a _move_. In this example, we would say that `s1`
-was _moved_ into `s2`. So, what actually happens is shown in Figure 4-4.
+Jeśli słyszałeś terminy _płytka kopia_ i _głęboka kopia_ podczas pracy z
+innymi językami, koncepcja kopiowania wskaźnika, długości i pojemności
+bez kopiowania danych prawdopodobnie brzmi jak tworzenie płytkiej kopii. Ale
+ponieważ Rust również unieważnia pierwszą zmienną, zamiast być nazywaną
+płytką kopią, jest to znane jako _przeniesienie_. W tym przykładzie powiedzielibyśmy, że `s1`
+został _przeniesiony_ do `s2`. Więc to, co faktycznie się dzieje, jest pokazane na Rysunku 4-4.
 
-<img alt="Three tables: tables s1 and s2 representing those strings on the
-stack, respectively, and both pointing to the same string data on the heap.
-Table s1 is grayed out because s1 is no longer valid; only s2 can be used to
-access the heap data." src="img/trpl04-04.svg" class="center" style="width:
+<img alt="Trzy tabele: tabele s1 i s2 reprezentujące te łańcuchy na
+stosie, odpowiednio, i obie wskazujące na te same dane łańcucha na stercie.
+Tabela s1 jest wyszarzona, ponieważ s1 nie jest już poprawne; tylko s2 może być użyte do
+dostępu do danych sterty." src="img/trpl04-04.svg" class="center" style="width:
 50%;" />
 
-<span class="caption">Figure 4-4: The representation in memory after `s1` has
-been invalidated</span>
+<span class="caption">Rysunek 4-4: Reprezentacja w pamięci po tym, jak `s1` zostało
+unieważnione</span>
 
-That solves our problem! With only `s2` valid, when it goes out of scope it
-alone will free the memory, and we’re done.
+To rozwiązuje nasz problem! Tylko z `s2` poprawnym, gdy wychodzi poza zakres,
+samo zwolni pamięć i skończyliśmy.
 
-In addition, there’s a design choice that’s implied by this: Rust will never
-automatically create “deep” copies of your data. Therefore, any _automatic_
-copying can be assumed to be inexpensive in terms of runtime performance.
+Dodatkowo jest wybór projektowy, który jest implikowany przez to: Rust nigdy nie
+stworzy automatycznie "głębokich" kopii twoich danych. Dlatego każde _automatyczne_
+kopiowanie można założyć, że jest niekosztowne pod względem wydajności czasu wykonania.
 
-#### Scope and Assignment
+#### Zakres i przypisanie
 
-The inverse of this is true for the relationship between scoping, ownership, and
-memory being freed via the `drop` function as well. When you assign a completely
-new value to an existing variable, Rust will call `drop` and free the original
-value’s memory immediately. Consider this code, for example:
+Odwrotność tego jest prawdziwa dla relacji między zakresem, własnością i
+pamięcią zwalnianą przez funkcję `drop`. Gdy przypisujesz całkowicie
+nową wartość do istniejącej zmiennej, Rust wywoła `drop` i zwolni pamięć oryginalnej
+wartości natychmiast. Rozważ ten kod, na przykład:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-04b-replacement-drop/src/main.rs:here}}
 ```
 
-We initially declare a variable `s` and bind it to a `String` with the value
-`"hello"`. Then, we immediately create a new `String` with the value `"ahoy"`
-and assign it to `s`. At this point, nothing is referring to the original value
-on the heap at all. Figure 4-5 illustrates the stack and heap data now:
+Początkowo deklarujemy zmienną `s` i wiążemy ją z `String` o wartości
+`"hello"`. Następnie natychmiast tworzymy nowy `String` o wartości `"ahoy"`
+i przypisujemy go do `s`. W tym momencie nic nie odnosi się do oryginalnej wartości
+na stercie w ogóle. Rysunek 4-5 ilustruje dane stosu i sterty teraz:
 
-<img alt="One table representing the string value on the stack, pointing to
-the second piece of string data (ahoy) on the heap, with the original string
-data (hello) grayed out because it cannot be accessed anymore."
+<img alt="Jedna tabela reprezentująca wartość łańcucha na stosie, wskazująca na
+drugi fragment danych łańcucha (ahoy) na stercie, z oryginalnymi danymi łańcucha
+(hello) wyszarzonymi, ponieważ nie można już do nich uzyskać dostępu."
 src="img/trpl04-05.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-5: The representation in memory after the initial
-value has been replaced in its entirety</span>
+<span class="caption">Rysunek 4-5: Reprezentacja w pamięci po tym, jak początkowa
+wartość została zastąpiona w całości</span>
 
-The original string thus immediately goes out of scope. Rust will run the `drop`
-function on it and its memory will be freed right away. When we print the value
-at the end, it will be `"ahoy, world!"`.
+Oryginalny łańcuch natychmiast wychodzi poza zakres. Rust uruchomi funkcję `drop`
+na nim i jego pamięć zostanie zwolniona od razu. Gdy wypisujemy wartość
+na końcu, będzie to `"ahoy, world!"`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ways-variables-and-data-interact-clone"></a>
 
-#### Variables and Data Interacting with Clone
+#### Zmienne i dane wchodzące w interakcję przez klonowanie
 
-If we _do_ want to deeply copy the heap data of the `String`, not just the
-stack data, we can use a common method called `clone`. We’ll discuss method
-syntax in Chapter 5, but because methods are a common feature in many
-programming languages, you’ve probably seen them before.
+Jeśli _chcemy_ głęboko skopiować dane sterty `String`, nie tylko
+dane stosu, możemy użyć powszechnej metody o nazwie `clone`. Omówimy składnię
+metod w Rozdziale 5, ale ponieważ metody są powszechną cechą w wielu
+językach programowania, prawdopodobnie widziałeś je wcześniej.
 
-Here’s an example of the `clone` method in action:
+Oto przykład metody `clone` w akcji:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-05-clone/src/main.rs:here}}
 ```
 
-This works just fine and explicitly produces the behavior shown in Figure 4-3,
-where the heap data _does_ get copied.
+To działa dobrze i jawnie produkuje zachowanie pokazane na Rysunku 4-3,
+gdzie dane sterty _są_ kopiowane.
 
-When you see a call to `clone`, you know that some arbitrary code is being
-executed and that code may be expensive. It’s a visual indicator that something
-different is going on.
+Gdy widzisz wywołanie `clone`, wiesz, że jakiś arbitralny kod jest
+wykonywany i że kod może być kosztowny. To jest wizualny wskaźnik, że coś
+innego się dzieje.
 
-#### Stack-Only Data: Copy
+#### Dane tylko na stosie: Copy
 
-There’s another wrinkle we haven’t talked about yet. This code using
-integers—part of which was shown in Listing 4-2—works and is valid:
+Jest jeszcze jedna zmarszczka, o której nie rozmawialiśmy. Ten kod używający
+liczb całkowitych—część którego została pokazana w Listingu 4-2—działa i jest poprawny:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-06-copy/src/main.rs:here}}
 ```
 
-But this code seems to contradict what we just learned: We don’t have a call to
-`clone`, but `x` is still valid and wasn’t moved into `y`.
+Ale ten kod wydaje się przeczyć temu, czego się właśnie nauczyliśmy: Nie mamy wywołania
+`clone`, ale `x` jest nadal poprawne i nie zostało przeniesione do `y`.
 
-The reason is that types such as integers that have a known size at compile
-time are stored entirely on the stack, so copies of the actual values are quick
-to make. That means there’s no reason we would want to prevent `x` from being
-valid after we create the variable `y`. In other words, there’s no difference
-between deep and shallow copying here, so calling `clone` wouldn’t do anything
-different from the usual shallow copying, and we can leave it out.
+Powodem jest to, że typy takie jak liczby całkowite, które mają znany rozmiar w czasie
+kompilacji, są przechowywane całkowicie na stosie, więc kopie rzeczywistych wartości są szybkie
+do zrobienia. To oznacza, że nie ma powodu, abyśmy chcieli zapobiec `x` przed byciem
+poprawnym po utworzeniu zmiennej `y`. Innymi słowy, nie ma różnicy
+między głębokim a płytkim kopiowaniem tutaj, więc wywołanie `clone` nie zrobiłoby niczego
+innego niż zwykłe płytkie kopiowanie, i możemy to pominąć.
 
-Rust has a special annotation called the `Copy` trait that we can place on
-types that are stored on the stack, as integers are (we’ll talk more about
-traits in [Chapter 10][traits]<!-- ignore -->). If a type implements the `Copy`
-trait, variables that use it do not move, but rather are trivially copied,
-making them still valid after assignment to another variable.
+Rust ma specjalną adnotację o nazwie trait `Copy`, którą możemy umieścić na
+typach, które są przechowywane na stosie, jak liczby całkowite (będziemy rozmawiać więcej o
+traitach w [Rozdziale 10][traits]<!-- ignore -->). Jeśli typ implementuje trait
+`Copy`, zmienne, które go używają, nie są przenoszone, ale raczej są trywialnie kopiowane,
+czyniąc je nadal poprawnymi po przypisaniu do innej zmiennej.
 
-Rust won’t let us annotate a type with `Copy` if the type, or any of its parts,
-has implemented the `Drop` trait. If the type needs something special to happen
-when the value goes out of scope and we add the `Copy` annotation to that type,
-we’ll get a compile-time error. To learn about how to add the `Copy` annotation
-to your type to implement the trait, see [“Derivable
-Traits”][derivable-traits]<!-- ignore --> in Appendix C.
+Rust nie pozwoli nam adnotować typu za pomocą `Copy`, jeśli typ lub którakolwiek z jego części
+zaimplementowała trait `Drop`. Jeśli typ potrzebuje czegoś specjalnego, aby się stało,
+gdy wartość wychodzi poza zakres, i dodamy adnotację `Copy` do tego typu,
+otrzymamy błąd czasu kompilacji. Aby dowiedzieć się, jak dodać adnotację `Copy`
+do twojego typu, aby zaimplementować trait, zobacz ["Traity pochodne"][derivable-traits]<!-- ignore --> w Dodatku C.
 
-So, what types implement the `Copy` trait? You can check the documentation for
-the given type to be sure, but as a general rule, any group of simple scalar
-values can implement `Copy`, and nothing that requires allocation or is some
-form of resource can implement `Copy`. Here are some of the types that
-implement `Copy`:
+Więc jakie typy implementują trait `Copy`? Możesz sprawdzić dokumentację dla
+danego typu, aby być pewnym, ale jako ogólna zasada, każda grupa prostych wartości skalarnych
+może implementować `Copy`, a nic, co wymaga alokacji lub jest jakąś
+formą zasobu, nie może implementować `Copy`. Oto niektóre z typów, które
+implementują `Copy`:
 
-- All the integer types, such as `u32`.
-- The Boolean type, `bool`, with values `true` and `false`.
-- All the floating-point types, such as `f64`.
-- The character type, `char`.
-- Tuples, if they only contain types that also implement `Copy`. For example,
-  `(i32, i32)` implements `Copy`, but `(i32, String)` does not.
+- Wszystkie typy całkowite, takie jak `u32`.
+- Typ logiczny, `bool`, z wartościami `true` i `false`.
+- Wszystkie typy zmiennoprzecinkowe, takie jak `f64`.
+- Typ znakowy, `char`.
+- Krotki, jeśli zawierają tylko typy, które również implementują `Copy`. Na przykład
+  `(i32, i32)` implementuje `Copy`, ale `(i32, String)` nie.
 
-### Ownership and Functions
+### Własność i funkcje
 
-The mechanics of passing a value to a function are similar to those when
-assigning a value to a variable. Passing a variable to a function will move or
-copy, just as assignment does. Listing 4-3 has an example with some annotations
-showing where variables go into and out of scope.
+Mechanika przekazywania wartości do funkcji jest podobna do tej, gdy
+przypisywanie wartości do zmiennej. Przekazywanie zmiennej do funkcji przeniesie lub
+skopiuje, tak jak robi to przypisanie. Listing 4-3 ma przykład z kilkoma adnotacjami
+pokazującymi, gdzie zmienne wchodzą i wychodzą z zakresu.
 
-<Listing number="4-3" file-name="src/main.rs" caption="Functions with ownership and scope annotated">
+<Listing number="4-3" file-name="src/main.rs" caption="Funkcje z własnością i zakresem adnotowanym">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-03/src/main.rs}}
@@ -470,18 +467,18 @@ showing where variables go into and out of scope.
 
 </Listing>
 
-If we tried to use `s` after the call to `takes_ownership`, Rust would throw a
-compile-time error. These static checks protect us from mistakes. Try adding
-code to `main` that uses `s` and `x` to see where you can use them and where
-the ownership rules prevent you from doing so.
+Gdybyśmy spróbowali użyć `s` po wywołaniu `takes_ownership`, Rust wyrzuciłby
+błąd czasu kompilacji. Te statyczne sprawdzenia chronią nas przed błędami. Spróbuj dodać
+kod do `main`, który używa `s` i `x`, aby zobaczyć, gdzie możesz ich użyć i gdzie
+zasady własności uniemożliwiają ci to.
 
-### Return Values and Scope
+### Wartości zwracane i zakres
 
-Returning values can also transfer ownership. Listing 4-4 shows an example of a
-function that returns some value, with similar annotations as those in Listing
+Zwracanie wartości może również przenosić własność. Listing 4-4 pokazuje przykład
+funkcji, która zwraca jakąś wartość, z podobnymi adnotacjami jak te w Listingu
 4-3.
 
-<Listing number="4-4" file-name="src/main.rs" caption="Transferring ownership of return values">
+<Listing number="4-4" file-name="src/main.rs" caption="Przenoszenie własności wartości zwracanych">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-04/src/main.rs}}
@@ -489,20 +486,20 @@ function that returns some value, with similar annotations as those in Listing
 
 </Listing>
 
-The ownership of a variable follows the same pattern every time: Assigning a
-value to another variable moves it. When a variable that includes data on the
-heap goes out of scope, the value will be cleaned up by `drop` unless ownership
-of the data has been moved to another variable.
+Własność zmiennej podąża za tym samym wzorcem za każdym razem: Przypisywanie
+wartości do innej zmiennej przenosi ją. Gdy zmienna, która zawiera dane na
+stercie, wychodzi poza zakres, wartość zostanie wyczyszczona przez `drop`, chyba że własność
+danych została przeniesiona do innej zmiennej.
 
-While this works, taking ownership and then returning ownership with every
-function is a bit tedious. What if we want to let a function use a value but
-not take ownership? It’s quite annoying that anything we pass in also needs to
-be passed back if we want to use it again, in addition to any data resulting
-from the body of the function that we might want to return as well.
+Chociaż to działa, przejmowanie własności, a następnie zwracanie własności z każdą
+funkcją jest trochę żmudne. Co jeśli chcemy pozwolić funkcji użyć wartości, ale
+nie przejmować własności? Jest dość irytujące, że wszystko, co przekazujemy, również musi
+być przekazane z powrotem, jeśli chcemy użyć tego ponownie, oprócz wszelkich danych wynikających
+z ciała funkcji, które możemy chcieć również zwrócić.
 
-Rust does let us return multiple values using a tuple, as shown in Listing 4-5.
+Rust pozwala nam zwracać wiele wartości używając krotki, jak pokazano w Listingu 4-5.
 
-<Listing number="4-5" file-name="src/main.rs" caption="Returning ownership of parameters">
+<Listing number="4-5" file-name="src/main.rs" caption="Zwracanie własności parametrów">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-05/src/main.rs}}
@@ -510,9 +507,9 @@ Rust does let us return multiple values using a tuple, as shown in Listing 4-5.
 
 </Listing>
 
-But this is too much ceremony and a lot of work for a concept that should be
-common. Luckily for us, Rust has a feature for using a value without
-transferring ownership: references.
+Ale to jest zbyt dużo ceremonii i dużo pracy dla koncepcji, która powinna być
+powszechna. Na szczęście dla nas Rust ma funkcję do używania wartości bez
+przenoszenia własności: referencje.
 
 [data-types]: ch03-02-data-types.html#data-types
 [ch8]: ch08-02-strings.html

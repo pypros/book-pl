@@ -1,43 +1,43 @@
-# An I/O Project: Building a Command Line Program
+# Projekt I/O: Budowanie programu wiersza poleceń
 
-This chapter is a recap of the many skills you’ve learned so far and an
-exploration of a few more standard library features. We’ll build a command line
-tool that interacts with file and command line input/output to practice some of
-the Rust concepts you now have under your belt.
+Ten rozdział to podsumowanie wielu umiejętności, których nauczyłeś się do tej pory, i
+eksploracja kilku dodatkowych funkcji biblioteki standardowej. Zbudujemy narzędzie wiersza poleceń,
+które współdziała z plikami i wejściem/wyjściem wiersza poleceń, aby przećwiczyć niektóre z
+koncepcji Rusta, które teraz masz pod ręką.
 
-Rust’s speed, safety, single binary output, and cross-platform support make it
-an ideal language for creating command line tools, so for our project, we’ll
-make our own version of the classic command line search tool `grep`
-(**g**lobally search a **r**egular **e**xpression and **p**rint). In the
-simplest use case, `grep` searches a specified file for a specified string. To
-do so, `grep` takes as its arguments a file path and a string. Then, it reads
-the file, finds lines in that file that contain the string argument, and prints
-those lines.
+Szybkość Rusta, bezpieczeństwo, pojedynczy plik binarny wyjściowy i wsparcie wieloplatformowe czynią go
+idealnym językiem do tworzenia narzędzi wiersza poleceń, więc dla naszego projektu stworzymy
+własną wersję klasycznego narzędzia wyszukiwania wiersza poleceń `grep`
+(**g**lobally search a **r**egular **e**xpression and **p**rint). W
+najprostszym przypadku użycia `grep` przeszukuje określony plik w poszukiwaniu określonego ciągu. Aby
+to zrobić, `grep` przyjmuje jako argumenty ścieżkę do pliku i ciąg. Następnie odczytuje
+plik, znajduje linie w tym pliku, które zawierają argument ciągu, i wypisuje
+te linie.
 
-Along the way, we’ll show how to make our command line tool use the terminal
-features that many other command line tools use. We’ll read the value of an
-environment variable to allow the user to configure the behavior of our tool.
-We’ll also print error messages to the standard error console stream (`stderr`)
-instead of standard output (`stdout`) so that, for example, the user can
-redirect successful output to a file while still seeing error messages onscreen.
+Po drodze pokażemy, jak sprawić, aby nasze narzędzie wiersza poleceń używało funkcji terminala,
+których używa wiele innych narzędzi wiersza poleceń. Odczytamy wartość
+zmiennej środowiskowej, aby umożliwić użytkownikowi skonfigurowanie zachowania naszego narzędzia.
+Będziemy również wypisywać komunikaty błędów do standardowego strumienia błędów konsoli (`stderr`)
+zamiast standardowego wyjścia (`stdout`), aby na przykład użytkownik mógł
+przekierować pomyślne wyjście do pliku, nadal widząc komunikaty błędów na ekranie.
 
-One Rust community member, Andrew Gallant, has already created a fully
-featured, very fast version of `grep`, called `ripgrep`. By comparison, our
-version will be fairly simple, but this chapter will give you some of the
-background knowledge you need to understand a real-world project such as
+Jeden członek społeczności Rusta, Andrew Gallant, już stworzył w pełni
+funkcjonalną, bardzo szybką wersję `grep`, nazwaną `ripgrep`. Dla porównania nasza
+wersja będzie dość prosta, ale ten rozdział da ci część
+wiedzy podstawowej potrzebnej do zrozumienia prawdziwego projektu, takiego jak
 `ripgrep`.
 
-Our `grep` project will combine a number of concepts you’ve learned so far:
+Nasz projekt `grep` połączy wiele koncepcji, których nauczyłeś się do tej pory:
 
-- Organizing code ([Chapter 7][ch7]<!-- ignore -->)
-- Using vectors and strings ([Chapter 8][ch8]<!-- ignore -->)
-- Handling errors ([Chapter 9][ch9]<!-- ignore -->)
-- Using traits and lifetimes where appropriate ([Chapter 10][ch10]<!-- ignore -->)
-- Writing tests ([Chapter 11][ch11]<!-- ignore -->)
+- Organizowanie kodu ([Rozdział 7][ch7]<!-- ignore -->)
+- Używanie wektorów i ciągów ([Rozdział 8][ch8]<!-- ignore -->)
+- Obsługa błędów ([Rozdział 9][ch9]<!-- ignore -->)
+- Używanie cech i czasów życia tam, gdzie to właściwe ([Rozdział 10][ch10]<!-- ignore -->)
+- Pisanie testów ([Rozdział 11][ch11]<!-- ignore -->)
 
-We’ll also briefly introduce closures, iterators, and trait objects, which
-[Chapter 13][ch13]<!-- ignore --> and [Chapter 18][ch18]<!-- ignore --> will
-cover in detail.
+Krótko przedstawimy również domknięcia, iteratory i obiekty cech, które
+[Rozdział 13][ch13]<!-- ignore --> i [Rozdział 18][ch18]<!-- ignore --> omówią
+szczegółowo.
 
 [ch7]: ch07-00-managing-growing-projects-with-packages-crates-and-modules.html
 [ch8]: ch08-00-common-collections.html

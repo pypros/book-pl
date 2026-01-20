@@ -1,45 +1,45 @@
-## Packages and Crates
+## Pakiety i crate'y
 
-The first parts of the module system we’ll cover are packages and crates.
+Pierwszymi częściami systemu modułów, które omówimy, są pakiety i crate'y.
 
-A _crate_ is the smallest amount of code that the Rust compiler considers at a
-time. Even if you run `rustc` rather than `cargo` and pass a single source code
-file (as we did all the way back in [“Rust Program Basics”][basics]<!-- ignore
---> in Chapter 1), the compiler considers that file to be a crate. Crates can
-contain modules, and the modules may be defined in other files that get
-compiled with the crate, as we’ll see in the coming sections.
+_Crate_ jest najmniejszą ilością kodu, którą kompilator Rusta rozważa na raz.
+Nawet jeśli uruchomisz `rustc` zamiast `cargo` i przekażesz pojedynczy plik kodu
+źródłowego (jak robiliśmy na samym początku w ["Podstawy programu Rust"][basics]<!-- ignore
+--> w Rozdziale 1), kompilator uważa ten plik za crate. Crate'y mogą
+zawierać moduły, a moduły mogą być zdefiniowane w innych plikach, które są
+kompilowane z crate'em, jak zobaczymy w nadchodzących sekcjach.
 
-A crate can come in one of two forms: a binary crate or a library crate.
-_Binary crates_ are programs you can compile to an executable that you can run,
-such as a command line program or a server. Each must have a function called
-`main` that defines what happens when the executable runs. All the crates we’ve
-created so far have been binary crates.
+Crate może występować w jednej z dwóch form: binarny crate lub crate biblioteki.
+_Binarne crate'y_ to programy, które możesz skompilować do pliku wykonywalnego, który możesz uruchomić,
+takiego jak program wiersza poleceń lub serwer. Każdy musi mieć funkcję o nazwie
+`main`, która definiuje, co się dzieje, gdy plik wykonywalny się uruchamia. Wszystkie crate'y, które
+stworzyliśmy do tej pory, były binarnymi crate'ami.
 
-_Library crates_ don’t have a `main` function, and they don’t compile to an
-executable. Instead, they define functionality intended to be shared with
-multiple projects. For example, the `rand` crate we used in [Chapter
-2][rand]<!-- ignore --> provides functionality that generates random numbers.
-Most of the time when Rustaceans say “crate,” they mean library crate, and they
-use “crate” interchangeably with the general programming concept of a “library.”
+_Crate'y bibliotek_ nie mają funkcji `main` i nie kompilują się do
+pliku wykonywalnego. Zamiast tego definiują funkcjonalność przeznaczoną do współdzielenia z
+wieloma projektami. Na przykład crate `rand`, którego użyliśmy w [Rozdziale
+2][rand]<!-- ignore -->, zapewnia funkcjonalność, która generuje liczby losowe.
+Przez większość czasu, gdy Rustowcy mówią "crate", mają na myśli crate biblioteki i używają
+"crate" zamiennie z ogólną koncepcją programistyczną "biblioteki".
 
-The _crate root_ is a source file that the Rust compiler starts from and makes
-up the root module of your crate (we’ll explain modules in depth in [“Control
-Scope and Privacy with Modules”][modules]<!-- ignore -->).
+_Korzeń crate'a_ to plik źródłowy, od którego kompilator Rusta zaczyna i tworzy
+moduł główny twojego crate'a (wyjaśnimy moduły dogłębnie w ["Kontrola
+zakresu i prywatności za pomocą modułów"][modules]<!-- ignore -->).
 
-A _package_ is a bundle of one or more crates that provides a set of
-functionality. A package contains a _Cargo.toml_ file that describes how to
-build those crates. Cargo is actually a package that contains the binary crate
-for the command line tool you’ve been using to build your code. The Cargo
-package also contains a library crate that the binary crate depends on. Other
-projects can depend on the Cargo library crate to use the same logic the Cargo
-command line tool uses.
+_Pakiet_ to zbiór jednego lub więcej crate'ów, które zapewniają zestaw
+funkcjonalności. Pakiet zawiera plik _Cargo.toml_, który opisuje, jak
+zbudować te crate'y. Cargo jest w rzeczywistości pakietem, który zawiera binarny crate
+dla narzędzia wiersza poleceń, którego używałeś do budowania swojego kodu. Pakiet
+Cargo zawiera również crate biblioteki, od którego zależy binarny crate. Inne
+projekty mogą zależeć od crate'a biblioteki Cargo, aby używać tej samej logiki, której używa
+narzędzie wiersza poleceń Cargo.
 
-A package can contain as many binary crates as you like, but at most only one
-library crate. A package must contain at least one crate, whether that’s a
-library or binary crate.
+Pakiet może zawierać tyle binarnych crate'ów, ile chcesz, ale co najwyżej tylko jeden
+crate biblioteki. Pakiet musi zawierać co najmniej jeden crate, czy to
+crate biblioteki, czy binarny.
 
-Let’s walk through what happens when we create a package. First, we enter the
-command `cargo new my-project`:
+Przejdźmy przez to, co się dzieje, gdy tworzymy pakiet. Najpierw wpisujemy
+polecenie `cargo new my-project`:
 
 ```console
 $ cargo new my-project
@@ -51,21 +51,21 @@ $ ls my-project/src
 main.rs
 ```
 
-After we run `cargo new my-project`, we use `ls` to see what Cargo creates. In
-the _my-project_ directory, there’s a _Cargo.toml_ file, giving us a package.
-There’s also a _src_ directory that contains _main.rs_. Open _Cargo.toml_ in
-your text editor and note that there’s no mention of _src/main.rs_. Cargo
-follows a convention that _src/main.rs_ is the crate root of a binary crate
-with the same name as the package. Likewise, Cargo knows that if the package
-directory contains _src/lib.rs_, the package contains a library crate with the
-same name as the package, and _src/lib.rs_ is its crate root. Cargo passes the
-crate root files to `rustc` to build the library or binary.
+Po uruchomieniu `cargo new my-project` używamy `ls`, aby zobaczyć, co Cargo tworzy. W
+katalogu _my-project_ jest plik _Cargo.toml_, dający nam pakiet.
+Jest również katalog _src_, który zawiera _main.rs_. Otwórz _Cargo.toml_ w
+swoim edytorze tekstu i zauważ, że nie ma wzmianki o _src/main.rs_. Cargo
+przestrzega konwencji, że _src/main.rs_ jest korzeniem crate'a binarnego crate'a
+o tej samej nazwie co pakiet. Podobnie Cargo wie, że jeśli katalog pakietu
+zawiera _src/lib.rs_, pakiet zawiera crate biblioteki o tej
+samej nazwie co pakiet, a _src/lib.rs_ jest jego korzeniem crate'a. Cargo przekazuje
+pliki korzenia crate'a do `rustc`, aby zbudować bibliotekę lub plik binarny.
 
-Here, we have a package that only contains _src/main.rs_, meaning it only
-contains a binary crate named `my-project`. If a package contains _src/main.rs_
-and _src/lib.rs_, it has two crates: a binary and a library, both with the same
-name as the package. A package can have multiple binary crates by placing files
-in the _src/bin_ directory: Each file will be a separate binary crate.
+Tutaj mamy pakiet, który zawiera tylko _src/main.rs_, co oznacza, że zawiera tylko
+binarny crate o nazwie `my-project`. Jeśli pakiet zawiera _src/main.rs_
+i _src/lib.rs_, ma dwa crate'y: binarny i bibliotekę, oba o tej samej
+nazwie co pakiet. Pakiet może mieć wiele binarnych crate'ów przez umieszczenie plików
+w katalogu _src/bin_: Każdy plik będzie oddzielnym binarnym crate'em.
 
 [basics]: ch01-02-hello-world.html#rust-program-basics
 [modules]: ch07-02-defining-modules-to-control-scope-and-privacy.html

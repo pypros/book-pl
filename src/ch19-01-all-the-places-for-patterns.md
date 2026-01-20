@@ -1,20 +1,15 @@
-## All the Places Patterns Can Be Used
+## Wszystkie miejsca, w których można używać wzorców
 
-Patterns pop up in a number of places in Rust, and you’ve been using them a lot
-without realizing it! This section discusses all the places where patterns are
-valid.
+Wzorce pojawiają się w wielu miejscach w Ruście i używałeś ich dużo,
+nie zdając sobie z tego sprawy! Ta sekcja omawia wszystkie miejsca, w których wzorce są
+ważne.
 
-### `match` Arms
+### Ramiona `match`
 
-As discussed in Chapter 6, we use patterns in the arms of `match` expressions.
-Formally, `match` expressions are defined as the keyword `match`, a value to
-match on, and one or more match arms that consist of a pattern and an
-expression to run if the value matches that arm’s pattern, like this:
-
-<!--
-  Manually formatted rather than using Markdown intentionally: Markdown does not
-  support italicizing code in the body of a block like this!
--->
+Jak omówiono w Rozdziale 6, używamy wzorców w ramionach wyrażeń `match`.
+Formalnie wyrażenia `match` są zdefiniowane jako słowo kluczowe `match`, wartość do
+dopasowania oraz jedno lub więcej ramion match, które składają się ze wzorca i
+wyrażenia do uruchomienia, jeśli wartość pasuje do wzorca tego ramienia, w ten sposób:
 
 <pre><code>match <em>VALUE</em> {
     <em>PATTERN</em> => <em>EXPRESSION</em>,
@@ -22,8 +17,8 @@ expression to run if the value matches that arm’s pattern, like this:
     <em>PATTERN</em> => <em>EXPRESSION</em>,
 }</code></pre>
 
-For example, here’s the `match` expression from Listing 6-5 that matches on an
-`Option<i32>` value in the variable `x`:
+Na przykład, oto wyrażenie `match` z Listingu 6-5, które dopasowuje do
+wartości `Option<i32>` w zmiennej `x`:
 
 ```rust,ignore
 match x {
@@ -32,57 +27,51 @@ match x {
 }
 ```
 
-The patterns in this `match` expression are the `None` and `Some(i)` to the
-left of each arrow.
+Wzorce w tym wyrażeniu `match` to `None` i `Some(i)` po
+lewej stronie każdej strzałki.
 
-One requirement for `match` expressions is that they need to be exhaustive in
-the sense that all possibilities for the value in the `match` expression must
-be accounted for. One way to ensure that you’ve covered every possibility is to
-have a catch-all pattern for the last arm: For example, a variable name
-matching any value can never fail and thus covers every remaining case.
+Jednym z wymagań dla wyrażeń `match` jest to, że muszą być wyczerpujące w
+tym sensie, że wszystkie możliwości dla wartości w wyrażeniu `match` muszą
+być uwzględnione. Jednym ze sposobów zapewnienia, że pokryłeś każdą możliwość, jest
+posiadanie wzorca catch-all dla ostatniego ramienia: Na przykład nazwa zmiennej
+pasująca do dowolnej wartości nigdy nie może zawieść i tym samym pokrywa każdy pozostały przypadek.
 
-The particular pattern `_` will match anything, but it never binds to a
-variable, so it’s often used in the last match arm. The `_` pattern can be
-useful when you want to ignore any value not specified, for example. We’ll
-cover the `_` pattern in more detail in [“Ignoring Values in a
-Pattern”][ignoring-values-in-a-pattern]<!-- ignore --> later in this chapter.
+Szczególny wzorzec `_` będzie pasował do wszystkiego, ale nigdy nie wiąże się ze
+zmienną, więc jest często używany w ostatnim ramieniu match. Wzorzec `_` może być
+użyteczny, gdy chcesz zignorować dowolną wartość nieokreśloną, na przykład. Omówimy
+wzorzec `_` bardziej szczegółowo w ["Ignorowanie wartości we
+wzorcu"][ignoring-values-in-a-pattern]<!-- ignore --> później w tym rozdziale.
 
-### `let` Statements
+### Instrukcje `let`
 
-Prior to this chapter, we had only explicitly discussed using patterns with
-`match` and `if let`, but in fact, we’ve used patterns in other places as well,
-including in `let` statements. For example, consider this straightforward
-variable assignment with `let`:
+Przed tym rozdziałem omówiliśmy tylko jawnie używanie wzorców z
+`match` i `if let`, ale w rzeczywistości używaliśmy wzorców również w innych miejscach,
+w tym w instrukcjach `let`. Na przykład rozważ to proste
+przypisanie zmiennej z `let`:
 
 ```rust
 let x = 5;
 ```
 
-Every time you’ve used a `let` statement like this you’ve been using patterns,
-although you might not have realized it! More formally, a `let` statement looks
-like this:
-
-<!--
-  Manually formatted rather than using Markdown intentionally: Markdown does not
-  support italicizing code in the body of a block like this!
--->
+Za każdym razem, gdy używałeś instrukcji `let` w ten sposób, używałeś wzorców,
+chociaż mogłeś sobie z tego nie zdawać sprawy! Bardziej formalnie instrukcja `let` wygląda
+tak:
 
 <pre>
 <code>let <em>PATTERN</em> = <em>EXPRESSION</em>;</code>
 </pre>
 
-In statements like `let x = 5;` with a variable name in the PATTERN slot, the
-variable name is just a particularly simple form of a pattern. Rust compares
-the expression against the pattern and assigns any names it finds. So, in the
-`let x = 5;` example, `x` is a pattern that means “bind what matches here to
-the variable `x`.” Because the name `x` is the whole pattern, this pattern
-effectively means “bind everything to the variable `x`, whatever the value is.”
+W instrukcjach takich jak `let x = 5;` z nazwą zmiennej w miejscu PATTERN, nazwa
+zmiennej jest po prostu szczególnie prostą formą wzorca. Rust porównuje
+wyrażenie ze wzorcem i przypisuje wszystkie nazwy, które znajdzie. Więc w
+przykładzie `let x = 5;`, `x` jest wzorcem, który oznacza "zwiąż to, co tutaj pasuje, ze
+zmienną `x`." Ponieważ nazwa `x` jest całym wzorcem, ten wzorzec
+skutecznie oznacza "zwiąż wszystko ze zmienną `x`, niezależnie od wartości."
 
-To see the pattern-matching aspect of `let` more clearly, consider Listing
-19-1, which uses a pattern with `let` to destructure a tuple.
+Aby zobaczyć aspekt dopasowywania wzorców `let` wyraźniej, rozważ Listing
+19-1, który używa wzorca z `let` do destrukturyzacji krotki.
 
-
-<Listing number="19-1" caption="Using a pattern to destructure a tuple and create three variables at once">
+<Listing number="19-1" caption="Używanie wzorca do destrukturyzacji krotki i utworzenia trzech zmiennych naraz">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-01/src/main.rs:here}}
@@ -90,18 +79,18 @@ To see the pattern-matching aspect of `let` more clearly, consider Listing
 
 </Listing>
 
-Here, we match a tuple against a pattern. Rust compares the value `(1, 2, 3)`
-to the pattern `(x, y, z)` and sees that the value matches the pattern—that is,
-it sees that the number of elements is the same in both—so Rust binds `1` to
-`x`, `2` to `y`, and `3` to `z`. You can think of this tuple pattern as nesting
-three individual variable patterns inside it.
+Tutaj dopasowujemy krotkę do wzorca. Rust porównuje wartość `(1, 2, 3)`
+ze wzorcem `(x, y, z)` i widzi, że wartość pasuje do wzorca—to znaczy
+widzi, że liczba elementów jest taka sama w obu—więc Rust wiąże `1` z
+`x`, `2` z `y` i `3` z `z`. Możesz myśleć o tym wzorcu krotki jako zagnieżdżeniu
+trzech indywidualnych wzorców zmiennych wewnątrz niego.
 
-If the number of elements in the pattern doesn’t match the number of elements
-in the tuple, the overall type won’t match and we’ll get a compiler error. For
-example, Listing 19-2 shows an attempt to destructure a tuple with three
-elements into two variables, which won’t work.
+Jeśli liczba elementów we wzorcu nie pasuje do liczby elementów
+w krotce, ogólny typ nie będzie pasował i otrzymamy błąd kompilatora. Na
+przykład Listing 19-2 pokazuje próbę destrukturyzacji krotki z trzema
+elementami do dwóch zmiennych, co nie zadziała.
 
-<Listing number="19-2" caption="Incorrectly constructing a pattern whose variables don’t match the number of elements in the tuple">
+<Listing number="19-2" caption="Niepoprawne konstruowanie wzorca, którego zmienne nie pasują do liczby elementów w krotce">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-02/src/main.rs:here}}
@@ -109,38 +98,38 @@ elements into two variables, which won’t work.
 
 </Listing>
 
-Attempting to compile this code results in this type error:
+Próba skompilowania tego kodu skutkuje tym błędem typu:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-02/output.txt}}
 ```
 
-To fix the error, we could ignore one or more of the values in the tuple using
-`_` or `..`, as you’ll see in the [“Ignoring Values in a
-Pattern”][ignoring-values-in-a-pattern]<!-- ignore --> section. If the problem
-is that we have too many variables in the pattern, the solution is to make the
-types match by removing variables so that the number of variables equals the
-number of elements in the tuple.
+Aby naprawić błąd, moglibyśmy zignorować jedną lub więcej wartości w krotce, używając
+`_` lub `..`, jak zobaczysz w sekcji ["Ignorowanie wartości we
+wzorcu"][ignoring-values-in-a-pattern]<!-- ignore -->. Jeśli problemem
+jest to, że mamy zbyt wiele zmiennych we wzorcu, rozwiązaniem jest dopasowanie
+typów przez usunięcie zmiennych, aby liczba zmiennych równała się
+liczbie elementów w krotce.
 
-### Conditional `if let` Expressions
+### Warunkowe wyrażenia `if let`
 
-In Chapter 6, we discussed how to use `if let` expressions mainly as a shorter
-way to write the equivalent of a `match` that only matches one case.
-Optionally, `if let` can have a corresponding `else` containing code to run if
-the pattern in the `if let` doesn’t match.
+W Rozdziale 6 omówiliśmy, jak używać wyrażeń `if let` głównie jako krótszego
+sposobu na napisanie odpowiednika `match`, który pasuje tylko do jednego przypadku.
+Opcjonalnie `if let` może mieć odpowiadające `else` zawierające kod do uruchomienia, jeśli
+wzorzec w `if let` nie pasuje.
 
-Listing 19-3 shows that it’s also possible to mix and match `if let`, `else
-if`, and `else if let` expressions. Doing so gives us more flexibility than a
-`match` expression in which we can express only one value to compare with the
-patterns. Also, Rust doesn’t require that the conditions in a series of `if
-let`, `else if`, and `else if let` arms relate to each other.
+Listing 19-3 pokazuje, że możliwe jest również mieszanie i dopasowywanie wyrażeń `if let`, `else
+if` i `else if let`. Daje nam to większą elastyczność niż
+wyrażenie `match`, w którym możemy wyrazić tylko jedną wartość do porównania ze
+wzorcami. Ponadto Rust nie wymaga, aby warunki w serii `if
+let`, `else if` i `else if let` ramion odnosiły się do siebie nawzajem.
 
-The code in Listing 19-3 determines what color to make your background based on
-a series of checks for several conditions. For this example, we’ve created
-variables with hardcoded values that a real program might receive from user
-input.
+Kod w Listingu 19-3 określa, jaki kolor nadać twojemu tłu na podstawie
+serii sprawdzeń dla kilku warunków. W tym przykładzie stworzyliśmy
+zmienne z zakodowanymi wartościami, które prawdziwy program mógłby otrzymać z danych wejściowych
+użytkownika.
 
-<Listing number="19-3" file-name="src/main.rs" caption="Mixing `if let`, `else if`, `else if let`, and `else`">
+<Listing number="19-3" file-name="src/main.rs" caption="Mieszanie `if let`, `else if`, `else if let` i `else`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-03/src/main.rs}}
@@ -148,38 +137,38 @@ input.
 
 </Listing>
 
-If the user specifies a favorite color, that color is used as the background.
-If no favorite color is specified and today is Tuesday, the background color is
-green. Otherwise, if the user specifies their age as a string and we can parse
-it as a number successfully, the color is either purple or orange depending on
-the value of the number. If none of these conditions apply, the background
-color is blue.
+Jeśli użytkownik określi ulubiony kolor, ten kolor jest używany jako tło.
+Jeśli nie określono ulubionego koloru i dzisiaj jest wtorek, kolor tła to
+zielony. W przeciwnym razie, jeśli użytkownik określi swój wiek jako ciąg znaków i możemy go sparsować
+jako liczbę pomyślnie, kolor to fioletowy lub pomarańczowy w zależności od
+wartości liczby. Jeśli żaden z tych warunków nie ma zastosowania, kolor tła
+to niebieski.
 
-This conditional structure lets us support complex requirements. With the
-hardcoded values we have here, this example will print `Using purple as the
+Ta struktura warunkowa pozwala nam obsługiwać złożone wymagania. Z
+zakodowanymi wartościami, które mamy tutaj, ten przykład wydrukuje `Using purple as the
 background color`.
 
-You can see that `if let` can also introduce new variables that shadow existing
-variables in the same way that `match` arms can: The line `if let Ok(age) = age`
-introduces a new `age` variable that contains the value inside the `Ok` variant,
-shadowing the existing `age` variable. This means we need to place the `if age >
-30` condition within that block: We can’t combine these two conditions into `if
-let Ok(age) = age && age > 30`. The new `age` we want to compare to 30 isn’t
-valid until the new scope starts with the curly bracket.
+Możesz zobaczyć, że `if let` może również wprowadzać nowe zmienne, które przesłaniają istniejące
+zmienne w ten sam sposób, w jaki mogą to robić ramiona `match`: Linia `if let Ok(age) = age`
+wprowadza nową zmienną `age`, która zawiera wartość wewnątrz wariantu `Ok`,
+przesłaniając istniejącą zmienną `age`. To oznacza, że musimy umieścić warunek `if age >
+30` w tym bloku: Nie możemy połączyć tych dwóch warunków w `if
+let Ok(age) = age && age > 30`. Nowy `age`, który chcemy porównać z 30, nie jest
+ważny, dopóki nowy zakres nie zacznie się nawiasem klamrowym.
 
-The downside of using `if let` expressions is that the compiler doesn’t check
-for exhaustiveness, whereas with `match` expressions it does. If we omitted the
-last `else` block and therefore missed handling some cases, the compiler would
-not alert us to the possible logic bug.
+Wadą używania wyrażeń `if let` jest to, że kompilator nie sprawdza
+wyczerpywalności, podczas gdy w przypadku wyrażeń `match` to robi. Gdybyśmy pominęli
+ostatni blok `else` i dlatego pominęli obsługę niektórych przypadków, kompilator nie
+ostrzegłby nas o możliwym błędzie logicznym.
 
-### `while let` Conditional Loops
+### Warunkowe pętle `while let`
 
-Similar in construction to `if let`, the `while let` conditional loop allows a
-`while` loop to run for as long as a pattern continues to match. In Listing
-19-4, we show a `while let` loop that waits on messages sent between threads,
-but in this case checking a `Result` instead of an `Option`.
+Podobnie w konstrukcji do `if let`, warunkowa pętla `while let` pozwala
+pętli `while` działać tak długo, jak wzorzec nadal pasuje. W Listingu
+19-4 pokazujemy pętlę `while let`, która czeka na komunikaty wysyłane między wątkami,
+ale w tym przypadku sprawdza `Result` zamiast `Option`.
 
-<Listing number="19-4" caption="Using a `while let` loop to print values for as long as `rx.recv()` returns `Ok`">
+<Listing number="19-4" caption="Używanie pętli `while let` do drukowania wartości tak długo, jak `rx.recv()` zwraca `Ok`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-04/src/main.rs:here}}
@@ -187,23 +176,22 @@ but in this case checking a `Result` instead of an `Option`.
 
 </Listing>
 
-This example prints `1`, `2`, and then `3`. The `recv` method takes the first
-message out of the receiver side of the channel and returns an `Ok(value)`. When
-we first saw `recv` back in Chapter 16, we unwrapped the error directly, or
-we interacted with it as an iterator using a `for` loop. As Listing 19-4 shows,
-though, we can also use `while let`, because the `recv` method returns an `Ok`
-each time a message arrives, as long as the sender exists, and then produces an
-`Err` once the sender side disconnects.
+Ten przykład drukuje `1`, `2`, a następnie `3`. Metoda `recv` pobiera pierwszy
+komunikat ze strony odbiorczej kanału i zwraca `Ok(value)`. Gdy
+po raz pierwszy zobaczyliśmy `recv` w Rozdziale 16, rozpakowaliśmy błąd bezpośrednio lub
+wchodziliśmy w interakcję z nim jako iteratorem, używając pętli `for`. Jak pokazuje Listing 19-4,
+możemy również użyć `while let`, ponieważ metoda `recv` zwraca `Ok`
+za każdym razem, gdy przychodzi komunikat, dopóki nadawca istnieje, a następnie produkuje
+`Err`, gdy strona nadawcza się rozłączy.
 
-### `for` Loops
+### Pętle `for`
 
-In a `for` loop, the value that directly follows the keyword `for` is a
-pattern. For example, in `for x in y`, the `x` is the pattern. Listing 19-5
-demonstrates how to use a pattern in a `for` loop to destructure, or break
-apart, a tuple as part of the `for` loop.
+W pętli `for` wartość, która bezpośrednio następuje po słowie kluczowym `for`, jest
+wzorcem. Na przykład w `for x in y`, `x` jest wzorcem. Listing 19-5
+demonstruje, jak użyć wzorca w pętli `for` do destrukturyzacji lub rozbicia
+krotki jako części pętli `for`.
 
-
-<Listing number="19-5" caption="Using a pattern in a `for` loop to destructure a tuple">
+<Listing number="19-5" caption="Używanie wzorca w pętli `for` do destrukturyzacji krotki">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-05/src/main.rs:here}}
@@ -211,27 +199,25 @@ apart, a tuple as part of the `for` loop.
 
 </Listing>
 
-The code in Listing 19-5 will print the following:
-
+Kod w Listingu 19-5 wydrukuje następujące:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-05/output.txt}}
 ```
 
-We adapt an iterator using the `enumerate` method so that it produces a value
-and the index for that value, placed into a tuple. The first value produced is
-the tuple `(0, 'a')`. When this value is matched to the pattern `(index,
-value)`, index will be `0` and value will be `'a'`, printing the first line of
-the output.
+Adaptujemy iterator używając metody `enumerate`, aby produkował wartość
+i indeks dla tej wartości, umieszczone w krotce. Pierwsza wyprodukowana wartość to
+krotka `(0, 'a')`. Gdy ta wartość jest dopasowana do wzorca `(index,
+value)`, index będzie `0`, a value będzie `'a'`, drukując pierwszą linię
+wyjścia.
 
+### Parametry funkcji
 
-### Function Parameters
+Parametry funkcji mogą również być wzorcami. Kod w Listingu 19-6, który
+deklaruje funkcję o nazwie `foo`, która przyjmuje jeden parametr o nazwie `x` typu
+`i32`, powinien już wyglądać znajomo.
 
-Function parameters can also be patterns. The code in Listing 19-6, which
-declares a function named `foo` that takes one parameter named `x` of type
-`i32`, should by now look familiar.
-
-<Listing number="19-6" caption="A function signature using patterns in the parameters">
+<Listing number="19-6" caption="Sygnatura funkcji używająca wzorców w parametrach">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-06/src/main.rs:here}}
@@ -239,11 +225,11 @@ declares a function named `foo` that takes one parameter named `x` of type
 
 </Listing>
 
-The `x` part is a pattern! As we did with `let`, we could match a tuple in a
-function’s arguments to the pattern. Listing 19-7 splits the values in a tuple
-as we pass it to a function.
+Część `x` jest wzorcem! Jak zrobiliśmy z `let`, moglibyśmy dopasować krotkę w
+argumentach funkcji do wzorca. Listing 19-7 dzieli wartości w krotce,
+gdy przekazujemy ją do funkcji.
 
-<Listing number="19-7" file-name="src/main.rs" caption="A function with parameters that destructure a tuple">
+<Listing number="19-7" file-name="src/main.rs" caption="Funkcja z parametrami, które destrukturyzują krotkę">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-07/src/main.rs}}
@@ -251,16 +237,16 @@ as we pass it to a function.
 
 </Listing>
 
-This code prints `Current location: (3, 5)`. The values `&(3, 5)` match the
-pattern `&(x, y)`, so `x` is the value `3` and `y` is the value `5`.
+Ten kod drukuje `Current location: (3, 5)`. Wartości `&(3, 5)` pasują do
+wzorca `&(x, y)`, więc `x` to wartość `3`, a `y` to wartość `5`.
 
-We can also use patterns in closure parameter lists in the same way as in
-function parameter lists because closures are similar to functions, as
-discussed in Chapter 13.
+Możemy również używać wzorców w listach parametrów domknięć w ten sam sposób, co w
+listach parametrów funkcji, ponieważ domknięcia są podobne do funkcji, jak
+omówiono w Rozdziale 13.
 
-At this point, you’ve seen several ways to use patterns, but patterns don’t
-work the same in every place we can use them. In some places, the patterns must
-be irrefutable; in other circumstances, they can be refutable. We’ll discuss
-these two concepts next.
+W tym momencie widziałeś kilka sposobów używania wzorców, ale wzorce nie
+działają tak samo w każdym miejscu, w którym możemy ich używać. W niektórych miejscach wzorce muszą
+być irrefutable; w innych okolicznościach mogą być refutable. Omówimy
+te dwie koncepcje dalej.
 
 [ignoring-values-in-a-pattern]: ch19-03-pattern-syntax.html#ignoring-values-in-a-pattern

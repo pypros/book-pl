@@ -1,19 +1,19 @@
-## Defining and Instantiating Structs
+## Definiowanie i instancjonowanie struktur
 
-Structs are similar to tuples, discussed in [“The Tuple Type”][tuples]<!--
-ignore --> section, in that both hold multiple related values. Like tuples, the
-pieces of a struct can be different types. Unlike with tuples, in a struct
-you’ll name each piece of data so it’s clear what the values mean. Adding these
-names means that structs are more flexible than tuples: You don’t have to rely
-on the order of the data to specify or access the values of an instance.
+Struktury są podobne do krotek, omówionych w sekcji ["Typ krotka"][tuples]<!--
+ignore -->, ponieważ obie przechowują wiele powiązanych wartości. Jak krotki,
+części struktury mogą być różnych typów. W przeciwieństwie do krotek, w strukturze
+nazwiesz każdy fragment danych, więc jest jasne, co oznaczają wartości. Dodanie tych
+nazw oznacza, że struktury są bardziej elastyczne niż krotki: Nie musisz polegać
+na kolejności danych, aby określić lub uzyskać dostęp do wartości instancji.
 
-To define a struct, we enter the keyword `struct` and name the entire struct. A
-struct’s name should describe the significance of the pieces of data being
-grouped together. Then, inside curly brackets, we define the names and types of
-the pieces of data, which we call _fields_. For example, Listing 5-1 shows a
-struct that stores information about a user account.
+Aby zdefiniować strukturę, wpisujemy słowo kluczowe `struct` i nazywamy całą strukturę.
+Nazwa struktury powinna opisywać znaczenie fragmentów danych, które są
+grupowane razem. Następnie, wewnątrz nawiasów klamrowych, definiujemy nazwy i typy
+fragmentów danych, które nazywamy _polami_. Na przykład Listing 5-1 pokazuje
+strukturę, która przechowuje informacje o koncie użytkownika.
 
-<Listing number="5-1" file-name="src/main.rs" caption="A `User` struct definition">
+<Listing number="5-1" file-name="src/main.rs" caption="Definicja struktury `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-01/src/main.rs:here}}
@@ -21,17 +21,17 @@ struct that stores information about a user account.
 
 </Listing>
 
-To use a struct after we’ve defined it, we create an _instance_ of that struct
-by specifying concrete values for each of the fields. We create an instance by
-stating the name of the struct and then add curly brackets containing _`key:
-value`_ pairs, where the keys are the names of the fields and the values are the
-data we want to store in those fields. We don’t have to specify the fields in
-the same order in which we declared them in the struct. In other words, the
-struct definition is like a general template for the type, and instances fill
-in that template with particular data to create values of the type. For
-example, we can declare a particular user as shown in Listing 5-2.
+Aby użyć struktury po jej zdefiniowaniu, tworzymy _instancję_ tej struktury
+przez określenie konkretnych wartości dla każdego z pól. Tworzymy instancję przez
+podanie nazwy struktury, a następnie dodajemy nawiasy klamrowe zawierające pary _`klucz:
+wartość`_, gdzie klucze są nazwami pól, a wartości są
+danymi, które chcemy przechować w tych polach. Nie musimy określać pól w
+tej samej kolejności, w jakiej zadeklarowaliśmy je w strukturze. Innymi słowy,
+definicja struktury jest jak ogólny szablon dla typu, a instancje wypełniają
+ten szablon konkretnymi danymi, aby stworzyć wartości tego typu. Na
+przykład możemy zadeklarować konkretnego użytkownika, jak pokazano w Listingu 5-2.
 
-<Listing number="5-2" file-name="src/main.rs" caption="Creating an instance of the `User` struct">
+<Listing number="5-2" file-name="src/main.rs" caption="Tworzenie instancji struktury `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-02/src/main.rs:here}}
@@ -39,13 +39,13 @@ example, we can declare a particular user as shown in Listing 5-2.
 
 </Listing>
 
-To get a specific value from a struct, we use dot notation. For example, to
-access this user’s email address, we use `user1.email`. If the instance is
-mutable, we can change a value by using the dot notation and assigning into a
-particular field. Listing 5-3 shows how to change the value in the `email`
-field of a mutable `User` instance.
+Aby uzyskać konkretną wartość ze struktury, używamy notacji kropkowej. Na przykład, aby
+uzyskać dostęp do adresu e-mail tego użytkownika, używamy `user1.email`. Jeśli instancja jest
+mutowalna, możemy zmienić wartość używając notacji kropkowej i przypisując do
+konkretnego pola. Listing 5-3 pokazuje, jak zmienić wartość w polu `email`
+mutowalnej instancji `User`.
 
-<Listing number="5-3" file-name="src/main.rs" caption="Changing the value in the `email` field of a `User` instance">
+<Listing number="5-3" file-name="src/main.rs" caption="Zmiana wartości w polu `email` instancji `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-03/src/main.rs:here}}
@@ -53,16 +53,16 @@ field of a mutable `User` instance.
 
 </Listing>
 
-Note that the entire instance must be mutable; Rust doesn’t allow us to mark
-only certain fields as mutable. As with any expression, we can construct a new
-instance of the struct as the last expression in the function body to
-implicitly return that new instance.
+Zauważ, że cała instancja musi być mutowalna; Rust nie pozwala nam oznaczyć
+tylko niektórych pól jako mutowalne. Jak z każdym wyrażeniem, możemy skonstruować nową
+instancję struktury jako ostatnie wyrażenie w ciele funkcji, aby
+niejawnie zwrócić tę nową instancję.
 
-Listing 5-4 shows a `build_user` function that returns a `User` instance with
-the given email and username. The `active` field gets the value `true`, and the
-`sign_in_count` gets a value of `1`.
+Listing 5-4 pokazuje funkcję `build_user`, która zwraca instancję `User` z
+podanym e-mailem i nazwą użytkownika. Pole `active` otrzymuje wartość `true`, a
+`sign_in_count` otrzymuje wartość `1`.
 
-<Listing number="5-4" file-name="src/main.rs" caption="A `build_user` function that takes an email and username and returns a `User` instance">
+<Listing number="5-4" file-name="src/main.rs" caption="Funkcja `build_user`, która przyjmuje e-mail i nazwę użytkownika i zwraca instancję `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-04/src/main.rs:here}}
@@ -70,23 +70,23 @@ the given email and username. The `active` field gets the value `true`, and the
 
 </Listing>
 
-It makes sense to name the function parameters with the same name as the struct
-fields, but having to repeat the `email` and `username` field names and
-variables is a bit tedious. If the struct had more fields, repeating each name
-would get even more annoying. Luckily, there’s a convenient shorthand!
+Ma sens nazywanie parametrów funkcji tą samą nazwą co pola struktury,
+ale konieczność powtarzania nazw pól `email` i `username` oraz
+zmiennych jest trochę żmudna. Gdyby struktura miała więcej pól, powtarzanie każdej nazwy
+byłoby jeszcze bardziej irytujące. Na szczęście jest wygodny skrót!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name"></a>
 
-### Using the Field Init Shorthand
+### Używanie skrótu inicjalizacji pola
 
-Because the parameter names and the struct field names are exactly the same in
-Listing 5-4, we can use the _field init shorthand_ syntax to rewrite
-`build_user` so that it behaves exactly the same but doesn’t have the
-repetition of `username` and `email`, as shown in Listing 5-5.
+Ponieważ nazwy parametrów i nazwy pól struktury są dokładnie takie same w
+Listingu 5-4, możemy użyć składni _skrótu inicjalizacji pola_, aby przepisać
+`build_user` tak, aby zachowywała się dokładnie tak samo, ale nie miała
+powtórzenia `username` i `email`, jak pokazano w Listingu 5-5.
 
-<Listing number="5-5" file-name="src/main.rs" caption="A `build_user` function that uses field init shorthand because the `username` and `email` parameters have the same name as struct fields">
+<Listing number="5-5" file-name="src/main.rs" caption="Funkcja `build_user`, która używa skrótu inicjalizacji pola, ponieważ parametry `username` i `email` mają taką samą nazwę jak pola struktury">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-05/src/main.rs:here}}
@@ -94,27 +94,27 @@ repetition of `username` and `email`, as shown in Listing 5-5.
 
 </Listing>
 
-Here, we’re creating a new instance of the `User` struct, which has a field
-named `email`. We want to set the `email` field’s value to the value in the
-`email` parameter of the `build_user` function. Because the `email` field and
-the `email` parameter have the same name, we only need to write `email` rather
-than `email: email`.
+Tutaj tworzymy nową instancję struktury `User`, która ma pole
+o nazwie `email`. Chcemy ustawić wartość pola `email` na wartość w
+parametrze `email` funkcji `build_user`. Ponieważ pole `email` i
+parametr `email` mają tę samą nazwę, musimy tylko napisać `email` zamiast
+`email: email`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-instances-from-other-instances-with-struct-update-syntax"></a>
 
-### Creating Instances with Struct Update Syntax
+### Tworzenie instancji za pomocą składni aktualizacji struktury
 
-It’s often useful to create a new instance of a struct that includes most of
-the values from another instance of the same type, but changes some of them.
-You can do this using struct update syntax.
+Często przydatne jest utworzenie nowej instancji struktury, która zawiera większość
+wartości z innej instancji tego samego typu, ale zmienia niektóre z nich.
+Możesz to zrobić używając składni aktualizacji struktury.
 
-First, in Listing 5-6 we show how to create a new `User` instance in `user2` in
-the regular way, without the update syntax. We set a new value for `email` but
-otherwise use the same values from `user1` that we created in Listing 5-2.
+Najpierw w Listingu 5-6 pokazujemy, jak utworzyć nową instancję `User` w `user2` w
+zwykły sposób, bez składni aktualizacji. Ustawiamy nową wartość dla `email`, ale
+poza tym używamy tych samych wartości z `user1`, które utworzyliśmy w Listingu 5-2.
 
-<Listing number="5-6" file-name="src/main.rs" caption="Creating a new `User` instance using all but one of the values from `user1`">
+<Listing number="5-6" file-name="src/main.rs" caption="Tworzenie nowej instancji `User` używając wszystkich oprócz jednej wartości z `user1`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-06/src/main.rs:here}}
@@ -122,11 +122,11 @@ otherwise use the same values from `user1` that we created in Listing 5-2.
 
 </Listing>
 
-Using struct update syntax, we can achieve the same effect with less code, as
-shown in Listing 5-7. The syntax `..` specifies that the remaining fields not
-explicitly set should have the same value as the fields in the given instance.
+Używając składni aktualizacji struktury, możemy osiągnąć ten sam efekt z mniejszą ilością kodu, jak
+pokazano w Listingu 5-7. Składnia `..` określa, że pozostałe pola, które nie są
+jawnie ustawione, powinny mieć tę samą wartość co pola w podanej instancji.
 
-<Listing number="5-7" file-name="src/main.rs" caption="Using struct update syntax to set a new `email` value for a `User` instance but to use the rest of the values from `user1`">
+<Listing number="5-7" file-name="src/main.rs" caption="Używanie składni aktualizacji struktury do ustawienia nowej wartości `email` dla instancji `User`, ale użycia reszty wartości z `user1`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-07/src/main.rs:here}}
@@ -134,42 +134,41 @@ explicitly set should have the same value as the fields in the given instance.
 
 </Listing>
 
-The code in Listing 5-7 also creates an instance in `user2` that has a
-different value for `email` but has the same values for the `username`,
-`active`, and `sign_in_count` fields from `user1`. The `..user1` must come last
-to specify that any remaining fields should get their values from the
-corresponding fields in `user1`, but we can choose to specify values for as
-many fields as we want in any order, regardless of the order of the fields in
-the struct’s definition.
+Kod w Listingu 5-7 również tworzy instancję w `user2`, która ma
+inną wartość dla `email`, ale ma te same wartości dla pól `username`,
+`active` i `sign_in_count` z `user1`. `..user1` musi być na końcu,
+aby określić, że wszystkie pozostałe pola powinny otrzymać swoje wartości z
+odpowiednich pól w `user1`, ale możemy wybrać określenie wartości dla tylu
+pól, ile chcemy, w dowolnej kolejności, niezależnie od kolejności pól w
+definicji struktury.
 
-Note that the struct update syntax uses `=` like an assignment; this is because
-it moves the data, just as we saw in the [“Variables and Data Interacting with
-Move”][move]<!-- ignore --> section. In this example, we can no longer use
-`user1` after creating `user2` because the `String` in the `username` field of
-`user1` was moved into `user2`. If we had given `user2` new `String` values for
-both `email` and `username`, and thus only used the `active` and `sign_in_count`
-values from `user1`, then `user1` would still be valid after creating `user2`.
-Both `active` and `sign_in_count` are types that implement the `Copy` trait, so
-the behavior we discussed in the [“Stack-Only Data: Copy”][copy]<!-- ignore -->
-section would apply. We can also still use `user1.email` in this example,
-because its value was not moved out of `user1`.
+Zauważ, że składnia aktualizacji struktury używa `=` jak przypisanie; dzieje się tak, ponieważ
+przenosi dane, tak jak widzieliśmy w sekcji ["Zmienne i dane wchodzące w interakcję przez przeniesienie"][move]<!-- ignore -->. W tym przykładzie nie możemy już używać
+`user1` po utworzeniu `user2`, ponieważ `String` w polu `username`
+`user1` został przeniesiony do `user2`. Gdybyśmy dali `user2` nowe wartości `String` dla
+zarówno `email`, jak i `username`, a tym samym użyli tylko wartości `active` i `sign_in_count`
+z `user1`, wtedy `user1` byłby nadal poprawny po utworzeniu `user2`.
+Zarówno `active`, jak i `sign_in_count` są typami, które implementują trait `Copy`, więc
+zachowanie, które omówiliśmy w sekcji ["Dane tylko na stosie: Copy"][copy]<!-- ignore -->
+miałoby zastosowanie. Możemy również nadal używać `user1.email` w tym przykładzie,
+ponieważ jego wartość nie została przeniesiona z `user1`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-tuple-structs-without-named-fields-to-create-different-types"></a>
 
-### Creating Different Types with Tuple Structs
+### Tworzenie różnych typów za pomocą struktur krotkowych
 
-Rust also supports structs that look similar to tuples, called _tuple structs_.
-Tuple structs have the added meaning the struct name provides but don’t have
-names associated with their fields; rather, they just have the types of the
-fields. Tuple structs are useful when you want to give the whole tuple a name
-and make the tuple a different type from other tuples, and when naming each
-field as in a regular struct would be verbose or redundant.
+Rust również wspiera struktury, które wyglądają podobnie do krotek, nazywane _strukturami krotkowymi_.
+Struktury krotkowe mają dodatkowe znaczenie, które zapewnia nazwa struktury, ale nie mają
+nazw powiązanych z ich polami; raczej mają tylko typy
+pól. Struktury krotkowe są przydatne, gdy chcesz nadać całej krotce nazwę
+i uczynić krotkę innym typem niż inne krotki, oraz gdy nazywanie każdego
+pola jak w zwykłej strukturze byłoby rozwlekłe lub zbędne.
 
-To define a tuple struct, start with the `struct` keyword and the struct name
-followed by the types in the tuple. For example, here we define and use two
-tuple structs named `Color` and `Point`:
+Aby zdefiniować strukturę krotkową, zacznij od słowa kluczowego `struct` i nazwy struktury,
+po której następują typy w krotce. Na przykład tutaj definiujemy i używamy dwóch
+struktur krotkowych o nazwach `Color` i `Point`:
 
 <Listing file-name="src/main.rs">
 
@@ -179,31 +178,31 @@ tuple structs named `Color` and `Point`:
 
 </Listing>
 
-Note that the `black` and `origin` values are different types because they’re
-instances of different tuple structs. Each struct you define is its own type,
-even though the fields within the struct might have the same types. For
-example, a function that takes a parameter of type `Color` cannot take a
-`Point` as an argument, even though both types are made up of three `i32`
-values. Otherwise, tuple struct instances are similar to tuples in that you can
-destructure them into their individual pieces, and you can use a `.` followed
-by the index to access an individual value. Unlike tuples, tuple structs
-require you to name the type of the struct when you destructure them. For
-example, we would write `let Point(x, y, z) = origin;` to destructure the
-values in the `origin` point into variables named `x`, `y`, and `z`.
+Zauważ, że wartości `black` i `origin` są różnymi typami, ponieważ są
+instancjami różnych struktur krotkowych. Każda struktura, którą definiujesz, jest własnym typem,
+nawet jeśli pola wewnątrz struktury mogą mieć te same typy. Na
+przykład funkcja, która przyjmuje parametr typu `Color`, nie może przyjąć
+`Point` jako argumentu, nawet jeśli oba typy składają się z trzech wartości `i32`.
+Poza tym instancje struktur krotkowych są podobne do krotek w tym, że możesz
+je destrukturyzować na ich poszczególne części i możesz użyć `.`, po którym
+następuje indeks, aby uzyskać dostęp do pojedynczej wartości. W przeciwieństwie do krotek, struktury krotkowe
+wymagają nazwania typu struktury podczas destrukturyzacji. Na
+przykład napisalibyśmy `let Point(x, y, z) = origin;`, aby destrukturyzować
+wartości w punkcie `origin` na zmienne o nazwach `x`, `y` i `z`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="unit-like-structs-without-any-fields"></a>
 
-### Defining Unit-Like Structs
+### Definiowanie struktur jednostkowych
 
-You can also define structs that don’t have any fields! These are called
-_unit-like structs_ because they behave similarly to `()`, the unit type that
-we mentioned in [“The Tuple Type”][tuples]<!-- ignore --> section. Unit-like
-structs can be useful when you need to implement a trait on some type but don’t
-have any data that you want to store in the type itself. We’ll discuss traits
-in Chapter 10. Here’s an example of declaring and instantiating a unit struct
-named `AlwaysEqual`:
+Możesz również definiować struktury, które nie mają żadnych pól! Są one nazywane
+_strukturami jednostkowymi_, ponieważ zachowują się podobnie do `()`, typu jednostkowego,
+o którym wspomnieliśmy w sekcji ["Typ krotka"][tuples]<!-- ignore -->. Struktury jednostkowe
+mogą być przydatne, gdy musisz zaimplementować trait na jakimś typie, ale nie
+masz żadnych danych, które chcesz przechować w samym typie. Omówimy traity
+w Rozdziale 10. Oto przykład deklarowania i instancjonowania struktury jednostkowej
+o nazwie `AlwaysEqual`:
 
 <Listing file-name="src/main.rs">
 
@@ -213,29 +212,29 @@ named `AlwaysEqual`:
 
 </Listing>
 
-To define `AlwaysEqual`, we use the `struct` keyword, the name we want, and
-then a semicolon. No need for curly brackets or parentheses! Then, we can get
-an instance of `AlwaysEqual` in the `subject` variable in a similar way: using
-the name we defined, without any curly brackets or parentheses. Imagine that
-later we’ll implement behavior for this type such that every instance of
-`AlwaysEqual` is always equal to every instance of any other type, perhaps to
-have a known result for testing purposes. We wouldn’t need any data to
-implement that behavior! You’ll see in Chapter 10 how to define traits and
-implement them on any type, including unit-like structs.
+Aby zdefiniować `AlwaysEqual`, używamy słowa kluczowego `struct`, nazwy, którą chcemy, a
+następnie średnika. Nie ma potrzeby nawiasów klamrowych ani nawiasów! Następnie możemy uzyskać
+instancję `AlwaysEqual` w zmiennej `subject` w podobny sposób: używając
+nazwy, którą zdefiniowaliśmy, bez żadnych nawiasów klamrowych ani nawiasów. Wyobraź sobie, że
+później zaimplementujemy zachowanie dla tego typu takie, że każda instancja
+`AlwaysEqual` jest zawsze równa każdej instancji dowolnego innego typu, być może aby
+mieć znany wynik do celów testowych. Nie potrzebowalibyśmy żadnych danych, aby
+zaimplementować to zachowanie! Zobaczysz w Rozdziale 10, jak definiować traity i
+implementować je na dowolnym typie, w tym strukturach jednostkowych.
 
-> ### Ownership of Struct Data
+> ### Własność danych struktury
 >
-> In the `User` struct definition in Listing 5-1, we used the owned `String`
-> type rather than the `&str` string slice type. This is a deliberate choice
-> because we want each instance of this struct to own all of its data and for
-> that data to be valid for as long as the entire struct is valid.
+> W definicji struktury `User` w Listingu 5-1 użyliśmy posiadanego typu `String`
+> zamiast typu wycinka łańcucha `&str`. To jest celowy wybór,
+> ponieważ chcemy, aby każda instancja tej struktury posiadała wszystkie swoje dane i aby
+> te dane były poprawne tak długo, jak długo cała struktura jest poprawna.
 >
-> It’s also possible for structs to store references to data owned by something
-> else, but to do so requires the use of _lifetimes_, a Rust feature that we’ll
-> discuss in Chapter 10. Lifetimes ensure that the data referenced by a struct
-> is valid for as long as the struct is. Let’s say you try to store a reference
-> in a struct without specifying lifetimes, like the following in
-> *src/main.rs*; this won’t work:
+> Możliwe jest również, aby struktury przechowywały referencje do danych posiadanych przez coś
+> innego, ale aby to zrobić, wymaga użycia _czasów życia_, funkcji Rusta, którą
+> omówimy w Rozdziale 10. Czasy życia zapewniają, że dane, do których odnosi się struktura,
+> są poprawne tak długo, jak długo struktura jest. Powiedzmy, że próbujesz przechować referencję
+> w strukturze bez określania czasów życia, jak poniżej w
+> *src/main.rs*; to nie zadziała:
 >
 > <Listing file-name="src/main.rs">
 >
@@ -261,7 +260,7 @@ implement them on any type, including unit-like structs.
 >
 > </Listing>
 >
-> The compiler will complain that it needs lifetime specifiers:
+> Kompilator będzie narzekał, że potrzebuje specyfikatorów czasu życia:
 >
 > ```console
 > $ cargo run
@@ -297,9 +296,9 @@ implement them on any type, including unit-like structs.
 > error: could not compile `structs` (bin "structs") due to 2 previous errors
 > ```
 >
-> In Chapter 10, we’ll discuss how to fix these errors so that you can store
-> references in structs, but for now, we’ll fix errors like these using owned
-> types like `String` instead of references like `&str`.
+> W Rozdziale 10 omówimy, jak naprawić te błędy, abyś mógł przechowywać
+> referencje w strukturach, ale na razie naprawimy błędy takie jak te używając posiadanych
+> typów, takich jak `String`, zamiast referencji, takich jak `&str`.
 
 <!-- manual-regeneration
 for the error above

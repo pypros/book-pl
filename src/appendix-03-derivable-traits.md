@@ -1,183 +1,189 @@
-## Appendix C: Derivable Traits
+## Dodatek C: Cechy pochodne
 
-In various places in the book, we’ve discussed the `derive` attribute, which
-you can apply to a struct or enum definition. The `derive` attribute generates
-code that will implement a trait with its own default implementation on the
-type you’ve annotated with the `derive` syntax.
+W różnych miejscach książki omawialiśmy atrybut `derive`, który możesz zastosować
+do definicji struktury lub enuma. Atrybut `derive` generuje kod, który
+zaimplementuje cechę z jej własną domyślną implementacją na typie, który
+oznaczyłeś składnią `derive`.
 
-In this appendix, we provide a reference of all the traits in the standard
-library that you can use with `derive`. Each section covers:
+W tym dodatku przedstawiamy odniesienie do wszystkich cech w bibliotece
+standardowej, których możesz użyć z `derive`. Każda sekcja obejmuje:
 
-- What operators and methods deriving this trait will enable
-- What the implementation of the trait provided by `derive` does
-- What implementing the trait signifies about the type
-- The conditions in which you’re allowed or not allowed to implement the trait
-- Examples of operations that require the trait
+- Jakie operatory i metody włączy wyprowadzenie tej cechy
+- Co robi implementacja cechy dostarczona przez `derive`
+- Co implementacja cechy oznacza dla typu
+- Warunki, w których możesz lub nie możesz zaimplementować cechy
+- Przykłady operacji, które wymagają cechy
 
-If you want different behavior from that provided by the `derive` attribute,
-consult the [standard library documentation](../std/index.html)<!-- ignore -->
-for each trait for details on how to manually implement them.
+Jeśli chcesz innego zachowania niż to dostarczone przez atrybut `derive`,
+skonsultuj się z [dokumentacją biblioteki standardowej](../std/index.html)<!-- ignore -->
+dla każdej cechy, aby uzyskać szczegóły dotyczące ręcznej implementacji.
 
-The traits listed here are the only ones defined by the standard library that
-can be implemented on your types using `derive`. Other traits defined in the
-standard library don’t have sensible default behavior, so it’s up to you to
-implement them in the way that makes sense for what you’re trying to accomplish.
+Cechy wymienione tutaj to jedyne zdefiniowane przez bibliotekę standardową,
+które mogą być zaimplementowane na twoich typach za pomocą `derive`. Inne cechy
+zdefiniowane w bibliotece standardowej nie mają sensownego domyślnego zachowania,
+więc to do ciebie należy ich implementacja w sposób, który ma sens dla tego, co
+próbujesz osiągnąć.
 
-An example of a trait that can’t be derived is `Display`, which handles
-formatting for end users. You should always consider the appropriate way to
-display a type to an end user. What parts of the type should an end user be
-allowed to see? What parts would they find relevant? What format of the data
-would be most relevant to them? The Rust compiler doesn’t have this insight, so
-it can’t provide appropriate default behavior for you.
+Przykładem cechy, której nie można wyprowadzić, jest `Display`, która obsługuje
+formatowanie dla użytkowników końcowych. Zawsze powinieneś rozważyć odpowiedni
+sposób wyświetlania typu użytkownikowi końcowemu. Jakie części typu powinien
+użytkownik końcowy móc zobaczyć? Jakie części uznałby za istotne? Jaki format
+danych byłby dla nich najbardziej odpowiedni? Kompilator Rusta nie ma tej
+wiedzy, więc nie może dostarczyć odpowiedniego domyślnego zachowania.
 
-The list of derivable traits provided in this appendix is not comprehensive:
-Libraries can implement `derive` for their own traits, making the list of
-traits you can use `derive` with truly open ended. Implementing `derive`
-involves using a procedural macro, which is covered in the [“Custom `derive`
-Macros”][custom-derive-macros]<!-- ignore --> section in Chapter 20.
+Lista cech pochodnych przedstawiona w tym dodatku nie jest wyczerpująca:
+biblioteki mogą implementować `derive` dla swoich własnych cech, czyniąc listę
+cech, których możesz użyć z `derive`, naprawdę otwartą. Implementacja `derive`
+wymaga użycia makra proceduralnego, które jest omówione w sekcji ["Niestandardowe
+makra `derive`"][custom-derive-macros]<!-- ignore --> w rozdziale 20.
 
-### `Debug` for Programmer Output
+### `Debug` dla wyjścia programisty
 
-The `Debug` trait enables debug formatting in format strings, which you
-indicate by adding `:?` within `{}` placeholders.
+Cecha `Debug` włącza formatowanie debugowania w ciągach formatujących, które
+wskazujesz dodając `:?` wewnątrz symboli zastępczych `{}`.
 
-The `Debug` trait allows you to print instances of a type for debugging
-purposes, so you and other programmers using your type can inspect an instance
-at a particular point in a program’s execution.
+Cecha `Debug` pozwala drukować instancje typu w celach debugowania, więc ty i
+inni programiści używający twojego typu możecie sprawdzić instancję w
+określonym punkcie wykonania programu.
 
-The `Debug` trait is required, for example, in the use of the `assert_eq!`
-macro. This macro prints the values of instances given as arguments if the
-equality assertion fails so that programmers can see why the two instances
-weren’t equal.
+Cecha `Debug` jest wymagana, na przykład, przy użyciu makra `assert_eq!`. To
+makro drukuje wartości instancji podanych jako argumenty, jeśli asercja równości
+zawiedzie, aby programiści mogli zobaczyć, dlaczego dwie instancje nie były
+równe.
 
-### `PartialEq` and `Eq` for Equality Comparisons
+### `PartialEq` i `Eq` dla porównań równości
 
-The `PartialEq` trait allows you to compare instances of a type to check for
-equality and enables use of the `==` and `!=` operators.
+Cecha `PartialEq` pozwala porównywać instancje typu w celu sprawdzenia równości
+i włącza użycie operatorów `==` i `!=`.
 
-Deriving `PartialEq` implements the `eq` method. When `PartialEq` is derived on
-structs, two instances are equal only if _all_ fields are equal, and the
-instances are not equal if _any_ fields are not equal. When derived on enums,
-each variant is equal to itself and not equal to the other variants.
+Wyprowadzenie `PartialEq` implementuje metodę `eq`. Gdy `PartialEq` jest
+wyprowadzane na strukturach, dwie instancje są równe tylko wtedy, gdy _wszystkie_
+pola są równe, a instancje nie są równe, jeśli _jakiekolwiek_ pola nie są równe.
+Gdy wyprowadzane na enumach, każdy wariant jest równy samemu sobie i nie jest
+równy innym wariantom.
 
-The `PartialEq` trait is required, for example, with the use of the
-`assert_eq!` macro, which needs to be able to compare two instances of a type
-for equality.
+Cecha `PartialEq` jest wymagana, na przykład, przy użyciu makra `assert_eq!`,
+które musi być w stanie porównać dwie instancje typu pod kątem równości.
 
-The `Eq` trait has no methods. Its purpose is to signal that for every value of
-the annotated type, the value is equal to itself. The `Eq` trait can only be
-applied to types that also implement `PartialEq`, although not all types that
-implement `PartialEq` can implement `Eq`. One example of this is floating-point
-number types: The implementation of floating-point numbers states that two
-instances of the not-a-number (`NaN`) value are not equal to each other.
+Cecha `Eq` nie ma metod. Jej celem jest sygnalizowanie, że dla każdej wartości
+oznaczonego typu, wartość jest równa samej sobie. Cecha `Eq` może być stosowana
+tylko do typów, które również implementują `PartialEq`, chociaż nie wszystkie
+typy implementujące `PartialEq` mogą implementować `Eq`. Jednym z przykładów
+jest typ liczb zmiennoprzecinkowych: implementacja liczb zmiennoprzecinkowych
+stanowi, że dwie instancje wartości nie-liczby (`NaN`) nie są sobie równe.
 
-An example of when `Eq` is required is for keys in a `HashMap<K, V>` so that
-the `HashMap<K, V>` can tell whether two keys are the same.
+Przykładem, kiedy `Eq` jest wymagane, są klucze w `HashMap<K, V>`, aby
+`HashMap<K, V>` mogła określić, czy dwa klucze są takie same.
 
-### `PartialOrd` and `Ord` for Ordering Comparisons
+### `PartialOrd` i `Ord` dla porównań porządkowych
 
-The `PartialOrd` trait allows you to compare instances of a type for sorting
-purposes. A type that implements `PartialOrd` can be used with the `<`, `>`,
-`<=`, and `>=` operators. You can only apply the `PartialOrd` trait to types
-that also implement `PartialEq`.
+Cecha `PartialOrd` pozwala porównywać instancje typu w celach sortowania. Typ
+implementujący `PartialOrd` może być używany z operatorami `<`, `>`, `<=` i `>=`.
+Możesz zastosować cechę `PartialOrd` tylko do typów, które również implementują
+`PartialEq`.
 
-Deriving `PartialOrd` implements the `partial_cmp` method, which returns an
-`Option<Ordering>` that will be `None` when the values given don’t produce an
-ordering. An example of a value that doesn’t produce an ordering, even though
-most values of that type can be compared, is the `NaN` floating point value.
-Calling `partial_cmp` with any floating-point number and the `NaN`
-floating-point value will return `None`.
+Wyprowadzenie `PartialOrd` implementuje metodę `partial_cmp`, która zwraca
+`Option<Ordering>`, które będzie `None`, gdy podane wartości nie tworzą
+uporządkowania. Przykładem wartości, która nie tworzy uporządkowania, mimo że
+większość wartości tego typu może być porównywana, jest wartość zmiennoprzecinkowa
+`NaN`. Wywołanie `partial_cmp` z dowolną liczbą zmiennoprzecinkową i wartością
+zmiennoprzecinkową `NaN` zwróci `None`.
 
-When derived on structs, `PartialOrd` compares two instances by comparing the
-value in each field in the order in which the fields appear in the struct
-definition. When derived on enums, variants of the enum declared earlier in the
-enum definition are considered less than the variants listed later.
+Gdy wyprowadzane na strukturach, `PartialOrd` porównuje dwie instancje,
+porównując wartość w każdym polu w kolejności, w jakiej pola pojawiają się w
+definicji struktury. Gdy wyprowadzane na enumach, warianty enuma zadeklarowane
+wcześniej w definicji enuma są uważane za mniejsze niż warianty wymienione
+później.
 
-The `PartialOrd` trait is required, for example, for the `gen_range` method
-from the `rand` crate that generates a random value in the range specified by a
-range expression.
+Cecha `PartialOrd` jest wymagana, na przykład, dla metody `gen_range` ze skrzyni
+`rand`, która generuje losową wartość w zakresie określonym przez wyrażenie
+zakresu.
 
-The `Ord` trait allows you to know that for any two values of the annotated
-type, a valid ordering will exist. The `Ord` trait implements the `cmp` method,
-which returns an `Ordering` rather than an `Option<Ordering>` because a valid
-ordering will always be possible. You can only apply the `Ord` trait to types
-that also implement `PartialOrd` and `Eq` (and `Eq` requires `PartialEq`). When
-derived on structs and enums, `cmp` behaves the same way as the derived
-implementation for `partial_cmp` does with `PartialOrd`.
+Cecha `Ord` pozwala wiedzieć, że dla dowolnych dwóch wartości oznaczonego typu
+będzie istniało prawidłowe uporządkowanie. Cecha `Ord` implementuje metodę `cmp`,
+która zwraca `Ordering` zamiast `Option<Ordering>`, ponieważ prawidłowe
+uporządkowanie zawsze będzie możliwe. Możesz zastosować cechę `Ord` tylko do
+typów, które również implementują `PartialOrd` i `Eq` (a `Eq` wymaga `PartialEq`).
+Gdy wyprowadzane na strukturach i enumach, `cmp` zachowuje się tak samo jak
+wyprowadzona implementacja dla `partial_cmp` z `PartialOrd`.
 
-An example of when `Ord` is required is when storing values in a `BTreeSet<T>`,
-a data structure that stores data based on the sort order of the values.
+Przykładem, kiedy `Ord` jest wymagane, jest przechowywanie wartości w
+`BTreeSet<T>`, strukturze danych, która przechowuje dane na podstawie kolejności
+sortowania wartości.
 
-### `Clone` and `Copy` for Duplicating Values
+### `Clone` i `Copy` dla duplikowania wartości
 
-The `Clone` trait allows you to explicitly create a deep copy of a value, and
-the duplication process might involve running arbitrary code and copying heap
-data. See the [“Variables and Data Interacting with
-Clone”][variables-and-data-interacting-with-clone]<!-- ignore --> section in
-Chapter 4 for more information on `Clone`.
+Cecha `Clone` pozwala jawnie utworzyć głęboką kopię wartości, a proces duplikacji
+może obejmować uruchomienie dowolnego kodu i kopiowanie danych ze sterty. Zobacz
+sekcję ["Zmienne i dane wchodzące w interakcję z
+Clone"][variables-and-data-interacting-with-clone]<!-- ignore --> w rozdziale 4,
+aby uzyskać więcej informacji o `Clone`.
 
-Deriving `Clone` implements the `clone` method, which when implemented for the
-whole type, calls `clone` on each of the parts of the type. This means all the
-fields or values in the type must also implement `Clone` to derive `Clone`.
+Wyprowadzenie `Clone` implementuje metodę `clone`, która, gdy jest
+zaimplementowana dla całego typu, wywołuje `clone` na każdej z części typu.
+Oznacza to, że wszystkie pola lub wartości w typie muszą również implementować
+`Clone`, aby wyprowadzić `Clone`.
 
-An example of when `Clone` is required is when calling the `to_vec` method on a
-slice. The slice doesn’t own the type instances it contains, but the vector
-returned from `to_vec` will need to own its instances, so `to_vec` calls
-`clone` on each item. Thus, the type stored in the slice must implement `Clone`.
+Przykładem, kiedy `Clone` jest wymagane, jest wywołanie metody `to_vec` na
+wycinku. Wycinek nie jest właścicielem instancji typu, które zawiera, ale wektor
+zwrócony z `to_vec` będzie musiał być właścicielem swoich instancji, więc `to_vec`
+wywołuje `clone` na każdym elemencie. Zatem typ przechowywany w wycinku musi
+implementować `Clone`.
 
-The `Copy` trait allows you to duplicate a value by only copying bits stored on
-the stack; no arbitrary code is necessary. See the [“Stack-Only Data:
-Copy”][stack-only-data-copy]<!-- ignore --> section in Chapter 4 for more
-information on `Copy`.
+Cecha `Copy` pozwala duplikować wartość, kopiując tylko bity przechowywane na
+stosie; nie jest potrzebny żaden dowolny kod. Zobacz sekcję ["Dane tylko na
+stosie: Copy"][stack-only-data-copy]<!-- ignore --> w rozdziale 4, aby uzyskać
+więcej informacji o `Copy`.
 
-The `Copy` trait doesn’t define any methods to prevent programmers from
-overloading those methods and violating the assumption that no arbitrary code
-is being run. That way, all programmers can assume that copying a value will be
-very fast.
+Cecha `Copy` nie definiuje żadnych metod, aby zapobiec przeciążaniu tych metod
+przez programistów i naruszaniu założenia, że nie jest uruchamiany żaden dowolny
+kod. W ten sposób wszyscy programiści mogą założyć, że kopiowanie wartości będzie
+bardzo szybkie.
 
-You can derive `Copy` on any type whose parts all implement `Copy`. A type that
-implements `Copy` must also implement `Clone` because a type that implements
-`Copy` has a trivial implementation of `Clone` that performs the same task as
-`Copy`.
+Możesz wyprowadzić `Copy` na dowolnym typie, którego wszystkie części
+implementują `Copy`. Typ implementujący `Copy` musi również implementować `Clone`,
+ponieważ typ implementujący `Copy` ma trywialną implementację `Clone`, która
+wykonuje to samo zadanie co `Copy`.
 
-The `Copy` trait is rarely required; types that implement `Copy` have
-optimizations available, meaning you don’t have to call `clone`, which makes
-the code more concise.
+Cecha `Copy` jest rzadko wymagana; typy implementujące `Copy` mają dostępne
+optymalizacje, co oznacza, że nie musisz wywoływać `clone`, co czyni kod bardziej
+zwięzłym.
 
-Everything possible with `Copy` you can also accomplish with `Clone`, but the
-code might be slower or have to use `clone` in places.
+Wszystko, co możliwe z `Copy`, możesz również osiągnąć z `Clone`, ale kod może
+być wolniejszy lub musieć używać `clone` w niektórych miejscach.
 
-### `Hash` for Mapping a Value to a Value of Fixed Size
+### `Hash` dla mapowania wartości na wartość o stałym rozmiarze
 
-The `Hash` trait allows you to take an instance of a type of arbitrary size and
-map that instance to a value of fixed size using a hash function. Deriving
-`Hash` implements the `hash` method. The derived implementation of the `hash`
-method combines the result of calling `hash` on each of the parts of the type,
-meaning all fields or values must also implement `Hash` to derive `Hash`.
+Cecha `Hash` pozwala wziąć instancję typu o dowolnym rozmiarze i zmapować tę
+instancję na wartość o stałym rozmiarze za pomocą funkcji haszującej.
+Wyprowadzenie `Hash` implementuje metodę `hash`. Wyprowadzona implementacja
+metody `hash` łączy wynik wywołania `hash` na każdej z części typu, co oznacza,
+że wszystkie pola lub wartości muszą również implementować `Hash`, aby wyprowadzić
+`Hash`.
 
-An example of when `Hash` is required is in storing keys in a `HashMap<K, V>`
-to store data efficiently.
+Przykładem, kiedy `Hash` jest wymagane, jest przechowywanie kluczy w `HashMap<K, V>`
+w celu efektywnego przechowywania danych.
 
-### `Default` for Default Values
+### `Default` dla wartości domyślnych
 
-The `Default` trait allows you to create a default value for a type. Deriving
-`Default` implements the `default` function. The derived implementation of the
-`default` function calls the `default` function on each part of the type,
-meaning all fields or values in the type must also implement `Default` to
-derive `Default`.
+Cecha `Default` pozwala utworzyć wartość domyślną dla typu. Wyprowadzenie
+`Default` implementuje funkcję `default`. Wyprowadzona implementacja funkcji
+`default` wywołuje funkcję `default` na każdej części typu, co oznacza, że
+wszystkie pola lub wartości w typie muszą również implementować `Default`, aby
+wyprowadzić `Default`.
 
-The `Default::default` function is commonly used in combination with the struct
-update syntax discussed in the [“Creating Instances from Other Instances with
-Struct Update
-Syntax”][creating-instances-from-other-instances-with-struct-update-syntax]<!--
-ignore --> section in Chapter 5. You can customize a few fields of a struct and
-then set and use a default value for the rest of the fields by using
+Funkcja `Default::default` jest powszechnie używana w połączeniu ze składnią
+aktualizacji struktury omówioną w sekcji ["Tworzenie instancji z innych instancji
+za pomocą składni aktualizacji
+struktury"][creating-instances-from-other-instances-with-struct-update-syntax]<!--
+ignore --> w rozdziale 5. Możesz dostosować kilka pól struktury, a następnie
+ustawić i użyć wartości domyślnej dla pozostałych pól, używając
 `..Default::default()`.
 
-The `Default` trait is required when you use the method `unwrap_or_default` on
-`Option<T>` instances, for example. If the `Option<T>` is `None`, the method
-`unwrap_or_default` will return the result of `Default::default` for the type
-`T` stored in the `Option<T>`.
+Cecha `Default` jest wymagana, gdy używasz metody `unwrap_or_default` na
+instancjach `Option<T>`, na przykład. Jeśli `Option<T>` jest `None`, metoda
+`unwrap_or_default` zwróci wynik `Default::default` dla typu `T` przechowywanego
+w `Option<T>`.
 
 [creating-instances-from-other-instances-with-struct-update-syntax]: ch05-01-defining-structs.html#creating-instances-from-other-instances-with-struct-update-syntax
 [stack-only-data-copy]: ch04-01-what-is-ownership.html#stack-only-data-copy

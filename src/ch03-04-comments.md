@@ -1,19 +1,19 @@
-## Comments
+## Komentarze
 
-All programmers strive to make their code easy to understand, but sometimes
-extra explanation is warranted. In these cases, programmers leave _comments_ in
-their source code that the compiler will ignore but that people reading the
-source code may find useful.
+Wszyscy programiści dążą do tego, aby ich kod był łatwy do zrozumienia, ale czasami
+dodatkowe wyjaśnienie jest uzasadnione. W tych przypadkach programiści zostawiają _komentarze_ w
+swoim kodzie źródłowym, które kompilator zignoruje, ale które ludzie czytający
+kod źródłowy mogą uznać za użyteczne.
 
-Here’s a simple comment:
+Oto prosty komentarz:
 
 ```rust
 // hello, world
 ```
 
-In Rust, the idiomatic comment style starts a comment with two slashes, and the
-comment continues until the end of the line. For comments that extend beyond a
-single line, you’ll need to include `//` on each line, like this:
+W Rust idiomatyczny styl komentarza rozpoczyna komentarz dwoma ukośnikami, a
+komentarz trwa do końca linii. Dla komentarzy, które rozciągają się poza
+pojedynczą linię, musisz dołączyć `//` w każdej linii, tak jak to:
 
 ```rust
 // So we're doing something complicated here, long enough that we need
@@ -21,25 +21,25 @@ single line, you’ll need to include `//` on each line, like this:
 // explain what's going on.
 ```
 
-Comments can also be placed at the end of lines containing code:
+Komentarze mogą również być umieszczone na końcu linii zawierających kod:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-24-comments-end-of-line/src/main.rs}}
 ```
 
-But you’ll more often see them used in this format, with the comment on a
-separate line above the code it’s annotating:
+Ale częściej zobaczysz je używane w tym formacie, z komentarzem w
+oddzielnej linii powyżej kodu, który adnotuje:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-25-comments-above-line/src/main.rs}}
 ```
 
-Rust also has another kind of comment, documentation comments, which we’ll
-discuss in the [“Publishing a Crate to Crates.io”][publishing]<!-- ignore -->
-section of Chapter 14.
+Rust ma również inny rodzaj komentarza, komentarze dokumentacyjne, które omówimy
+w sekcji ["Publikowanie crate na Crates.io"][publishing]<!-- ignore -->
+Rozdziału 14.
 
 [publishing]: ch14-02-publishing-to-crates-io.html

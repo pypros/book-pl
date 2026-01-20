@@ -1,41 +1,41 @@
 <!-- Old headings. Do not remove or links may break. -->
 <a id="developing-the-librarys-functionality-with-test-driven-development"></a>
 
-## Adding Functionality with Test-Driven Development
+## Dodawanie funkcjonalności z rozwojem sterowanym testami
 
-Now that we have the search logic in _src/lib.rs_ separate from the `main`
-function, it’s much easier to write tests for the core functionality of our
-code. We can call functions directly with various arguments and check return
-values without having to call our binary from the command line.
+Teraz, gdy mamy logikę wyszukiwania w _src/lib.rs_ oddzieloną od funkcji `main`,
+znacznie łatwiej jest pisać testy dla podstawowej funkcjonalności naszego
+kodu. Możemy wywoływać funkcje bezpośrednio z różnymi argumentami i sprawdzać wartości zwracane
+bez konieczności wywoływania naszego pliku binarnego z wiersza poleceń.
 
-In this section, we’ll add the searching logic to the `minigrep` program using
-the test-driven development (TDD) process with the following steps:
+W tej sekcji dodamy logikę wyszukiwania do programu `minigrep` używając
+procesu rozwoju sterowanego testami (TDD) z następującymi krokami:
 
-1. Write a test that fails and run it to make sure it fails for the reason you
-   expect.
-2. Write or modify just enough code to make the new test pass.
-3. Refactor the code you just added or changed and make sure the tests continue
-   to pass.
-4. Repeat from step 1!
+1. Napisz test, który nie przechodzi i uruchom go, aby upewnić się, że nie przechodzi z powodu, którego
+   oczekujesz.
+2. Napisz lub zmodyfikuj tylko tyle kodu, aby nowy test przeszedł.
+3. Zrefaktoryzuj kod, który właśnie dodałeś lub zmieniłeś i upewnij się, że testy nadal
+   przechodzą.
+4. Powtórz od kroku 1!
 
-Though it’s just one of many ways to write software, TDD can help drive code
-design. Writing the test before you write the code that makes the test pass
-helps maintain high test coverage throughout the process.
+Chociaż to tylko jeden z wielu sposobów pisania oprogramowania, TDD może pomóc w kierowaniu
+projektowaniem kodu. Pisanie testu przed napisaniem kodu, który sprawia, że test przechodzi,
+pomaga utrzymać wysokie pokrycie testami przez cały proces.
 
-We’ll test-drive the implementation of the functionality that will actually do
-the searching for the query string in the file contents and produce a list of
-lines that match the query. We’ll add this functionality in a function called
+Przetestujemy implementację funkcjonalności, która faktycznie wykona
+wyszukiwanie ciągu zapytania w zawartości pliku i wygeneruje listę
+linii pasujących do zapytania. Dodamy tę funkcjonalność w funkcji o nazwie
 `search`.
 
-### Writing a Failing Test
+### Pisanie nieudanego testu
 
-In _src/lib.rs_, we’ll add a `tests` module with a test function, as we did in
-[Chapter 11][ch11-anatomy]<!-- ignore -->. The test function specifies the
-behavior we want the `search` function to have: It will take a query and the
-text to search, and it will return only the lines from the text that contain
-the query. Listing 12-15 shows this test.
+W _src/lib.rs_ dodamy moduł `tests` z funkcją testową, jak zrobiliśmy w
+[Rozdziale 11][ch11-anatomy]<!-- ignore -->. Funkcja testowa określa
+zachowanie, które chcemy, aby miała funkcja `search`: Przyjmie zapytanie i
+tekst do przeszukania i zwróci tylko linie z tekstu, które zawierają
+zapytanie. Listing 12-15 pokazuje ten test.
 
-<Listing number="12-15" file-name="src/lib.rs" caption="Creating a failing test for the `search` function for the functionality we wish we had">
+<Listing number="12-15" file-name="src/lib.rs" caption="Tworzenie nieudanego testu dla funkcji `search` dla funkcjonalności, którą chcielibyśmy mieć">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-15/src/lib.rs:here}}
@@ -43,21 +43,21 @@ the query. Listing 12-15 shows this test.
 
 </Listing>
 
-This test searches for the string `"duct"`. The text we’re searching is three
-lines, only one of which contains `"duct"` (note that the backslash after the
-opening double quote tells Rust not to put a newline character at the beginning
-of the contents of this string literal). We assert that the value returned from
-the `search` function contains only the line we expect.
+Ten test wyszukuje ciąg `"duct"`. Tekst, który przeszukujemy, to trzy
+linie, z których tylko jedna zawiera `"duct"` (zauważ, że ukośnik odwrotny po
+otwierającym cudzysłowie mówi Rustowi, aby nie umieszczał znaku nowej linii na początku
+zawartości tego literału ciągu). Twierdzimy, że wartość zwrócona z
+funkcji `search` zawiera tylko linię, której oczekujemy.
 
-If we run this test, it will currently fail because the `unimplemented!` macro
-panics with the message “not implemented”. In accordance with TDD principles,
-we’ll take a small step of adding just enough code to get the test to not panic
-when calling the function by defining the `search` function to always return an
-empty vector, as shown in Listing 12-16. Then, the test should compile and fail
-because an empty vector doesn’t match a vector containing the line `"safe,
+Jeśli uruchomimy ten test, obecnie nie przejdzie, ponieważ makro `unimplemented!`
+wywołuje panikę z komunikatem "not implemented". Zgodnie z zasadami TDD
+zrobimy mały krok, dodając tylko tyle kodu, aby test nie wywołał paniki
+podczas wywoływania funkcji, definiując funkcję `search` tak, aby zawsze zwracała
+pusty wektor, jak pokazano w Listingu 12-16. Wtedy test powinien się skompilować i nie przejść,
+ponieważ pusty wektor nie pasuje do wektora zawierającego linię `"safe,
 fast, productive."`.
 
-<Listing number="12-16" file-name="src/lib.rs" caption="Defining just enough of the `search` function so that calling it won’t panic">
+<Listing number="12-16" file-name="src/lib.rs" caption="Definiowanie tylko tyle funkcji `search`, aby jej wywołanie nie wywołało paniki">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-16/src/lib.rs:here}}
@@ -65,62 +65,62 @@ fast, productive."`.
 
 </Listing>
 
-Now let’s discuss why we need to define an explicit lifetime `'a` in the
-signature of `search` and use that lifetime with the `contents` argument and
-the return value. Recall in [Chapter 10][ch10-lifetimes]<!-- ignore --> that
-the lifetime parameters specify which argument lifetime is connected to the
-lifetime of the return value. In this case, we indicate that the returned
-vector should contain string slices that reference slices of the argument
-`contents` (rather than the argument `query`).
+Teraz omówmy, dlaczego musimy zdefiniować jawny czas życia `'a` w
+sygnaturze `search` i użyć tego czasu życia z argumentem `contents` i
+wartością zwracaną. Przypomnij sobie w [Rozdziale 10][ch10-lifetimes]<!-- ignore -->, że
+parametry czasu życia określają, który czas życia argumentu jest połączony z
+czasem życia wartości zwracanej. W tym przypadku wskazujemy, że zwrócony
+wektor powinien zawierać wycinki ciągów, które odwołują się do wycinków argumentu
+`contents` (a nie argumentu `query`).
 
-In other words, we tell Rust that the data returned by the `search` function
-will live as long as the data passed into the `search` function in the
-`contents` argument. This is important! The data referenced _by_ a slice needs
-to be valid for the reference to be valid; if the compiler assumes we’re making
-string slices of `query` rather than `contents`, it will do its safety checking
-incorrectly.
+Innymi słowy, mówimy Rustowi, że dane zwrócone przez funkcję `search`
+będą żyły tak długo, jak dane przekazane do funkcji `search` w
+argumencie `contents`. To jest ważne! Dane, do których odwołuje się wycinek, muszą
+być ważne, aby odwołanie było ważne; jeśli kompilator założy, że tworzymy
+wycinki ciągów z `query`, a nie z `contents`, wykona sprawdzanie bezpieczeństwa
+niepoprawnie.
 
-If we forget the lifetime annotations and try to compile this function, we’ll
-get this error:
+Jeśli zapomnimy o adnotacjach czasu życia i spróbujemy skompilować tę funkcję, otrzymamy
+ten błąd:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-02-missing-lifetimes/output.txt}}
 ```
 
-Rust can’t know which of the two parameters we need for the output, so we need
-to tell it explicitly. Note that the help text suggests specifying the same
-lifetime parameter for all the parameters and the output type, which is
-incorrect! Because `contents` is the parameter that contains all of our text
-and we want to return the parts of that text that match, we know `contents` is
-the only parameter that should be connected to the return value using the
-lifetime syntax.
+Rust nie może wiedzieć, którego z dwóch parametrów potrzebujemy dla wyjścia, więc musimy
+powiedzieć mu to jawnie. Zauważ, że tekst pomocy sugeruje określenie tego samego
+parametru czasu życia dla wszystkich parametrów i typu wyjściowego, co jest
+niepoprawne! Ponieważ `contents` jest parametrem, który zawiera cały nasz tekst
+i chcemy zwrócić części tego tekstu, które pasują, wiemy, że `contents` jest
+jedynym parametrem, który powinien być połączony z wartością zwracaną za pomocą
+składni czasu życia.
 
-Other programming languages don’t require you to connect arguments to return
-values in the signature, but this practice will get easier over time. You might
-want to compare this example with the examples in the [“Validating References
-with Lifetimes”][validating-references-with-lifetimes]<!-- ignore --> section
-in Chapter 10.
+Inne języki programowania nie wymagają łączenia argumentów z wartościami zwracanymi
+w sygnaturze, ale ta praktyka stanie się łatwiejsza z czasem. Możesz
+porównać ten przykład z przykładami w sekcji ["Walidacja referencji
+za pomocą czasów życia"][validating-references-with-lifetimes]<!-- ignore -->
+w Rozdziale 10.
 
-### Writing Code to Pass the Test
+### Pisanie kodu, aby test przeszedł
 
-Currently, our test is failing because we always return an empty vector. To fix
-that and implement `search`, our program needs to follow these steps:
+Obecnie nasz test nie przechodzi, ponieważ zawsze zwracamy pusty wektor. Aby to naprawić
+i zaimplementować `search`, nasz program musi wykonać następujące kroki:
 
-1. Iterate through each line of the contents.
-2. Check whether the line contains our query string.
-3. If it does, add it to the list of values we’re returning.
-4. If it doesn’t, do nothing.
-5. Return the list of results that match.
+1. Iterować przez każdą linię zawartości.
+2. Sprawdzić, czy linia zawiera nasz ciąg zapytania.
+3. Jeśli tak, dodać ją do listy wartości, które zwracamy.
+4. Jeśli nie, nic nie robić.
+5. Zwrócić listę wyników, które pasują.
 
-Let’s work through each step, starting with iterating through lines.
+Przejdźmy przez każdy krok, zaczynając od iteracji przez linie.
 
-#### Iterating Through Lines with the `lines` Method
+#### Iteracja przez linie za pomocą metody `lines`
 
-Rust has a helpful method to handle line-by-line iteration of strings,
-conveniently named `lines`, that works as shown in Listing 12-17. Note that
-this won’t compile yet.
+Rust ma pomocną metodę do obsługi iteracji linijka po linijce ciągów,
+wygodnie nazwaną `lines`, która działa jak pokazano w Listingu 12-17. Zauważ, że
+to jeszcze się nie skompiluje.
 
-<Listing number="12-17" file-name="src/lib.rs" caption="Iterating through each line in `contents`">
+<Listing number="12-17" file-name="src/lib.rs" caption="Iteracja przez każdą linię w `contents`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-17/src/lib.rs:here}}
@@ -128,19 +128,19 @@ this won’t compile yet.
 
 </Listing>
 
-The `lines` method returns an iterator. We’ll talk about iterators in depth in
-[Chapter 13][ch13-iterators]<!-- ignore -->. But recall that you saw this way
-of using an iterator in [Listing 3-5][ch3-iter]<!-- ignore -->, where we used a
-`for` loop with an iterator to run some code on each item in a collection.
+Metoda `lines` zwraca iterator. Porozmawiamy o iteratorach szczegółowo w
+[Rozdziale 13][ch13-iterators]<!-- ignore -->. Ale przypomnij sobie, że widziałeś ten sposób
+używania iteratora w [Listingu 3-5][ch3-iter]<!-- ignore -->, gdzie użyliśmy
+pętli `for` z iteratorem, aby uruchomić jakiś kod na każdym elemencie w kolekcji.
 
-#### Searching Each Line for the Query
+#### Wyszukiwanie zapytania w każdej linii
 
-Next, we’ll check whether the current line contains our query string.
-Fortunately, strings have a helpful method named `contains` that does this for
-us! Add a call to the `contains` method in the `search` function, as shown in
-Listing 12-18. Note that this still won’t compile yet.
+Następnie sprawdzimy, czy bieżąca linia zawiera nasz ciąg zapytania.
+Na szczęście ciągi mają pomocną metodę o nazwie `contains`, która to robi za
+nas! Dodaj wywołanie metody `contains` w funkcji `search`, jak pokazano w
+Listingu 12-18. Zauważ, że to nadal się nie skompiluje.
 
-<Listing number="12-18" file-name="src/lib.rs" caption="Adding functionality to see whether the line contains the string in `query`">
+<Listing number="12-18" file-name="src/lib.rs" caption="Dodawanie funkcjonalności, aby sprawdzić, czy linia zawiera ciąg w `query`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-18/src/lib.rs:here}}
@@ -148,18 +148,17 @@ Listing 12-18. Note that this still won’t compile yet.
 
 </Listing>
 
-At the moment, we’re building up functionality. To get the code to compile, we
-need to return a value from the body as we indicated we would in the function
-signature.
+W tej chwili budujemy funkcjonalność. Aby kod się skompilował,
+musimy zwrócić wartość z ciała, jak wskazaliśmy, że zrobimy w sygnaturze funkcji.
 
-#### Storing Matching Lines
+#### Przechowywanie pasujących linii
 
-To finish this function, we need a way to store the matching lines that we want
-to return. For that, we can make a mutable vector before the `for` loop and
-call the `push` method to store a `line` in the vector. After the `for` loop,
-we return the vector, as shown in Listing 12-19.
+Aby zakończyć tę funkcję, potrzebujemy sposobu na przechowanie pasujących linii, które chcemy
+zwrócić. W tym celu możemy utworzyć mutowalny wektor przed pętlą `for` i
+wywołać metodę `push`, aby przechować `line` w wektorze. Po pętli `for`
+zwracamy wektor, jak pokazano w Listingu 12-19.
 
-<Listing number="12-19" file-name="src/lib.rs" caption="Storing the lines that match so that we can return them">
+<Listing number="12-19" file-name="src/lib.rs" caption="Przechowywanie linii, które pasują, abyśmy mogli je zwrócić">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:here}}
@@ -167,49 +166,49 @@ we return the vector, as shown in Listing 12-19.
 
 </Listing>
 
-Now the `search` function should return only the lines that contain `query`,
-and our test should pass. Let’s run the test:
+Teraz funkcja `search` powinna zwracać tylko linie zawierające `query`,
+a nasz test powinien przejść. Uruchommy test:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-19/output.txt}}
 ```
 
-Our test passed, so we know it works!
+Nasz test przeszedł, więc wiemy, że działa!
 
-At this point, we could consider opportunities for refactoring the
-implementation of the search function while keeping the tests passing to
-maintain the same functionality. The code in the search function isn’t too bad,
-but it doesn’t take advantage of some useful features of iterators. We’ll
-return to this example in [Chapter 13][ch13-iterators]<!-- ignore -->, where
-we’ll explore iterators in detail, and look at how to improve it.
+W tym momencie moglibyśmy rozważyć możliwości refaktoryzacji
+implementacji funkcji wyszukiwania, zachowując przechodzące testy, aby
+utrzymać tę samą funkcjonalność. Kod w funkcji wyszukiwania nie jest zbyt zły,
+ale nie wykorzystuje niektórych przydatnych funkcji iteratorów. Wrócimy
+do tego przykładu w [Rozdziale 13][ch13-iterators]<!-- ignore -->, gdzie
+zbadamy iteratory szczegółowo i przyjrzymy się, jak go ulepszyć.
 
-Now the entire program should work! Let’s try it out, first with a word that
-should return exactly one line from the Emily Dickinson poem: _frog_.
+Teraz cały program powinien działać! Wypróbujmy go, najpierw ze słowem, które
+powinno zwrócić dokładnie jedną linię z wiersza Emily Dickinson: _frog_.
 
 ```console
 {{#include ../listings/ch12-an-io-project/no-listing-02-using-search-in-run/output.txt}}
 ```
 
-Cool! Now let’s try a word that will match multiple lines, like _body_:
+Świetnie! Teraz wypróbujmy słowo, które będzie pasować do wielu linii, jak _body_:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-03-multiple-matches/output.txt}}
 ```
 
-And finally, let’s make sure that we don’t get any lines when we search for a
-word that isn’t anywhere in the poem, such as _monomorphization_:
+I na koniec upewnijmy się, że nie otrzymamy żadnych linii, gdy wyszukujemy
+słowo, którego nie ma nigdzie w wierszu, takie jak _monomorphization_:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-04-no-matches/output.txt}}
 ```
 
-Excellent! We’ve built our own mini version of a classic tool and learned a lot
-about how to structure applications. We’ve also learned a bit about file input
-and output, lifetimes, testing, and command line parsing.
+Doskonale! Zbudowaliśmy własną mini wersję klasycznego narzędzia i nauczyliśmy się wiele
+o tym, jak strukturyzować aplikacje. Nauczyliśmy się również trochę o wejściu
+i wyjściu plików, czasach życia, testowaniu i parsowaniu wiersza poleceń.
 
-To round out this project, we’ll briefly demonstrate how to work with
-environment variables and how to print to standard error, both of which are
-useful when you’re writing command line programs.
+Aby uzupełnić ten projekt, krótko pokażemy, jak pracować ze
+zmiennymi środowiskowymi i jak drukować do standardowego błędu, co jest
+przydatne podczas pisania programów wiersza poleceń.
 
 [validating-references-with-lifetimes]: ch10-03-lifetime-syntax.html#validating-references-with-lifetimes
 [ch11-anatomy]: ch11-01-writing-tests.html#the-anatomy-of-a-test-function

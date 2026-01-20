@@ -1,7 +1,7 @@
-# Understanding Ownership
+# Zrozumienie własności
 
-Ownership is Rust’s most unique feature and has deep implications for the rest
-of the language. It enables Rust to make memory safety guarantees without
-needing a garbage collector, so it’s important to understand how ownership
-works. In this chapter, we’ll talk about ownership as well as several related
-features: borrowing, slices, and how Rust lays data out in memory.
+Własność jest najbardziej unikalną cechą Rusta i ma głębokie implikacje dla reszty
+języka. Umożliwia Rustowi zapewnienie gwarancji bezpieczeństwa pamięci bez
+potrzeby garbage collectora, więc ważne jest, aby zrozumieć, jak własność
+działa. W tym rozdziale porozmawiamy o własności, a także o kilku powiązanych
+cechach: wypożyczaniu, wycinków i jak Rust układa dane w pamięci.

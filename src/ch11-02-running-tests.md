@@ -1,67 +1,67 @@
-## Controlling How Tests Are Run
+## Kontrolowanie sposobu uruchamiania testów
 
-Just as `cargo run` compiles your code and then runs the resultant binary,
-`cargo test` compiles your code in test mode and runs the resultant test
-binary. The default behavior of the binary produced by `cargo test` is to run
-all the tests in parallel and capture output generated during test runs,
-preventing the output from being displayed and making it easier to read the
-output related to the test results. You can, however, specify command line
-options to change this default behavior.
+Tak jak `cargo run` kompiluje twój kod, a następnie uruchamia wynikowy plik binarny,
+`cargo test` kompiluje twój kod w trybie testowym i uruchamia wynikowy plik binarny
+testowy. Domyślne zachowanie pliku binarnego wyprodukowanego przez `cargo test` to uruchomienie
+wszystkich testów równolegle i przechwycenie wyjścia generowanego podczas uruchamiania testów,
+zapobiegając wyświetlaniu wyjścia i ułatwiając odczytanie
+wyjścia związanego z wynikami testów. Możesz jednak określić opcje wiersza poleceń,
+aby zmienić to domyślne zachowanie.
 
-Some command line options go to `cargo test`, and some go to the resultant test
-binary. To separate these two types of arguments, you list the arguments that
-go to `cargo test` followed by the separator `--` and then the ones that go to
-the test binary. Running `cargo test --help` displays the options you can use
-with `cargo test`, and running `cargo test -- --help` displays the options you
-can use after the separator. These options are also documented in [the “Tests”
-section of _The `rustc` Book_][tests].
+Niektóre opcje wiersza poleceń trafiają do `cargo test`, a niektóre do wynikowego pliku binarnego
+testowego. Aby oddzielić te dwa typy argumentów, wymieniasz argumenty, które
+trafiają do `cargo test`, po których następuje separator `--`, a następnie te, które trafiają do
+pliku binarnego testowego. Uruchomienie `cargo test --help` wyświetla opcje, których możesz użyć
+z `cargo test`, a uruchomienie `cargo test -- --help` wyświetla opcje, których
+możesz użyć po separatorze. Te opcje są również udokumentowane w [sekcji "Tests"
+_The `rustc` Book_][tests].
 
 [tests]: https://doc.rust-lang.org/rustc/tests/index.html
 
-### Running Tests in Parallel or Consecutively
+### Uruchamianie testów równolegle lub kolejno
 
-When you run multiple tests, by default they run in parallel using threads,
-meaning they finish running more quickly and you get feedback sooner. Because
-the tests are running at the same time, you must make sure your tests don’t
-depend on each other or on any shared state, including a shared environment,
-such as the current working directory or environment variables.
+Gdy uruchamiasz wiele testów, domyślnie działają równolegle używając wątków,
+co oznacza, że kończą się szybciej i otrzymujesz informację zwrotną wcześniej. Ponieważ
+testy działają w tym samym czasie, musisz upewnić się, że twoje testy nie
+zależą od siebie nawzajem ani od żadnego wspólnego stanu, w tym wspólnego środowiska,
+takiego jak bieżący katalog roboczy lub zmienne środowiskowe.
 
-For example, say each of your tests runs some code that creates a file on disk
-named _test-output.txt_ and writes some data to that file. Then, each test
-reads the data in that file and asserts that the file contains a particular
-value, which is different in each test. Because the tests run at the same time,
-one test might overwrite the file in the time between when another test is
-writing and reading the file. The second test will then fail, not because the
-code is incorrect but because the tests have interfered with each other while
-running in parallel. One solution is to make sure each test writes to a
-different file; another solution is to run the tests one at a time.
+Na przykład, powiedzmy, że każdy z twoich testów uruchamia kod, który tworzy plik na dysku
+o nazwie _test-output.txt_ i zapisuje do niego dane. Następnie każdy test
+odczytuje dane z tego pliku i sprawdza, czy plik zawiera określoną
+wartość, która jest różna w każdym teście. Ponieważ testy działają w tym samym czasie,
+jeden test może nadpisać plik w czasie między zapisem a odczytem pliku przez inny test.
+Drugi test wtedy nie przejdzie, nie dlatego, że
+kod jest niepoprawny, ale dlatego, że testy zakłóciły się nawzajem podczas
+działania równolegle. Jednym rozwiązaniem jest upewnienie się, że każdy test zapisuje do
+innego pliku; innym rozwiązaniem jest uruchomienie testów jeden po drugim.
 
-If you don’t want to run the tests in parallel or if you want more fine-grained
-control over the number of threads used, you can send the `--test-threads` flag
-and the number of threads you want to use to the test binary. Take a look at
-the following example:
+Jeśli nie chcesz uruchamiać testów równolegle lub jeśli chcesz bardziej szczegółowej
+kontroli nad liczbą używanych wątków, możesz wysłać flagę `--test-threads`
+i liczbę wątków, których chcesz użyć, do pliku binarnego testowego. Spójrz na
+następujący przykład:
 
 ```console
 $ cargo test -- --test-threads=1
 ```
 
-We set the number of test threads to `1`, telling the program not to use any
-parallelism. Running the tests using one thread will take longer than running
-them in parallel, but the tests won’t interfere with each other if they share
-state.
+Ustawiamy liczbę wątków testowych na `1`, mówiąc programowi, aby nie używał
+równoległości. Uruchomienie testów używając jednego wątku zajmie więcej czasu niż uruchomienie
+ich równolegle, ale testy nie będą zakłócać się nawzajem, jeśli dzielą
+stan.
 
-### Showing Function Output
+### Pokazywanie wyjścia funkcji
 
-By default, if a test passes, Rust’s test library captures anything printed to
-standard output. For example, if we call `println!` in a test and the test
-passes, we won’t see the `println!` output in the terminal; we’ll see only the
-line that indicates the test passed. If a test fails, we’ll see whatever was
-printed to standard output with the rest of the failure message.
+Domyślnie, jeśli test przechodzi, biblioteka testowa Rusta przechwytuje wszystko wypisane na
+standardowe wyjście. Na przykład, jeśli wywołamy `println!` w teście i test
+przejdzie, nie zobaczymy wyjścia `println!` w terminalu; zobaczymy tylko
+linię wskazującą, że test przeszedł. Jeśli test nie przejdzie, zobaczymy wszystko, co zostało
+wypisane na standardowe wyjście wraz z resztą komunikatu niepowodzenia.
 
-As an example, Listing 11-10 has a silly function that prints the value of its
-parameter and returns 10, as well as a test that passes and a test that fails.
+Jako przykład, Listing 11-10 ma głupią funkcję, która wypisuje wartość swojego
+parametru i zwraca 10, a także test, który przechodzi, i test, który nie przechodzi.
 
-<Listing number="11-10" file-name="src/lib.rs" caption="Tests for a function that calls `println!`">
+<Listing number="11-10" file-name="src/lib.rs" caption="Testy dla funkcji, która wywołuje `println!`">
 
 ```rust,panics,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-10/src/lib.rs}}
@@ -69,42 +69,42 @@ parameter and returns 10, as well as a test that passes and a test that fails.
 
 </Listing>
 
-When we run these tests with `cargo test`, we’ll see the following output:
+Gdy uruchomimy te testy z `cargo test`, zobaczymy następujące wyjście:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-10/output.txt}}
 ```
 
-Note that nowhere in this output do we see `I got the value 4`, which is
-printed when the test that passes runs. That output has been captured. The
-output from the test that failed, `I got the value 8`, appears in the section
-of the test summary output, which also shows the cause of the test failure.
+Zauważ, że nigdzie w tym wyjściu nie widzimy `I got the value 4`, które jest
+wypisywane, gdy uruchamia się test, który przechodzi. To wyjście zostało przechwycone.
+Wyjście z testu, który nie przeszedł, `I got the value 8`, pojawia się w sekcji
+wyjścia podsumowania testu, która również pokazuje przyczynę niepowodzenia testu.
 
-If we want to see printed values for passing tests as well, we can tell Rust to
-also show the output of successful tests with `--show-output`:
+Jeśli chcemy zobaczyć wypisane wartości również dla testów, które przechodzą, możemy powiedzieć Rustowi,
+aby również pokazał wyjście udanych testów za pomocą `--show-output`:
 
 ```console
 $ cargo test -- --show-output
 ```
 
-When we run the tests in Listing 11-10 again with the `--show-output` flag, we
-see the following output:
+Gdy uruchomimy testy w Listingu 11-10 ponownie z flagą `--show-output`, zobaczymy
+następujące wyjście:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-01-show-output/output.txt}}
 ```
 
-### Running a Subset of Tests by Name
+### Uruchamianie podzbioru testów według nazwy
 
-Running a full test suite can sometimes take a long time. If you’re working on
-code in a particular area, you might want to run only the tests pertaining to
-that code. You can choose which tests to run by passing `cargo test` the name
-or names of the test(s) you want to run as an argument.
+Uruchomienie pełnego zestawu testów może czasami zająć dużo czasu. Jeśli pracujesz nad
+kodem w określonym obszarze, możesz chcieć uruchomić tylko testy dotyczące
+tego kodu. Możesz wybrać, które testy uruchomić, przekazując `cargo test` nazwę
+lub nazwy testu(ów), które chcesz uruchomić, jako argument.
 
-To demonstrate how to run a subset of tests, we’ll first create three tests for
-our `add_two` function, as shown in Listing 11-11, and choose which ones to run.
+Aby zademonstrować, jak uruchomić podzbiór testów, najpierw utworzymy trzy testy dla
+naszej funkcji `add_two`, jak pokazano w Listingu 11-11, i wybierzemy, które uruchomić.
 
-<Listing number="11-11" file-name="src/lib.rs" caption="Three tests with three different names">
+<Listing number="11-11" file-name="src/lib.rs" caption="Trzy testy z trzema różnymi nazwami">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-11/src/lib.rs}}
@@ -112,77 +112,77 @@ our `add_two` function, as shown in Listing 11-11, and choose which ones to run.
 
 </Listing>
 
-If we run the tests without passing any arguments, as we saw earlier, all the
-tests will run in parallel:
+Jeśli uruchomimy testy bez przekazywania żadnych argumentów, jak widzieliśmy wcześniej, wszystkie
+testy będą działać równolegle:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-11/output.txt}}
 ```
 
-#### Running Single Tests
+#### Uruchamianie pojedynczych testów
 
-We can pass the name of any test function to `cargo test` to run only that test:
+Możemy przekazać nazwę dowolnej funkcji testowej do `cargo test`, aby uruchomić tylko ten test:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-02-single-test/output.txt}}
 ```
 
-Only the test with the name `one_hundred` ran; the other two tests didn’t match
-that name. The test output lets us know we had more tests that didn’t run by
-displaying `2 filtered out` at the end.
+Tylko test o nazwie `one_hundred` został uruchomiony; pozostałe dwa testy nie pasowały
+do tej nazwy. Wyjście testu informuje nas, że mieliśmy więcej testów, które nie zostały uruchomione, przez
+wyświetlenie `2 filtered out` na końcu.
 
-We can’t specify the names of multiple tests in this way; only the first value
-given to `cargo test` will be used. But there is a way to run multiple tests.
+Nie możemy określić nazw wielu testów w ten sposób; tylko pierwsza wartość
+przekazana do `cargo test` będzie użyta. Ale jest sposób na uruchomienie wielu testów.
 
-#### Filtering to Run Multiple Tests
+#### Filtrowanie w celu uruchomienia wielu testów
 
-We can specify part of a test name, and any test whose name matches that value
-will be run. For example, because two of our tests’ names contain `add`, we can
-run those two by running `cargo test add`:
+Możemy określić część nazwy testu, a każdy test, którego nazwa pasuje do tej wartości,
+zostanie uruchomiony. Na przykład, ponieważ dwa z naszych testów zawierają `add` w nazwie, możemy
+uruchomić te dwa, uruchamiając `cargo test add`:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-03-multiple-tests/output.txt}}
 ```
 
-This command ran all tests with `add` in the name and filtered out the test
-named `one_hundred`. Also note that the module in which a test appears becomes
-part of the test’s name, so we can run all the tests in a module by filtering
-on the module’s name.
+To polecenie uruchomiło wszystkie testy z `add` w nazwie i odfiltrowało test
+o nazwie `one_hundred`. Zauważ również, że moduł, w którym pojawia się test, staje się
+częścią nazwy testu, więc możemy uruchomić wszystkie testy w module, filtrując
+według nazwy modułu.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ignoring-some-tests-unless-specifically-requested"></a>
 
-### Ignoring Tests Unless Specifically Requested
+### Ignorowanie testów, chyba że wyraźnie zażądano
 
-Sometimes a few specific tests can be very time-consuming to execute, so you
-might want to exclude them during most runs of `cargo test`. Rather than
-listing as arguments all tests you do want to run, you can instead annotate the
-time-consuming tests using the `ignore` attribute to exclude them, as shown
-here:
+Czasami kilka konkretnych testów może być bardzo czasochłonnych do wykonania, więc możesz
+chcieć wykluczyć je podczas większości uruchomień `cargo test`. Zamiast
+wymieniać jako argumenty wszystkie testy, które chcesz uruchomić, możesz zamiast tego zaadnotować
+czasochłonne testy używając atrybutu `ignore`, aby je wykluczyć, jak pokazano
+tutaj:
 
-<span class="filename">Filename: src/lib.rs</span>
+<span class="filename">Nazwa pliku: src/lib.rs</span>
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-11-ignore-a-test/src/lib.rs:here}}
 ```
 
-After `#[test]`, we add the `#[ignore]` line to the test we want to exclude.
-Now when we run our tests, `it_works` runs, but `expensive_test` doesn’t:
+Po `#[test]` dodajemy linię `#[ignore]` do testu, który chcemy wykluczyć.
+Teraz, gdy uruchomimy nasze testy, `it_works` działa, ale `expensive_test` nie:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-11-ignore-a-test/output.txt}}
 ```
 
-The `expensive_test` function is listed as `ignored`. If we want to run only
-the ignored tests, we can use `cargo test -- --ignored`:
+Funkcja `expensive_test` jest wymieniona jako `ignored`. Jeśli chcemy uruchomić tylko
+ignorowane testy, możemy użyć `cargo test -- --ignored`:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-04-running-ignored/output.txt}}
 ```
 
-By controlling which tests run, you can make sure your `cargo test` results
-will be returned quickly. When you’re at a point where it makes sense to check
-the results of the `ignored` tests and you have time to wait for the results,
-you can run `cargo test -- --ignored` instead. If you want to run all tests
-whether they’re ignored or not, you can run `cargo test -- --include-ignored`.
+Kontrolując, które testy są uruchamiane, możesz upewnić się, że wyniki `cargo test`
+będą zwracane szybko. Gdy jesteś w punkcie, w którym ma sens sprawdzenie
+wyników `ignored` testów i masz czas na oczekiwanie na wyniki,
+możesz zamiast tego uruchomić `cargo test -- --ignored`. Jeśli chcesz uruchomić wszystkie testy,
+niezależnie od tego, czy są ignorowane, czy nie, możesz uruchomić `cargo test -- --include-ignored`.

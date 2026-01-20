@@ -1,41 +1,41 @@
-# Final Project: Building a Multithreaded Web Server
+# Projekt końcowy: Budowanie wielowątkowego serwera WWW
 
-It’s been a long journey, but we’ve reached the end of the book. In this
-chapter, we’ll build one more project together to demonstrate some of the
-concepts we covered in the final chapters, as well as recap some earlier
-lessons.
+To była długa podróż, ale dotarliśmy do końca książki. W tym
+rozdziale zbudujemy jeszcze jeden projekt razem, aby zademonstrować niektóre z
+koncepcji, które omówiliśmy w końcowych rozdziałach, a także podsumować niektóre wcześniejsze
+lekcje.
 
-For our final project, we’ll make a web server that says “Hello!” and looks like
-Figure 21-1 in a web browser.
+Dla naszego końcowego projektu stworzymy serwer WWW, który mówi "Hello!" i wygląda jak
+Rysunek 21-1 w przeglądarce internetowej.
 
-Here is our plan for building the web server:
+Oto nasz plan budowania serwera WWW:
 
-1. Learn a bit about TCP and HTTP.
-2. Listen for TCP connections on a socket.
-3. Parse a small number of HTTP requests.
-4. Create a proper HTTP response.
-5. Improve the throughput of our server with a thread pool.
+1. Nauczyć się trochę o TCP i HTTP.
+2. Nasłuchiwać połączeń TCP na gnieździe.
+3. Parsować niewielką liczbę żądań HTTP.
+4. Utworzyć właściwą odpowiedź HTTP.
+5. Poprawić przepustowość naszego serwera za pomocą puli wątków.
 
-<img alt="Screenshot of a web browser visiting the address 127.0.0.1:8080 displaying a webpage with the text content “Hello! Hi from Rust”" src="img/trpl21-01.png" class="center" style="width: 50%;" />
+<img alt="Zrzut ekranu przeglądarki internetowej odwiedzającej adres 127.0.0.1:8080 wyświetlający stronę internetową z treścią tekstową "Hello! Hi from Rust"" src="img/trpl21-01.png" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 21-1: Our final shared project</span>
+<span class="caption">Rysunek 21-1: Nasz końcowy wspólny projekt</span>
 
-Before we get started, we should mention two details. First, the method we’ll
-use won’t be the best way to build a web server with Rust. Community members
-have published a number of production-ready crates available at
-[crates.io](https://crates.io/) that provide more complete web server and
-thread pool implementations than we’ll build. However, our intention in this
-chapter is to help you learn, not to take the easy route. Because Rust is a
-systems programming language, we can choose the level of abstraction we want to
-work with and can go to a lower level than is possible or practical in other
-languages.
+Zanim zaczniemy, powinniśmy wspomnieć o dwóch szczegółach. Po pierwsze, metoda, której
+użyjemy, nie będzie najlepszym sposobem budowania serwera WWW w Ruście. Członkowie społeczności
+opublikowali wiele gotowych do produkcji skrzyń dostępnych na
+[crates.io](https://crates.io/), które zapewniają bardziej kompletne implementacje serwera WWW i
+puli wątków niż te, które zbudujemy. Jednak naszym zamiarem w tym
+rozdziale jest pomóc ci się uczyć, a nie iść na łatwiznę. Ponieważ Rust jest
+językiem programowania systemów, możemy wybrać poziom abstrakcji, z którym chcemy
+pracować, i możemy zejść na niższy poziom niż jest to możliwe lub praktyczne w innych
+językach.
 
-Second, we will not be using async and await here. Building a thread pool is a
-big enough challenge on its own, without adding in building an async runtime!
-However, we will note how async and await might be applicable to some of the
-same problems we will see in this chapter. Ultimately, as we noted back in
-Chapter 17, many async runtimes use thread pools for managing their work.
+Po drugie, nie będziemy tutaj używać async i await. Budowanie puli wątków to
+wystarczająco duże wyzwanie samo w sobie, bez dodawania budowania środowiska wykonawczego async!
+Jednak zauważymy, jak async i await mogą mieć zastosowanie do niektórych z
+tych samych problemów, które zobaczymy w tym rozdziale. Ostatecznie, jak zauważyliśmy w
+Rozdziale 17, wiele środowisk wykonawczych async używa pul wątków do zarządzania swoją pracą.
 
-We’ll therefore write the basic HTTP server and thread pool manually so that
-you can learn the general ideas and techniques behind the crates you might use
-in the future.
+Dlatego napiszemy podstawowy serwer HTTP i pulę wątków ręcznie, abyś
+mógł poznać ogólne idee i techniki stojące za skrzyniami, których możesz użyć
+w przyszłości.

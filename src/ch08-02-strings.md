@@ -1,51 +1,51 @@
-## Storing UTF-8 Encoded Text with Strings
+## Przechowywanie tekstu zakodowanego w UTF-8 za pomocą łańcuchów
 
-We talked about strings in Chapter 4, but we’ll look at them in more depth now.
-New Rustaceans commonly get stuck on strings for a combination of three
-reasons: Rust’s propensity for exposing possible errors, strings being a more
-complicated data structure than many programmers give them credit for, and
-UTF-8. These factors combine in a way that can seem difficult when you’re
-coming from other programming languages.
+Rozmawialiśmy o łańcuchach w Rozdziale 4, ale teraz przyjrzymy się im bardziej dogłębnie.
+Nowi Rustowcy często utykają na łańcuchach z kombinacji trzech
+powodów: skłonność Rusta do eksponowania możliwych błędów, łańcuchy są bardziej
+skomplikowaną strukturą danych, niż wielu programistów im przypisuje, i
+UTF-8. Te czynniki łączą się w sposób, który może wydawać się trudny, gdy
+przychodzisz z innych języków programowania.
 
-We discuss strings in the context of collections because strings are
-implemented as a collection of bytes, plus some methods to provide useful
-functionality when those bytes are interpreted as text. In this section, we’ll
-talk about the operations on `String` that every collection type has, such as
-creating, updating, and reading. We’ll also discuss the ways in which `String`
-is different from the other collections, namely, how indexing into a `String` is
-complicated by the differences between how people and computers interpret
-`String` data.
+Omawiamy łańcuchy w kontekście kolekcji, ponieważ łańcuchy są
+implementowane jako kolekcja bajtów, plus niektóre metody zapewniające użyteczną
+funkcjonalność, gdy te bajty są interpretowane jako tekst. W tej sekcji
+porozmawiamy o operacjach na `String`, które ma każdy typ kolekcji, takich jak
+tworzenie, aktualizowanie i czytanie. Omówimy również sposoby, w jakie `String`
+różni się od innych kolekcji, mianowicie, jak indeksowanie do `String` jest
+skomplikowane przez różnice między tym, jak ludzie i komputery interpretują
+dane `String`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="what-is-a-string"></a>
 
-### Defining Strings
+### Definiowanie łańcuchów
 
-We’ll first define what we mean by the term _string_. Rust has only one string
-type in the core language, which is the string slice `str` that is usually seen
-in its borrowed form, `&str`. In Chapter 4, we talked about string slices,
-which are references to some UTF-8 encoded string data stored elsewhere. String
-literals, for example, are stored in the program’s binary and are therefore
-string slices.
+Najpierw zdefiniujemy, co mamy na myśli przez termin _łańcuch_. Rust ma tylko jeden typ łańcucha
+w języku podstawowym, którym jest wycinek łańcucha `str`, który jest zwykle widziany
+w swojej wypożyczonej formie, `&str`. W Rozdziale 4 rozmawialiśmy o wycinkach łańcuchów,
+które są referencjami do jakichś danych łańcucha zakodowanych w UTF-8 przechowywanych gdzie indziej. Literały
+łańcuchowe, na przykład, są przechowywane w pliku binarnym programu i dlatego są
+wycinkami łańcuchów.
 
-The `String` type, which is provided by Rust’s standard library rather than
-coded into the core language, is a growable, mutable, owned, UTF-8 encoded
-string type. When Rustaceans refer to “strings” in Rust, they might be
-referring to either the `String` or the string slice `&str` types, not just one
-of those types. Although this section is largely about `String`, both types are
-used heavily in Rust’s standard library, and both `String` and string slices
-are UTF-8 encoded.
+Typ `String`, który jest dostarczany przez bibliotekę standardową Rusta, a nie
+zakodowany w języku podstawowym, jest rosnącym, mutowalnym, posiadanym, zakodowanym w UTF-8
+typem łańcucha. Gdy Rustowcy odnoszą się do "łańcuchów" w Rust, mogą
+odnosić się albo do typu `String`, albo do typu wycinka łańcucha `&str`, a nie tylko do jednego
+z tych typów. Chociaż ta sekcja dotyczy głównie `String`, oba typy są
+intensywnie używane w bibliotece standardowej Rusta, a zarówno `String`, jak i wycinki łańcuchów
+są zakodowane w UTF-8.
 
-### Creating a New String
+### Tworzenie nowego łańcucha
 
-Many of the same operations available with `Vec<T>` are available with `String`
-as well because `String` is actually implemented as a wrapper around a vector
-of bytes with some extra guarantees, restrictions, and capabilities. An example
-of a function that works the same way with `Vec<T>` and `String` is the `new`
-function to create an instance, shown in Listing 8-11.
+Wiele tych samych operacji dostępnych z `Vec<T>` jest również dostępnych z `String`,
+ponieważ `String` jest faktycznie implementowany jako opakowanie wokół wektora
+bajtów z dodatkowymi gwarancjami, ograniczeniami i możliwościami. Przykładem
+funkcji, która działa w ten sam sposób z `Vec<T>` i `String`, jest funkcja `new`
+do utworzenia instancji, pokazana w Listingu 8-11.
 
-<Listing number="8-11" caption="Creating a new, empty `String`">
+<Listing number="8-11" caption="Tworzenie nowego, pustego `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-11/src/main.rs:here}}
@@ -53,13 +53,13 @@ function to create an instance, shown in Listing 8-11.
 
 </Listing>
 
-This line creates a new, empty string called `s`, into which we can then load
-data. Often, we’ll have some initial data with which we want to start the
-string. For that, we use the `to_string` method, which is available on any type
-that implements the `Display` trait, as string literals do. Listing 8-12 shows
-two examples.
+Ta linia tworzy nowy, pusty łańcuch o nazwie `s`, do którego możemy następnie załadować
+dane. Często będziemy mieli jakieś początkowe dane, od których chcemy zacząć
+łańcuch. W tym celu używamy metody `to_string`, która jest dostępna dla każdego typu,
+który implementuje trait `Display`, jak robią to literały łańcuchowe. Listing 8-12 pokazuje
+dwa przykłady.
 
-<Listing number="8-12" caption="Using the `to_string` method to create a `String` from a string literal">
+<Listing number="8-12" caption="Używanie metody `to_string` do utworzenia `String` z literału łańcuchowego">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-12/src/main.rs:here}}
@@ -67,13 +67,13 @@ two examples.
 
 </Listing>
 
-This code creates a string containing `initial contents`.
+Ten kod tworzy łańcuch zawierający `initial contents`.
 
-We can also use the function `String::from` to create a `String` from a string
-literal. The code in Listing 8-13 is equivalent to the code in Listing 8-12
-that uses `to_string`.
+Możemy również użyć funkcji `String::from` do utworzenia `String` z literału
+łańcuchowego. Kod w Listingu 8-13 jest równoważny kodowi w Listingu 8-12,
+który używa `to_string`.
 
-<Listing number="8-13" caption="Using the `String::from` function to create a `String` from a string literal">
+<Listing number="8-13" caption="Używanie funkcji `String::from` do utworzenia `String` z literału łańcuchowego">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-13/src/main.rs:here}}
@@ -81,16 +81,16 @@ that uses `to_string`.
 
 </Listing>
 
-Because strings are used for so many things, we can use many different generic
-APIs for strings, providing us with a lot of options. Some of them can seem
-redundant, but they all have their place! In this case, `String::from` and
-`to_string` do the same thing, so which one you choose is a matter of style and
-readability.
+Ponieważ łańcuchy są używane do wielu rzeczy, możemy użyć wielu różnych generycznych
+API dla łańcuchów, zapewniając nam wiele opcji. Niektóre z nich mogą wydawać się
+zbędne, ale wszystkie mają swoje miejsce! W tym przypadku `String::from` i
+`to_string` robią to samo, więc który wybierzesz, to kwestia stylu i
+czytelności.
 
-Remember that strings are UTF-8 encoded, so we can include any properly encoded
-data in them, as shown in Listing 8-14.
+Pamiętaj, że łańcuchy są zakodowane w UTF-8, więc możemy dołączyć do nich dowolne poprawnie zakodowane
+dane, jak pokazano w Listingu 8-14.
 
-<Listing number="8-14" caption="Storing greetings in different languages in strings">
+<Listing number="8-14" caption="Przechowywanie powitań w różnych językach w łańcuchach">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:here}}
@@ -98,24 +98,24 @@ data in them, as shown in Listing 8-14.
 
 </Listing>
 
-All of these are valid `String` values.
+Wszystkie te są poprawnymi wartościami `String`.
 
-### Updating a String
+### Aktualizowanie łańcucha
 
-A `String` can grow in size and its contents can change, just like the contents
-of a `Vec<T>`, if you push more data into it. In addition, you can conveniently
-use the `+` operator or the `format!` macro to concatenate `String` values.
+`String` może rosnąć w rozmiarze, a jego zawartość może się zmieniać, tak jak zawartość
+`Vec<T>`, jeśli wpychasz do niego więcej danych. Dodatkowo możesz wygodnie
+użyć operatora `+` lub makra `format!` do konkatenacji wartości `String`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="appending-to-a-string-with-push_str-and-push"></a>
 
-#### Appending with `push_str` or `push`
+#### Dołączanie za pomocą `push_str` lub `push`
 
-We can grow a `String` by using the `push_str` method to append a string slice,
-as shown in Listing 8-15.
+Możemy zwiększyć `String` używając metody `push_str` do dołączenia wycinka łańcucha,
+jak pokazano w Listingu 8-15.
 
-<Listing number="8-15" caption="Appending a string slice to a `String` using the `push_str` method">
+<Listing number="8-15" caption="Dołączanie wycinka łańcucha do `String` używając metody `push_str`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-15/src/main.rs:here}}
@@ -123,12 +123,12 @@ as shown in Listing 8-15.
 
 </Listing>
 
-After these two lines, `s` will contain `foobar`. The `push_str` method takes a
-string slice because we don’t necessarily want to take ownership of the
-parameter. For example, in the code in Listing 8-16, we want to be able to use
-`s2` after appending its contents to `s1`.
+Po tych dwóch liniach `s` będzie zawierać `foobar`. Metoda `push_str` przyjmuje
+wycinek łańcucha, ponieważ niekoniecznie chcemy przejąć własność
+parametru. Na przykład w kodzie w Listingu 8-16 chcemy móc użyć
+`s2` po dołączeniu jego zawartości do `s1`.
 
-<Listing number="8-16" caption="Using a string slice after appending its contents to a `String`">
+<Listing number="8-16" caption="Używanie wycinka łańcucha po dołączeniu jego zawartości do `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-16/src/main.rs:here}}
@@ -136,14 +136,13 @@ parameter. For example, in the code in Listing 8-16, we want to be able to use
 
 </Listing>
 
-If the `push_str` method took ownership of `s2`, we wouldn’t be able to print
-its value on the last line. However, this code works as we’d expect!
+Gdyby metoda `push_str` przejęła własność `s2`, nie moglibyśmy wypisać
+jego wartości w ostatniej linii. Jednak ten kod działa, jak byśmy oczekiwali!
 
-The `push` method takes a single character as a parameter and adds it to the
-`String`. Listing 8-17 adds the letter _l_ to a `String` using the `push`
-method.
+Metoda `push` przyjmuje pojedynczy znak jako parametr i dodaje go do
+`String`. Listing 8-17 dodaje literę _l_ do `String` używając metody `push`.
 
-<Listing number="8-17" caption="Adding one character to a `String` value using `push`">
+<Listing number="8-17" caption="Dodawanie jednego znaku do wartości `String` używając `push`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-17/src/main.rs:here}}
@@ -151,18 +150,18 @@ method.
 
 </Listing>
 
-As a result, `s` will contain `lol`.
+W rezultacie `s` będzie zawierać `lol`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="concatenation-with-the--operator-or-the-format-macro"></a>
 
-#### Concatenating with `+` or `format!`
+#### Konkatenacja za pomocą `+` lub `format!`
 
-Often, you’ll want to combine two existing strings. One way to do so is to use
-the `+` operator, as shown in Listing 8-18.
+Często będziesz chciał połączyć dwa istniejące łańcuchy. Jednym ze sposobów jest użycie
+operatora `+`, jak pokazano w Listingu 8-18.
 
-<Listing number="8-18" caption="Using the `+` operator to combine two `String` values into a new `String` value">
+<Listing number="8-18" caption="Używanie operatora `+` do połączenia dwóch wartości `String` w nową wartość `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-18/src/main.rs:here}}
@@ -170,74 +169,73 @@ the `+` operator, as shown in Listing 8-18.
 
 </Listing>
 
-The string `s3` will contain `Hello, world!`. The reason `s1` is no longer
-valid after the addition, and the reason we used a reference to `s2`, has to do
-with the signature of the method that’s called when we use the `+` operator.
-The `+` operator uses the `add` method, whose signature looks something like
-this:
+Łańcuch `s3` będzie zawierać `Hello, world!`. Powód, dla którego `s1` nie jest już
+poprawny po dodaniu, i powód, dla którego użyliśmy referencji do `s2`, ma związek
+z sygnaturą metody, która jest wywoływana, gdy używamy operatora `+`.
+Operator `+` używa metody `add`, której sygnatura wygląda mniej więcej tak:
 
 ```rust,ignore
 fn add(self, s: &str) -> String {
 ```
 
-In the standard library, you’ll see `add` defined using generics and associated
-types. Here, we’ve substituted in concrete types, which is what happens when we
-call this method with `String` values. We’ll discuss generics in Chapter 10.
-This signature gives us the clues we need in order to understand the tricky
-bits of the `+` operator.
+W bibliotece standardowej zobaczysz `add` zdefiniowany używając generyków i typów
+powiązanych. Tutaj podstawiliśmy konkretne typy, co się dzieje, gdy
+wywołujemy tę metodę z wartościami `String`. Omówimy generyki w Rozdziale 10.
+Ta sygnatura daje nam wskazówki, których potrzebujemy, aby zrozumieć trudne
+fragmenty operatora `+`.
 
-First, `s2` has an `&`, meaning that we’re adding a reference of the second
-string to the first string. This is because of the `s` parameter in the `add`
-function: We can only add a string slice to a `String`; we can’t add two
-`String` values together. But wait—the type of `&s2` is `&String`, not `&str`,
-as specified in the second parameter to `add`. So, why does Listing 8-18
-compile?
+Po pierwsze, `s2` ma `&`, co oznacza, że dodajemy referencję drugiego
+łańcucha do pierwszego łańcucha. Dzieje się tak z powodu parametru `s` w funkcji `add`:
+Możemy dodać tylko wycinek łańcucha do `String`; nie możemy dodać dwóch
+wartości `String` razem. Ale czekaj—typ `&s2` to `&String`, a nie `&str`,
+jak określono w drugim parametrze `add`. Więc dlaczego Listing 8-18
+się kompiluje?
 
-The reason we’re able to use `&s2` in the call to `add` is that the compiler
-can coerce the `&String` argument into a `&str`. When we call the `add` method,
-Rust uses a deref coercion, which here turns `&s2` into `&s2[..]`. We’ll
-discuss deref coercion in more depth in Chapter 15. Because `add` does not take
-ownership of the `s` parameter, `s2` will still be a valid `String` after this
-operation.
+Powodem, dla którego możemy użyć `&s2` w wywołaniu `add`, jest to, że kompilator
+może przekształcić argument `&String` w `&str`. Gdy wywołujemy metodę `add`,
+Rust używa koercji deref, która tutaj zamienia `&s2` w `&s2[..]`. Omówimy
+koercję deref bardziej dogłębnie w Rozdziale 15. Ponieważ `add` nie przejmuje
+własności parametru `s`, `s2` nadal będzie poprawnym `String` po tej
+operacji.
 
-Second, we can see in the signature that `add` takes ownership of `self`
-because `self` does _not_ have an `&`. This means `s1` in Listing 8-18 will be
-moved into the `add` call and will no longer be valid after that. So, although
-`let s3 = s1 + &s2;` looks like it will copy both strings and create a new one,
-this statement actually takes ownership of `s1`, appends a copy of the contents
-of `s2`, and then returns ownership of the result. In other words, it looks
-like it’s making a lot of copies, but it isn’t; the implementation is more
-efficient than copying.
+Po drugie, możemy zobaczyć w sygnaturze, że `add` przejmuje własność `self`,
+ponieważ `self` _nie_ ma `&`. To oznacza, że `s1` w Listingu 8-18 zostanie
+przeniesiony do wywołania `add` i nie będzie już poprawny po tym. Więc chociaż
+`let s3 = s1 + &s2;` wygląda, jakby skopiował oba łańcuchy i utworzył nowy,
+ta instrukcja faktycznie przejmuje własność `s1`, dołącza kopię zawartości
+`s2`, a następnie zwraca własność wyniku. Innymi słowy, wygląda,
+jakby robiło wiele kopii, ale nie robi; implementacja jest bardziej
+wydajna niż kopiowanie.
 
-If we need to concatenate multiple strings, the behavior of the `+` operator
-gets unwieldy:
+Jeśli musimy połączyć wiele łańcuchów, zachowanie operatora `+`
+staje się nieporęczne:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/no-listing-01-concat-multiple-strings/src/main.rs:here}}
 ```
 
-At this point, `s` will be `tic-tac-toe`. With all of the `+` and `"`
-characters, it’s difficult to see what’s going on. For combining strings in
-more complicated ways, we can instead use the `format!` macro:
+W tym momencie `s` będzie `tic-tac-toe`. Ze wszystkimi znakami `+` i `"`
+trudno zobaczyć, co się dzieje. Do łączenia łańcuchów w
+bardziej skomplikowany sposób możemy zamiast tego użyć makra `format!`:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/no-listing-02-format/src/main.rs:here}}
 ```
 
-This code also sets `s` to `tic-tac-toe`. The `format!` macro works like
-`println!`, but instead of printing the output to the screen, it returns a
-`String` with the contents. The version of the code using `format!` is much
-easier to read, and the code generated by the `format!` macro uses references
-so that this call doesn’t take ownership of any of its parameters.
+Ten kod również ustawia `s` na `tic-tac-toe`. Makro `format!` działa jak
+`println!`, ale zamiast wypisywać wyjście na ekran, zwraca
+`String` z zawartością. Wersja kodu używająca `format!` jest znacznie
+łatwiejsza do odczytania, a kod wygenerowany przez makro `format!` używa referencji,
+więc to wywołanie nie przejmuje własności żadnego ze swoich parametrów.
 
-### Indexing into Strings
+### Indeksowanie do łańcuchów
 
-In many other programming languages, accessing individual characters in a
-string by referencing them by index is a valid and common operation. However,
-if you try to access parts of a `String` using indexing syntax in Rust, you’ll
-get an error. Consider the invalid code in Listing 8-19.
+W wielu innych językach programowania dostęp do pojedynczych znaków w
+łańcuchu przez odwoływanie się do nich przez indeks jest poprawną i powszechną operacją. Jednak
+jeśli spróbujesz uzyskać dostęp do części `String` używając składni indeksowania w Rust,
+otrzymasz błąd. Rozważ niepoprawny kod w Listingu 8-19.
 
-<Listing number="8-19" caption="Attempting to use indexing syntax with a `String`">
+<Listing number="8-19" caption="Próba użycia składni indeksowania z `String`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-19/src/main.rs:here}}
@@ -245,112 +243,112 @@ get an error. Consider the invalid code in Listing 8-19.
 
 </Listing>
 
-This code will result in the following error:
+Ten kod spowoduje następujący błąd:
 
 ```console
 {{#include ../listings/ch08-common-collections/listing-08-19/output.txt}}
 ```
 
-The error tells the story: Rust strings don’t support indexing. But why not? To
-answer that question, we need to discuss how Rust stores strings in memory.
+Błąd opowiada historię: Łańcuchy Rusta nie wspierają indeksowania. Ale dlaczego nie? Aby
+odpowiedzieć na to pytanie, musimy omówić, jak Rust przechowuje łańcuchy w pamięci.
 
-#### Internal Representation
+#### Reprezentacja wewnętrzna
 
-A `String` is a wrapper over a `Vec<u8>`. Let’s look at some of our properly
-encoded UTF-8 example strings from Listing 8-14. First, this one:
+`String` jest opakowaniem wokół `Vec<u8>`. Przyjrzyjmy się niektórym z naszych poprawnie
+zakodowanych przykładowych łańcuchów UTF-8 z Listingu 8-14. Po pierwsze, ten:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:spanish}}
 ```
 
-In this case, `len` will be `4`, which means the vector storing the string
-`"Hola"` is 4 bytes long. Each of these letters takes 1 byte when encoded in
-UTF-8. The following line, however, may surprise you (note that this string
-begins with the capital Cyrillic letter _Ze_, not the number 3):
+W tym przypadku `len` będzie `4`, co oznacza, że wektor przechowujący łańcuch
+`"Hola"` ma 4 bajty długości. Każda z tych liter zajmuje 1 bajt, gdy jest zakodowana w
+UTF-8. Następna linia może jednak cię zaskoczyć (zauważ, że ten łańcuch
+zaczyna się od wielkiej litery cyrylicy _Ze_, a nie od liczby 3):
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:russian}}
 ```
 
-If you were asked how long the string is, you might say 12. In fact, Rust’s
-answer is 24: That’s the number of bytes it takes to encode “Здравствуйте” in
-UTF-8, because each Unicode scalar value in that string takes 2 bytes of
-storage. Therefore, an index into the string’s bytes will not always correlate
-to a valid Unicode scalar value. To demonstrate, consider this invalid Rust
-code:
+Gdybyś został zapytany, jak długi jest łańcuch, mógłbyś powiedzieć 12. W rzeczywistości odpowiedź
+Rusta to 24: To liczba bajtów potrzebna do zakodowania "Здравствуйте" w
+UTF-8, ponieważ każda wartość skalarna Unicode w tym łańcuchu zajmuje 2 bajty
+pamięci. Dlatego indeks do bajtów łańcucha nie zawsze będzie korelował
+z poprawną wartością skalarną Unicode. Aby to zademonstrować, rozważ ten niepoprawny kod
+Rusta:
 
 ```rust,ignore,does_not_compile
 let hello = "Здравствуйте";
 let answer = &hello[0];
 ```
 
-You already know that `answer` will not be `З`, the first letter. When encoded
-in UTF-8, the first byte of `З` is `208` and the second is `151`, so it would
-seem that `answer` should in fact be `208`, but `208` is not a valid character
-on its own. Returning `208` is likely not what a user would want if they asked
-for the first letter of this string; however, that’s the only data that Rust
-has at byte index 0. Users generally don’t want the byte value returned, even
-if the string contains only Latin letters: If `&"hi"[0]` were valid code that
-returned the byte value, it would return `104`, not `h`.
+Już wiesz, że `answer` nie będzie `З`, pierwszą literą. Gdy zakodowana
+w UTF-8, pierwszy bajt `З` to `208`, a drugi to `151`, więc wydawałoby się,
+że `answer` powinien faktycznie być `208`, ale `208` nie jest poprawnym znakiem
+sam w sobie. Zwrócenie `208` prawdopodobnie nie jest tym, czego użytkownik chciałby, gdyby zapytał
+o pierwszą literę tego łańcucha; jednak to są jedyne dane, które Rust
+ma pod indeksem bajtu 0. Użytkownicy generalnie nie chcą zwróconej wartości bajtu, nawet
+jeśli łańcuch zawiera tylko litery łacińskie: Gdyby `&"hi"[0]` był poprawnym kodem, który
+zwracał wartość bajtu, zwróciłby `104`, a nie `h`.
 
-The answer, then, is that to avoid returning an unexpected value and causing
-bugs that might not be discovered immediately, Rust doesn’t compile this code
-at all and prevents misunderstandings early in the development process.
+Odpowiedź jest więc taka, że aby uniknąć zwrócenia nieoczekiwanej wartości i spowodowania
+błędów, które mogłyby nie zostać odkryte natychmiast, Rust w ogóle nie kompiluje tego kodu
+i zapobiega nieporozumieniom wcześnie w procesie rozwoju.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="bytes-and-scalar-values-and-grapheme-clusters-oh-my"></a>
 
-#### Bytes, Scalar Values, and Grapheme Clusters
+#### Bajty, wartości skalarne i klastry grafemów
 
-Another point about UTF-8 is that there are actually three relevant ways to
-look at strings from Rust’s perspective: as bytes, scalar values, and grapheme
-clusters (the closest thing to what we would call _letters_).
+Innym punktem dotyczącym UTF-8 jest to, że faktycznie są trzy istotne sposoby
+patrzenia na łańcuchy z perspektywy Rusta: jako bajty, wartości skalarne i klastry
+grafemów (najbliższa rzecz temu, co nazwalibyśmy _literami_).
 
-If we look at the Hindi word “नमस्ते” written in the Devanagari script, it is
-stored as a vector of `u8` values that looks like this:
+Jeśli spojrzymy na słowo hindi "नमस्ते" napisane w piśmie Devanagari, jest
+przechowywane jako wektor wartości `u8`, który wygląda tak:
 
 ```text
 [224, 164, 168, 224, 164, 174, 224, 164, 184, 224, 165, 141, 224, 164, 164,
 224, 165, 135]
 ```
 
-That’s 18 bytes and is how computers ultimately store this data. If we look at
-them as Unicode scalar values, which are what Rust’s `char` type is, those
-bytes look like this:
+To 18 bajtów i tak komputery ostatecznie przechowują te dane. Jeśli spojrzymy na
+nie jako wartości skalarne Unicode, którymi jest typ `char` Rusta, te
+bajty wyglądają tak:
 
 ```text
 ['न', 'म', 'स', '्', 'त', 'े']
 ```
 
-There are six `char` values here, but the fourth and sixth are not letters:
-They’re diacritics that don’t make sense on their own. Finally, if we look at
-them as grapheme clusters, we’d get what a person would call the four letters
-that make up the Hindi word:
+Jest tutaj sześć wartości `char`, ale czwarta i szósta nie są literami:
+Są to znaki diakrytyczne, które nie mają sensu same w sobie. Na koniec, jeśli spojrzymy na
+nie jako klastry grafemów, otrzymalibyśmy to, co osoba nazwałaby czterema literami,
+które tworzą słowo hindi:
 
 ```text
 ["न", "म", "स्", "ते"]
 ```
 
-Rust provides different ways of interpreting the raw string data that computers
-store so that each program can choose the interpretation it needs, no matter
-what human language the data is in.
+Rust zapewnia różne sposoby interpretacji surowych danych łańcucha, które komputery
+przechowują, aby każdy program mógł wybrać interpretację, której potrzebuje, bez względu na
+to, w jakim języku ludzkim są dane.
 
-A final reason Rust doesn’t allow us to index into a `String` to get a
-character is that indexing operations are expected to always take constant time
-(O(1)). But it isn’t possible to guarantee that performance with a `String`,
-because Rust would have to walk through the contents from the beginning to the
-index to determine how many valid characters there were.
+Ostatnim powodem, dla którego Rust nie pozwala nam indeksować do `String`, aby uzyskać
+znak, jest to, że operacje indeksowania oczekuje się, że zawsze zajmą stały czas
+(O(1)). Ale nie jest możliwe zagwarantowanie tej wydajności z `String`,
+ponieważ Rust musiałby przejść przez zawartość od początku do
+indeksu, aby określić, ile było poprawnych znaków.
 
-### Slicing Strings
+### Wycinanie łańcuchów
 
-Indexing into a string is often a bad idea because it’s not clear what the
-return type of the string-indexing operation should be: a byte value, a
-character, a grapheme cluster, or a string slice. If you really need to use
-indices to create string slices, therefore, Rust asks you to be more specific.
+Indeksowanie do łańcucha jest często złym pomysłem, ponieważ nie jest jasne, jaki powinien być
+typ zwracany operacji indeksowania łańcucha: wartość bajtu,
+znak, klaster grafemów czy wycinek łańcucha. Jeśli naprawdę musisz użyć
+indeksów do utworzenia wycinków łańcuchów, dlatego Rust prosi cię, abyś był bardziej konkretny.
 
-Rather than indexing using `[]` with a single number, you can use `[]` with a
-range to create a string slice containing particular bytes:
+Zamiast indeksowania używając `[]` z pojedynczą liczbą, możesz użyć `[]` z
+zakresem, aby utworzyć wycinek łańcucha zawierający konkretne bajty:
 
 ```rust
 let hello = "Здравствуйте";
@@ -358,31 +356,31 @@ let hello = "Здравствуйте";
 let s = &hello[0..4];
 ```
 
-Here, `s` will be a `&str` that contains the first 4 bytes of the string.
-Earlier, we mentioned that each of these characters was 2 bytes, which means
-`s` will be `Зд`.
+Tutaj `s` będzie `&str`, który zawiera pierwsze 4 bajty łańcucha.
+Wcześniej wspomnieliśmy, że każdy z tych znaków miał 2 bajty, co oznacza,
+że `s` będzie `Зд`.
 
-If we were to try to slice only part of a character’s bytes with something like
-`&hello[0..1]`, Rust would panic at runtime in the same way as if an invalid
-index were accessed in a vector:
+Gdybyśmy spróbowali wyciąć tylko część bajtów znaku za pomocą czegoś takiego jak
+`&hello[0..1]`, Rust wywołałby panikę w czasie wykonania w ten sam sposób, jak gdyby niepoprawny
+indeks był dostępny w wektorze:
 
 ```console
 {{#include ../listings/ch08-common-collections/output-only-01-not-char-boundary/output.txt}}
 ```
 
-You should use caution when creating string slices with ranges, because doing
-so can crash your program.
+Powinieneś zachować ostrożność podczas tworzenia wycinków łańcuchów z zakresami, ponieważ
+może to spowodować awarię twojego programu.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="methods-for-iterating-over-strings"></a>
 
-### Iterating Over Strings
+### Iterowanie po łańcuchach
 
-The best way to operate on pieces of strings is to be explicit about whether
-you want characters or bytes. For individual Unicode scalar values, use the
-`chars` method. Calling `chars` on “Зд” separates out and returns two values of
-type `char`, and you can iterate over the result to access each element:
+Najlepszym sposobem operowania na fragmentach łańcuchów jest bycie jawnym co do tego, czy
+chcesz znaków, czy bajtów. Dla pojedynczych wartości skalarnych Unicode użyj
+metody `chars`. Wywołanie `chars` na "Зд" rozdziela i zwraca dwie wartości
+typu `char`, a możesz iterować po wyniku, aby uzyskać dostęp do każdego elementu:
 
 ```rust
 for c in "Зд".chars() {
@@ -390,15 +388,15 @@ for c in "Зд".chars() {
 }
 ```
 
-This code will print the following:
+Ten kod wypisze następujące:
 
 ```text
 З
 д
 ```
 
-Alternatively, the `bytes` method returns each raw byte, which might be
-appropriate for your domain:
+Alternatywnie metoda `bytes` zwraca każdy surowy bajt, co może być
+odpowiednie dla twojej domeny:
 
 ```rust
 for b in "Зд".bytes() {
@@ -406,7 +404,7 @@ for b in "Зд".bytes() {
 }
 ```
 
-This code will print the 4 bytes that make up this string:
+Ten kod wypisze 4 bajty, które tworzą ten łańcuch:
 
 ```text
 208
@@ -415,33 +413,33 @@ This code will print the 4 bytes that make up this string:
 180
 ```
 
-But be sure to remember that valid Unicode scalar values may be made up of more
-than 1 byte.
+Ale pamiętaj, że poprawne wartości skalarne Unicode mogą składać się z więcej
+niż 1 bajtu.
 
-Getting grapheme clusters from strings, as with the Devanagari script, is
-complex, so this functionality is not provided by the standard library. Crates
-are available on [crates.io](https://crates.io/)<!-- ignore --> if this is the
-functionality you need.
+Uzyskiwanie klastrów grafemów z łańcuchów, jak w przypadku pisma Devanagari, jest
+złożone, więc ta funkcjonalność nie jest zapewniana przez bibliotekę standardową. Crate'y
+są dostępne na [crates.io](https://crates.io/)<!-- ignore -->, jeśli to jest
+funkcjonalność, której potrzebujesz.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="strings-are-not-so-simple"></a>
 
-### Handling the Complexities of Strings
+### Obsługa złożoności łańcuchów
 
-To summarize, strings are complicated. Different programming languages make
-different choices about how to present this complexity to the programmer. Rust
-has chosen to make the correct handling of `String` data the default behavior
-for all Rust programs, which means programmers have to put more thought into
-handling UTF-8 data up front. This trade-off exposes more of the complexity of
-strings than is apparent in other programming languages, but it prevents you
-from having to handle errors involving non-ASCII characters later in your
-development life cycle.
+Podsumowując, łańcuchy są skomplikowane. Różne języki programowania podejmują
+różne decyzje o tym, jak przedstawić tę złożoność programiście. Rust
+wybrał, aby poprawna obsługa danych `String` była domyślnym zachowaniem
+dla wszystkich programów Rust, co oznacza, że programiści muszą włożyć więcej myśli w
+obsługę danych UTF-8 z góry. Ten kompromis eksponuje więcej złożoności
+łańcuchów niż jest widoczne w innych językach programowania, ale zapobiega
+konieczności obsługi błędów związanych ze znakami nie-ASCII później w twoim
+cyklu życia rozwoju.
 
-The good news is that the standard library offers a lot of functionality built
-off the `String` and `&str` types to help handle these complex situations
-correctly. Be sure to check out the documentation for useful methods like
-`contains` for searching in a string and `replace` for substituting parts of a
-string with another string.
+Dobra wiadomość jest taka, że biblioteka standardowa oferuje wiele funkcjonalności zbudowanych
+na typach `String` i `&str`, aby pomóc poprawnie obsłużyć te złożone sytuacje.
+Upewnij się, że sprawdzisz dokumentację dla użytecznych metod, takich jak
+`contains` do wyszukiwania w łańcuchu i `replace` do zastępowania części
+łańcucha innym łańcuchem.
 
-Let’s switch to something a bit less complex: hash maps!
+Przejdźmy do czegoś trochę mniej złożonego: map haszujących!

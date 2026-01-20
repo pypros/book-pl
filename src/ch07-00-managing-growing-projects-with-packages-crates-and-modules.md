@@ -2,51 +2,51 @@
 
 <a id="managing-growing-projects-with-packages-crates-and-modules"></a>
 
-# Packages, Crates, and Modules
+# Pakiety, crate'y i moduły
 
-As you write large programs, organizing your code will become increasingly
-important. By grouping related functionality and separating code with distinct
-features, you’ll clarify where to find code that implements a particular
-feature and where to go to change how a feature works.
+Gdy piszesz duże programy, organizowanie kodu stanie się coraz bardziej
+ważne. Przez grupowanie powiązanej funkcjonalności i oddzielanie kodu z odrębnymi
+cechami wyjaśnisz, gdzie znaleźć kod, który implementuje konkretną
+cechę i gdzie pójść, aby zmienić sposób działania cechy.
 
-The programs we’ve written so far have been in one module in one file. As a
-project grows, you should organize code by splitting it into multiple modules
-and then multiple files. A package can contain multiple binary crates and
-optionally one library crate. As a package grows, you can extract parts into
-separate crates that become external dependencies. This chapter covers all
-these techniques. For very large projects comprising a set of interrelated
-packages that evolve together, Cargo provides workspaces, which we’ll cover in
-[“Cargo Workspaces”][workspaces]<!-- ignore --> in Chapter 14.
+Programy, które napisaliśmy do tej pory, były w jednym module w jednym pliku. Gdy
+projekt rośnie, powinieneś organizować kod przez podzielenie go na wiele modułów,
+a następnie wiele plików. Pakiet może zawierać wiele binarnych crate'ów i
+opcjonalnie jeden crate biblioteki. Gdy pakiet rośnie, możesz wyodrębnić części do
+oddzielnych crate'ów, które stają się zewnętrznymi zależnościami. Ten rozdział omawia wszystkie
+te techniki. Dla bardzo dużych projektów składających się z zestawu powiązanych
+pakietów, które ewoluują razem, Cargo zapewnia przestrzenie robocze, które omówimy w
+["Przestrzenie robocze Cargo"][workspaces]<!-- ignore --> w Rozdziale 14.
 
-We’ll also discuss encapsulating implementation details, which lets you reuse
-code at a higher level: Once you’ve implemented an operation, other code can
-call your code via its public interface without having to know how the
-implementation works. The way you write code defines which parts are public for
-other code to use and which parts are private implementation details that you
-reserve the right to change. This is another way to limit the amount of detail
-you have to keep in your head.
+Omówimy również enkapsulację szczegółów implementacji, która pozwala ci ponownie używać
+kodu na wyższym poziomie: Gdy zaimplementujesz operację, inny kod może
+wywołać twój kod przez jego publiczny interfejs bez konieczności wiedzy, jak
+implementacja działa. Sposób, w jaki piszesz kod, definiuje, które części są publiczne dla
+innego kodu do użycia, a które części są prywatnymi szczegółami implementacji, które
+rezerwujesz sobie prawo do zmiany. To jest kolejny sposób na ograniczenie ilości szczegółów,
+które musisz trzymać w głowie.
 
-A related concept is scope: The nested context in which code is written has a
-set of names that are defined as “in scope.” When reading, writing, and
-compiling code, programmers and compilers need to know whether a particular
-name at a particular spot refers to a variable, function, struct, enum, module,
-constant, or other item and what that item means. You can create scopes and
-change which names are in or out of scope. You can’t have two items with the
-same name in the same scope; tools are available to resolve name conflicts.
+Powiązaną koncepcją jest zakres: Zagnieżdżony kontekst, w którym kod jest pisany, ma
+zestaw nazw, które są zdefiniowane jako "w zakresie". Podczas czytania, pisania i
+kompilowania kodu programiści i kompilatory muszą wiedzieć, czy konkretna
+nazwa w konkretnym miejscu odnosi się do zmiennej, funkcji, struktury, enuma, modułu,
+stałej lub innego elementu i co ten element oznacza. Możesz tworzyć zakresy i
+zmieniać, które nazwy są w zakresie lub poza zakresem. Nie możesz mieć dwóch elementów z tą
+samą nazwą w tym samym zakresie; narzędzia są dostępne do rozwiązywania konfliktów nazw.
 
-Rust has a number of features that allow you to manage your code’s
-organization, including which details are exposed, which details are private,
-and what names are in each scope in your programs. These features, sometimes
-collectively referred to as the _module system_, include:
+Rust ma wiele funkcji, które pozwalają ci zarządzać organizacją twojego kodu,
+w tym które szczegóły są eksponowane, które szczegóły są prywatne
+i jakie nazwy są w każdym zakresie w twoich programach. Te funkcje, czasami
+zbiorowo nazywane _systemem modułów_, obejmują:
 
-* **Packages**: A Cargo feature that lets you build, test, and share crates
-* **Crates**: A tree of modules that produces a library or executable
-* **Modules and use**: Let you control the organization, scope, and privacy of
-paths
-* **Paths**: A way of naming an item, such as a struct, function, or module
+* **Pakiety**: Funkcja Cargo, która pozwala ci budować, testować i udostępniać crate'y
+* **Crate'y**: Drzewo modułów, które produkuje bibliotekę lub plik wykonywalny
+* **Moduły i use**: Pozwalają ci kontrolować organizację, zakres i prywatność
+ścieżek
+* **Ścieżki**: Sposób nazywania elementu, takiego jak struktura, funkcja lub moduł
 
-In this chapter, we’ll cover all these features, discuss how they interact, and
-explain how to use them to manage scope. By the end, you should have a solid
-understanding of the module system and be able to work with scopes like a pro!
+W tym rozdziale omówimy wszystkie te funkcje, przedyskutujemy, jak współdziałają, i
+wyjaśnimy, jak ich używać do zarządzania zakresem. Pod koniec powinieneś mieć solidne
+zrozumienie systemu modułów i być w stanie pracować z zakresami jak profesjonalista!
 
 [workspaces]: ch14-03-cargo-workspaces.html

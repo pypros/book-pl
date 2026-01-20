@@ -1,34 +1,34 @@
-## The Slice Type
+## Typ wycinek
 
-_Slices_ let you reference a contiguous sequence of elements in a
-[collection](ch08-00-common-collections.md)<!-- ignore -->. A slice is a kind
-of reference, so it does not have ownership.
+_Wycinki_ pozwalają ci odwoływać się do ciągłej sekwencji elementów w
+[kolekcji](ch08-00-common-collections.md)<!-- ignore -->. Wycinek jest rodzajem
+referencji, więc nie ma własności.
 
-Here’s a small programming problem: Write a function that takes a string of
-words separated by spaces and returns the first word it finds in that string.
-If the function doesn’t find a space in the string, the whole string must be
-one word, so the entire string should be returned.
+Oto mały problem programistyczny: Napisz funkcję, która przyjmuje łańcuch
+słów oddzielonych spacjami i zwraca pierwsze słowo, które znajdzie w tym łańcuchu.
+Jeśli funkcja nie znajdzie spacji w łańcuchu, cały łańcuch musi być
+jednym słowem, więc cały łańcuch powinien zostać zwrócony.
 
-> Note: For the purposes of introducing slices, we are assuming ASCII only in
-> this section; a more thorough discussion of UTF-8 handling is in the
-> [“Storing UTF-8 Encoded Text with Strings”][strings]<!-- ignore --> section
-> of Chapter 8.
+> Uwaga: Dla celów wprowadzenia wycinków zakładamy tylko ASCII w
+> tej sekcji; bardziej dokładna dyskusja o obsłudze UTF-8 jest w sekcji
+> ["Przechowywanie tekstu zakodowanego w UTF-8 za pomocą łańcuchów"][strings]<!-- ignore -->
+> Rozdziału 8.
 
-Let’s work through how we’d write the signature of this function without using
-slices, to understand the problem that slices will solve:
+Przeanalizujmy, jak napisalibyśmy sygnaturę tej funkcji bez używania
+wycinków, aby zrozumieć problem, który wycinki rozwiążą:
 
 ```rust,ignore
 fn first_word(s: &String) -> ?
 ```
 
-The `first_word` function has a parameter of type `&String`. We don’t need
-ownership, so this is fine. (In idiomatic Rust, functions do not take ownership
-of their arguments unless they need to, and the reasons for that will become
-clear as we keep going.) But what should we return? We don’t really have a way
-to talk about *part* of a string. However, we could return the index of the end
-of the word, indicated by a space. Let’s try that, as shown in Listing 4-7.
+Funkcja `first_word` ma parametr typu `&String`. Nie potrzebujemy
+własności, więc to jest w porządku. (W idiomatycznym Rust funkcje nie przejmują własności
+swoich argumentów, chyba że muszą, a powody tego staną się
+jasne, gdy będziemy kontynuować.) Ale co powinniśmy zwrócić? Nie mamy naprawdę sposobu,
+aby mówić o *części* łańcucha. Jednak moglibyśmy zwrócić indeks końca
+słowa, wskazany przez spację. Spróbujmy tego, jak pokazano w Listingu 4-7.
 
-<Listing number="4-7" file-name="src/main.rs" caption="The `first_word` function that returns a byte index value into the `String` parameter">
+<Listing number="4-7" file-name="src/main.rs" caption="Funkcja `first_word`, która zwraca wartość indeksu bajtu do parametru `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:here}}
@@ -36,50 +36,50 @@ of the word, indicated by a space. Let’s try that, as shown in Listing 4-7.
 
 </Listing>
 
-Because we need to go through the `String` element by element and check whether
-a value is a space, we’ll convert our `String` to an array of bytes using the
-`as_bytes` method.
+Ponieważ musimy przejść przez `String` element po elemencie i sprawdzić, czy
+wartość jest spacją, przekonwertujemy nasz `String` na tablicę bajtów używając
+metody `as_bytes`.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:as_bytes}}
 ```
 
-Next, we create an iterator over the array of bytes using the `iter` method:
+Następnie tworzymy iterator po tablicy bajtów używając metody `iter`:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:iter}}
 ```
 
-We’ll discuss iterators in more detail in [Chapter 13][ch13]<!-- ignore -->.
-For now, know that `iter` is a method that returns each element in a collection
-and that `enumerate` wraps the result of `iter` and returns each element as
-part of a tuple instead. The first element of the tuple returned from
-`enumerate` is the index, and the second element is a reference to the element.
-This is a bit more convenient than calculating the index ourselves.
+Omówimy iteratory bardziej szczegółowo w [Rozdziale 13][ch13]<!-- ignore -->.
+Na razie wiedz, że `iter` jest metodą, która zwraca każdy element w kolekcji,
+a `enumerate` opakowuje wynik `iter` i zwraca każdy element jako
+część krotki zamiast tego. Pierwszy element krotki zwróconej z
+`enumerate` jest indeksem, a drugi element jest referencją do elementu.
+To jest trochę wygodniejsze niż obliczanie indeksu samodzielnie.
 
-Because the `enumerate` method returns a tuple, we can use patterns to
-destructure that tuple. We’ll be discussing patterns more in [Chapter
-6][ch6]<!-- ignore -->. In the `for` loop, we specify a pattern that has `i`
-for the index in the tuple and `&item` for the single byte in the tuple.
-Because we get a reference to the element from `.iter().enumerate()`, we use
-`&` in the pattern.
+Ponieważ metoda `enumerate` zwraca krotkę, możemy użyć wzorców do
+destrukturyzacji tej krotki. Będziemy omawiać wzorce więcej w [Rozdziale
+6][ch6]<!-- ignore -->. W pętli `for` określamy wzorzec, który ma `i`
+dla indeksu w krotce i `&item` dla pojedynczego bajtu w krotce.
+Ponieważ otrzymujemy referencję do elementu z `.iter().enumerate()`, używamy
+`&` we wzorcu.
 
-Inside the `for` loop, we search for the byte that represents the space by
-using the byte literal syntax. If we find a space, we return the position.
-Otherwise, we return the length of the string by using `s.len()`.
+Wewnątrz pętli `for` szukamy bajtu, który reprezentuje spację, używając
+składni literału bajtowego. Jeśli znajdziemy spację, zwracamy pozycję.
+W przeciwnym razie zwracamy długość łańcucha używając `s.len()`.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:inside_for}}
 ```
 
-We now have a way to find out the index of the end of the first word in the
-string, but there’s a problem. We’re returning a `usize` on its own, but it’s
-only a meaningful number in the context of the `&String`. In other words,
-because it’s a separate value from the `String`, there’s no guarantee that it
-will still be valid in the future. Consider the program in Listing 4-8 that
-uses the `first_word` function from Listing 4-7.
+Mamy teraz sposób, aby dowiedzieć się indeksu końca pierwszego słowa w
+łańcuchu, ale jest problem. Zwracamy `usize` samodzielnie, ale to jest
+tylko znacząca liczba w kontekście `&String`. Innymi słowy,
+ponieważ jest to oddzielna wartość od `String`, nie ma gwarancji, że
+będzie nadal poprawna w przyszłości. Rozważ program w Listingu 4-8, który
+używa funkcji `first_word` z Listingu 4-7.
 
-<Listing number="4-8" file-name="src/main.rs" caption="Storing the result from calling the `first_word` function and then changing the `String` contents">
+<Listing number="4-8" file-name="src/main.rs" caption="Przechowywanie wyniku z wywołania funkcji `first_word`, a następnie zmiana zawartości `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-08/src/main.rs:here}}
@@ -87,60 +87,60 @@ uses the `first_word` function from Listing 4-7.
 
 </Listing>
 
-This program compiles without any errors and would also do so if we used `word`
-after calling `s.clear()`. Because `word` isn’t connected to the state of `s`
-at all, `word` still contains the value `5`. We could use that value `5` with
-the variable `s` to try to extract the first word out, but this would be a bug
-because the contents of `s` have changed since we saved `5` in `word`.
+Ten program kompiluje się bez żadnych błędów i również by to zrobił, gdybyśmy użyli `word`
+po wywołaniu `s.clear()`. Ponieważ `word` nie jest połączone ze stanem `s`
+w ogóle, `word` nadal zawiera wartość `5`. Moglibyśmy użyć tej wartości `5` z
+zmienną `s`, aby spróbować wyodrębnić pierwsze słowo, ale byłby to błąd,
+ponieważ zawartość `s` zmieniła się od czasu, gdy zapisaliśmy `5` w `word`.
 
-Having to worry about the index in `word` getting out of sync with the data in
-`s` is tedious and error-prone! Managing these indices is even more brittle if
-we write a `second_word` function. Its signature would have to look like this:
+Martwienie się o indeks w `word` wychodzący z synchronizacji z danymi w
+`s` jest żmudne i podatne na błędy! Zarządzanie tymi indeksami jest jeszcze bardziej kruche, jeśli
+napiszemy funkcję `second_word`. Jej sygnatura musiałaby wyglądać tak:
 
 ```rust,ignore
 fn second_word(s: &String) -> (usize, usize) {
 ```
 
-Now we’re tracking a starting _and_ an ending index, and we have even more
-values that were calculated from data in a particular state but aren’t tied to
-that state at all. We have three unrelated variables floating around that need
-to be kept in sync.
+Teraz śledzimy początkowy _i_ końcowy indeks, i mamy jeszcze więcej
+wartości, które zostały obliczone z danych w określonym stanie, ale nie są powiązane z
+tym stanem w ogóle. Mamy trzy niepowiązane zmienne unoszące się wokół, które muszą
+być utrzymywane w synchronizacji.
 
-Luckily, Rust has a solution to this problem: string slices.
+Na szczęście Rust ma rozwiązanie tego problemu: wycinki łańcuchów.
 
-### String Slices
+### Wycinki łańcuchów
 
-A _string slice_ is a reference to a contiguous sequence of the elements of a
-`String`, and it looks like this:
+_Wycinek łańcucha_ jest referencją do ciągłej sekwencji elementów
+`String` i wygląda tak:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-17-slice/src/main.rs:here}}
 ```
 
-Rather than a reference to the entire `String`, `hello` is a reference to a
-portion of the `String`, specified in the extra `[0..5]` bit. We create slices
-using a range within square brackets by specifying
-`[starting_index..ending_index]`, where _`starting_index`_ is the first
-position in the slice and _`ending_index`_ is one more than the last position
-in the slice. Internally, the slice data structure stores the starting position
-and the length of the slice, which corresponds to _`ending_index`_ minus
-_`starting_index`_. So, in the case of `let world = &s[6..11];`, `world` would
-be a slice that contains a pointer to the byte at index 6 of `s` with a length
-value of `5`.
+Zamiast referencji do całego `String`, `hello` jest referencją do
+części `String`, określonej w dodatkowym bicie `[0..5]`. Tworzymy wycinki
+używając zakresu w nawiasach kwadratowych przez określenie
+`[starting_index..ending_index]`, gdzie _`starting_index`_ jest pierwszą
+pozycją w wycinku, a _`ending_index`_ jest o jeden więcej niż ostatnia pozycja
+w wycinku. Wewnętrznie struktura danych wycinka przechowuje pozycję początkową
+i długość wycinka, która odpowiada _`ending_index`_ minus
+_`starting_index`_. Więc w przypadku `let world = &s[6..11];`, `world` byłby
+wycinkiem, który zawiera wskaźnik do bajtu na indeksie 6 `s` z wartością długości
+`5`.
 
-Figure 4-7 shows this in a diagram.
+Rysunek 4-7 pokazuje to na diagramie.
 
-<img alt="Three tables: a table representing the stack data of s, which points
-to the byte at index 0 in a table of the string data &quot;hello world&quot; on
-the heap. The third table represents the stack data of the slice world, which
-has a length value of 5 and points to byte 6 of the heap data table."
+<img alt="Trzy tabele: tabela reprezentująca dane stosu s, która wskazuje
+na bajt na indeksie 0 w tabeli danych łańcucha &quot;hello world&quot; na
+stercie. Trzecia tabela reprezentuje dane stosu wycinka world, który
+ma wartość długości 5 i wskazuje na bajt 6 tabeli danych sterty."
 src="img/trpl04-07.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-7: A string slice referring to part of a
+<span class="caption">Rysunek 4-7: Wycinek łańcucha odnoszący się do części
 `String`</span>
 
-With Rust’s `..` range syntax, if you want to start at index 0, you can drop
-the value before the two periods. In other words, these are equal:
+Ze składnią zakresu `..` Rusta, jeśli chcesz zacząć od indeksu 0, możesz pominąć
+wartość przed dwiema kropkami. Innymi słowy, są one równe:
 
 ```rust
 let s = String::from("hello");
@@ -149,8 +149,8 @@ let slice = &s[0..2];
 let slice = &s[..2];
 ```
 
-By the same token, if your slice includes the last byte of the `String`, you
-can drop the trailing number. That means these are equal:
+Podobnie, jeśli twój wycinek zawiera ostatni bajt `String`, możesz
+pominąć końcową liczbę. To oznacza, że są one równe:
 
 ```rust
 let s = String::from("hello");
@@ -161,8 +161,8 @@ let slice = &s[3..len];
 let slice = &s[3..];
 ```
 
-You can also drop both values to take a slice of the entire string. So, these
-are equal:
+Możesz również pominąć obie wartości, aby wziąć wycinek całego łańcucha. Więc są
+równe:
 
 ```rust
 let s = String::from("hello");
@@ -173,12 +173,12 @@ let slice = &s[0..len];
 let slice = &s[..];
 ```
 
-> Note: String slice range indices must occur at valid UTF-8 character
-> boundaries. If you attempt to create a string slice in the middle of a
-> multibyte character, your program will exit with an error.
+> Uwaga: Indeksy zakresu wycinka łańcucha muszą występować na poprawnych granicach
+> znaków UTF-8. Jeśli spróbujesz stworzyć wycinek łańcucha w środku
+> znaku wielobajtowego, twój program zakończy się błędem.
 
-With all this information in mind, let’s rewrite `first_word` to return a
-slice. The type that signifies “string slice” is written as `&str`:
+Mając wszystkie te informacje na uwadze, przepiszmy `first_word`, aby zwracała
+wycinek. Typ, który oznacza "wycinek łańcucha", jest zapisywany jako `&str`:
 
 <Listing file-name="src/main.rs">
 
@@ -188,30 +188,30 @@ slice. The type that signifies “string slice” is written as `&str`:
 
 </Listing>
 
-We get the index for the end of the word the same way we did in Listing 4-7, by
-looking for the first occurrence of a space. When we find a space, we return a
-string slice using the start of the string and the index of the space as the
-starting and ending indices.
+Otrzymujemy indeks końca słowa w ten sam sposób, co w Listingu 4-7, przez
+szukanie pierwszego wystąpienia spacji. Gdy znajdziemy spację, zwracamy
+wycinek łańcucha używając początku łańcucha i indeksu spacji jako
+indeksów początkowego i końcowego.
 
-Now when we call `first_word`, we get back a single value that is tied to the
-underlying data. The value is made up of a reference to the starting point of
-the slice and the number of elements in the slice.
+Teraz, gdy wywołujemy `first_word`, otrzymujemy z powrotem pojedynczą wartość, która jest powiązana z
+podstawowymi danymi. Wartość składa się z referencji do punktu początkowego
+wycinka i liczby elementów w wycinku.
 
-Returning a slice would also work for a `second_word` function:
+Zwracanie wycinka działałoby również dla funkcji `second_word`:
 
 ```rust,ignore
 fn second_word(s: &String) -> &str {
 ```
 
-We now have a straightforward API that’s much harder to mess up because the
-compiler will ensure that the references into the `String` remain valid.
-Remember the bug in the program in Listing 4-8, when we got the index to the
-end of the first word but then cleared the string so our index was invalid?
-That code was logically incorrect but didn’t show any immediate errors. The
-problems would show up later if we kept trying to use the first word index with
-an emptied string. Slices make this bug impossible and let us know much sooner
-that we have a problem with our code. Using the slice version of `first_word`
-will throw a compile-time error:
+Mamy teraz proste API, które jest znacznie trudniejsze do zepsucia, ponieważ
+kompilator zapewni, że referencje do `String` pozostaną poprawne.
+Pamiętasz błąd w programie w Listingu 4-8, gdy otrzymaliśmy indeks do
+końca pierwszego słowa, ale potem wyczyściliśmy łańcuch, więc nasz indeks był niepoprawny?
+Ten kod był logicznie niepoprawny, ale nie pokazywał żadnych natychmiastowych błędów.
+Problemy pojawiłyby się później, gdybyśmy dalej próbowali używać indeksu pierwszego słowa z
+opróżnionym łańcuchem. Wycinki sprawiają, że ten błąd jest niemożliwy i dają nam znać znacznie wcześniej,
+że mamy problem z naszym kodem. Używanie wersji wycinkowej `first_word`
+wyrzuci błąd czasu kompilacji:
 
 <Listing file-name="src/main.rs">
 
@@ -221,52 +221,52 @@ will throw a compile-time error:
 
 </Listing>
 
-Here’s the compiler error:
+Oto błąd kompilatora:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-19-slice-error/output.txt}}
 ```
 
-Recall from the borrowing rules that if we have an immutable reference to
-something, we cannot also take a mutable reference. Because `clear` needs to
-truncate the `String`, it needs to get a mutable reference. The `println!`
-after the call to `clear` uses the reference in `word`, so the immutable
-reference must still be active at that point. Rust disallows the mutable
-reference in `clear` and the immutable reference in `word` from existing at the
-same time, and compilation fails. Not only has Rust made our API easier to use,
-but it has also eliminated an entire class of errors at compile time!
+Przypomnij sobie z zasad wypożyczania, że jeśli mamy niemutowalną referencję do
+czegoś, nie możemy również wziąć mutowalnej referencji. Ponieważ `clear` musi
+obciąć `String`, musi otrzymać mutowalną referencję. `println!`
+po wywołaniu `clear` używa referencji w `word`, więc niemutowalna
+referencja musi nadal być aktywna w tym punkcie. Rust nie pozwala na mutowalną
+referencję w `clear` i niemutowalną referencję w `word` na istnienie w tym
+samym czasie, i kompilacja się nie powiedzie. Rust nie tylko uczynił nasze API łatwiejszym w użyciu,
+ale również wyeliminował całą klasę błędów w czasie kompilacji!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="string-literals-are-slices"></a>
 
-#### String Literals as Slices
+#### Literały łańcuchowe jako wycinki
 
-Recall that we talked about string literals being stored inside the binary. Now
-that we know about slices, we can properly understand string literals:
+Przypomnij sobie, że rozmawialiśmy o literałach łańcuchowych przechowywanych wewnątrz pliku binarnego. Teraz,
+gdy wiemy o wycinkach, możemy właściwie zrozumieć literały łańcuchowe:
 
 ```rust
 let s = "Hello, world!";
 ```
 
-The type of `s` here is `&str`: It’s a slice pointing to that specific point of
-the binary. This is also why string literals are immutable; `&str` is an
-immutable reference.
+Typ `s` tutaj to `&str`: To jest wycinek wskazujący na ten konkretny punkt
+pliku binarnego. To jest również powód, dla którego literały łańcuchowe są niemutowalne; `&str` jest
+niemutowalną referencją.
 
-#### String Slices as Parameters
+#### Wycinki łańcuchów jako parametry
 
-Knowing that you can take slices of literals and `String` values leads us to
-one more improvement on `first_word`, and that’s its signature:
+Wiedza, że możesz brać wycinki literałów i wartości `String`, prowadzi nas do
+jeszcze jednego ulepszenia `first_word`, a to jest jej sygnatura:
 
 ```rust,ignore
 fn first_word(s: &String) -> &str {
 ```
 
-A more experienced Rustacean would write the signature shown in Listing 4-9
-instead because it allows us to use the same function on both `&String` values
-and `&str` values.
+Bardziej doświadczony Rustowiec napisałby sygnaturę pokazaną w Listingu 4-9
+zamiast tego, ponieważ pozwala nam używać tej samej funkcji zarówno na wartościach `&String`,
+jak i wartościach `&str`.
 
-<Listing number="4-9" caption="Improving the `first_word` function by using a string slice for the type of the `s` parameter">
+<Listing number="4-9" caption="Ulepszanie funkcji `first_word` przez użycie wycinka łańcucha dla typu parametru `s`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-09/src/main.rs:here}}
@@ -274,14 +274,14 @@ and `&str` values.
 
 </Listing>
 
-If we have a string slice, we can pass that directly. If we have a `String`, we
-can pass a slice of the `String` or a reference to the `String`. This
-flexibility takes advantage of deref coercions, a feature we will cover in
-the [“Using Deref Coercions in Functions and Methods”][deref-coercions]<!--
-ignore --> section of Chapter 15.
+Jeśli mamy wycinek łańcucha, możemy przekazać go bezpośrednio. Jeśli mamy `String`, możemy
+przekazać wycinek `String` lub referencję do `String`. Ta
+elastyczność wykorzystuje koercje deref, funkcję, którą omówimy w
+sekcji ["Używanie koercji Deref w funkcjach i metodach"][deref-coercions]<!--
+ignore --> Rozdziału 15.
 
-Defining a function to take a string slice instead of a reference to a `String`
-makes our API more general and useful without losing any functionality:
+Definiowanie funkcji, która przyjmuje wycinek łańcucha zamiast referencji do `String`,
+sprawia, że nasze API jest bardziej ogólne i użyteczne bez utraty jakiejkolwiek funkcjonalności:
 
 <Listing file-name="src/main.rs">
 
@@ -291,17 +291,17 @@ makes our API more general and useful without losing any functionality:
 
 </Listing>
 
-### Other Slices
+### Inne wycinki
 
-String slices, as you might imagine, are specific to strings. But there’s a
-more general slice type too. Consider this array:
+Wycinki łańcuchów, jak możesz sobie wyobrazić, są specyficzne dla łańcuchów. Ale jest też
+bardziej ogólny typ wycinka. Rozważ tę tablicę:
 
 ```rust
 let a = [1, 2, 3, 4, 5];
 ```
 
-Just as we might want to refer to part of a string, we might want to refer to
-part of an array. We’d do so like this:
+Tak jak możemy chcieć odwołać się do części łańcucha, możemy chcieć odwołać się do
+części tablicy. Zrobilibyśmy to tak:
 
 ```rust
 let a = [1, 2, 3, 4, 5];
@@ -311,22 +311,22 @@ let slice = &a[1..3];
 assert_eq!(slice, &[2, 3]);
 ```
 
-This slice has the type `&[i32]`. It works the same way as string slices do, by
-storing a reference to the first element and a length. You’ll use this kind of
-slice for all sorts of other collections. We’ll discuss these collections in
-detail when we talk about vectors in Chapter 8.
+Ten wycinek ma typ `&[i32]`. Działa w ten sam sposób, co wycinki łańcuchów, przez
+przechowywanie referencji do pierwszego elementu i długości. Użyjesz tego rodzaju
+wycinka dla wszystkich innych kolekcji. Omówimy te kolekcje
+szczegółowo, gdy będziemy rozmawiać o wektorach w Rozdziale 8.
 
-## Summary
+## Podsumowanie
 
-The concepts of ownership, borrowing, and slices ensure memory safety in Rust
-programs at compile time. The Rust language gives you control over your memory
-usage in the same way as other systems programming languages. But having the
-owner of data automatically clean up that data when the owner goes out of scope
-means you don’t have to write and debug extra code to get this control.
+Koncepcje własności, wypożyczania i wycinków zapewniają bezpieczeństwo pamięci w programach
+Rust w czasie kompilacji. Język Rust daje ci kontrolę nad użyciem pamięci
+w taki sam sposób jak inne języki programowania systemowego. Ale posiadanie
+właściciela danych automatycznie czyszczącego te dane, gdy właściciel wychodzi poza zakres,
+oznacza, że nie musisz pisać i debugować dodatkowego kodu, aby uzyskać tę kontrolę.
 
-Ownership affects how lots of other parts of Rust work, so we’ll talk about
-these concepts further throughout the rest of the book. Let’s move on to
-Chapter 5 and look at grouping pieces of data together in a `struct`.
+Własność wpływa na to, jak wiele innych części Rusta działa, więc będziemy rozmawiać o
+tych koncepcjach dalej w całej reszcie książki. Przejdźmy do
+Rozdziału 5 i przyjrzyjmy się grupowaniu fragmentów danych razem w `struct`.
 
 [ch13]: ch13-02-iterators.html
 [ch6]: ch06-02-match.html#patterns-that-bind-to-values

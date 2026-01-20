@@ -2,37 +2,37 @@
 
 <a id="traits-defining-shared-behavior"></a>
 
-## Defining Shared Behavior with Traits
+## Definiowanie wspólnego zachowania za pomocą cech
 
-A _trait_ defines the functionality a particular type has and can share with
-other types. We can use traits to define shared behavior in an abstract way. We
-can use _trait bounds_ to specify that a generic type can be any type that has
-certain behavior.
+_Cecha_ definiuje funkcjonalność, którą ma określony typ i którą może dzielić z
+innymi typami. Możemy używać cech do definiowania wspólnego zachowania w sposób abstrakcyjny.
+Możemy używać _ograniczeń cech_, aby określić, że typ generyczny może być dowolnym typem, który ma
+określone zachowanie.
 
-> Note: Traits are similar to a feature often called _interfaces_ in other
-> languages, although with some differences.
+> Uwaga: Cechy są podobne do funkcji często nazywanej _interfejsami_ w innych
+> językach, chociaż z pewnymi różnicami.
 
-### Defining a Trait
+### Definiowanie cechy
 
-A type’s behavior consists of the methods we can call on that type. Different
-types share the same behavior if we can call the same methods on all of those
-types. Trait definitions are a way to group method signatures together to
-define a set of behaviors necessary to accomplish some purpose.
+Zachowanie typu składa się z metod, które możemy wywołać na tym typie. Różne
+typy dzielą to samo zachowanie, jeśli możemy wywołać te same metody na wszystkich tych
+typach. Definicje cech to sposób na grupowanie sygnatur metod razem, aby
+zdefiniować zestaw zachowań niezbędnych do osiągnięcia pewnego celu.
 
-For example, let’s say we have multiple structs that hold various kinds and
-amounts of text: a `NewsArticle` struct that holds a news story filed in a
-particular location and a `SocialPost` that can have, at most, 280 characters
-along with metadata that indicates whether it was a new post, a repost, or a
-reply to another post.
+Na przykład, powiedzmy, że mamy wiele struktur, które przechowują różne rodzaje i
+ilości tekstu: strukturę `NewsArticle`, która przechowuje wiadomość złożoną w
+określonej lokalizacji, i `SocialPost`, który może mieć maksymalnie 280 znaków
+wraz z metadanymi wskazującymi, czy był to nowy post, repost, czy
+odpowiedź na inny post.
 
-We want to make a media aggregator library crate named `aggregator` that can
-display summaries of data that might be stored in a `NewsArticle` or
-`SocialPost` instance. To do this, we need a summary from each type, and we’ll
-request that summary by calling a `summarize` method on an instance. Listing
-10-12 shows the definition of a public `Summary` trait that expresses this
-behavior.
+Chcemy stworzyć crate biblioteki agregatora mediów o nazwie `aggregator`, który może
+wyświetlać podsumowania danych, które mogą być przechowywane w instancji `NewsArticle` lub
+`SocialPost`. Aby to zrobić, potrzebujemy podsumowania z każdego typu i będziemy
+żądać tego podsumowania przez wywołanie metody `summarize` na instancji. Listing
+10-12 pokazuje definicję publicznej cechy `Summary`, która wyraża to
+zachowanie.
 
-<Listing number="10-12" file-name="src/lib.rs" caption="A `Summary` trait that consists of the behavior provided by a `summarize` method">
+<Listing number="10-12" file-name="src/lib.rs" caption="Cecha `Summary`, która składa się z zachowania dostarczonego przez metodę `summarize`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-12/src/lib.rs}}
@@ -40,33 +40,33 @@ behavior.
 
 </Listing>
 
-Here, we declare a trait using the `trait` keyword and then the trait’s name,
-which is `Summary` in this case. We also declare the trait as `pub` so that
-crates depending on this crate can make use of this trait too, as we’ll see in
-a few examples. Inside the curly brackets, we declare the method signatures
-that describe the behaviors of the types that implement this trait, which in
-this case is `fn summarize(&self) -> String`.
+Tutaj deklarujemy cechę używając słowa kluczowego `trait`, a następnie nazwy cechy,
+którą w tym przypadku jest `Summary`. Deklarujemy również cechę jako `pub`, aby
+crate'y zależne od tego crate'a mogły również korzystać z tej cechy, jak zobaczymy w
+kilku przykładach. Wewnątrz nawiasów klamrowych deklarujemy sygnatury metod,
+które opisują zachowania typów implementujących tę cechę, którą w
+tym przypadku jest `fn summarize(&self) -> String`.
 
-After the method signature, instead of providing an implementation within curly
-brackets, we use a semicolon. Each type implementing this trait must provide
-its own custom behavior for the body of the method. The compiler will enforce
-that any type that has the `Summary` trait will have the method `summarize`
-defined with this signature exactly.
+Po sygnaturze metody, zamiast dostarczać implementację w nawiasach
+klamrowych, używamy średnika. Każdy typ implementujący tę cechę musi dostarczyć
+własne niestandardowe zachowanie dla ciała metody. Kompilator wymusi,
+że każdy typ, który ma cechę `Summary`, będzie miał metodę `summarize`
+zdefiniowaną dokładnie z tą sygnaturą.
 
-A trait can have multiple methods in its body: The method signatures are listed
-one per line, and each line ends in a semicolon.
+Cecha może mieć wiele metod w swoim ciele: Sygnatury metod są wymienione
+jedna na linię, a każda linia kończy się średnikiem.
 
-### Implementing a Trait on a Type
+### Implementowanie cechy na typie
 
-Now that we’ve defined the desired signatures of the `Summary` trait’s methods,
-we can implement it on the types in our media aggregator. Listing 10-13 shows
-an implementation of the `Summary` trait on the `NewsArticle` struct that uses
-the headline, the author, and the location to create the return value of
-`summarize`. For the `SocialPost` struct, we define `summarize` as the username
-followed by the entire text of the post, assuming that the post content is
-already limited to 280 characters.
+Teraz, gdy zdefiniowaliśmy pożądane sygnatury metod cechy `Summary`,
+możemy zaimplementować ją na typach w naszym agregatorze mediów. Listing 10-13 pokazuje
+implementację cechy `Summary` na strukturze `NewsArticle`, która używa
+nagłówka, autora i lokalizacji do utworzenia wartości zwracanej przez
+`summarize`. Dla struktury `SocialPost` definiujemy `summarize` jako nazwę użytkownika,
+po której następuje cały tekst posta, zakładając, że zawartość posta jest
+już ograniczona do 280 znaków.
 
-<Listing number="10-13" file-name="src/lib.rs" caption="Implementing the `Summary` trait on the `NewsArticle` and `SocialPost` types">
+<Listing number="10-13" file-name="src/lib.rs" caption="Implementacja cechy `Summary` na typach `NewsArticle` i `SocialPost`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-13/src/lib.rs:here}}
@@ -74,64 +74,63 @@ already limited to 280 characters.
 
 </Listing>
 
-Implementing a trait on a type is similar to implementing regular methods. The
-difference is that after `impl`, we put the trait name we want to implement,
-then use the `for` keyword, and then specify the name of the type we want to
-implement the trait for. Within the `impl` block, we put the method signatures
-that the trait definition has defined. Instead of adding a semicolon after each
-signature, we use curly brackets and fill in the method body with the specific
-behavior that we want the methods of the trait to have for the particular type.
+Implementowanie cechy na typie jest podobne do implementowania zwykłych metod.
+Różnica polega na tym, że po `impl` umieszczamy nazwę cechy, którą chcemy zaimplementować,
+następnie używamy słowa kluczowego `for`, a następnie określamy nazwę typu, dla którego chcemy
+zaimplementować cechę. W bloku `impl` umieszczamy sygnatury metod,
+które definicja cechy zdefiniowała. Zamiast dodawać średnik po każdej
+sygnaturze, używamy nawiasów klamrowych i wypełniamy ciało metody konkretnym
+zachowaniem, które chcemy, aby metody cechy miały dla określonego typu.
 
-Now that the library has implemented the `Summary` trait on `NewsArticle` and
-`SocialPost`, users of the crate can call the trait methods on instances of
-`NewsArticle` and `SocialPost` in the same way we call regular methods. The only
-difference is that the user must bring the trait into scope as well as the
-types. Here’s an example of how a binary crate could use our `aggregator`
-library crate:
+Teraz, gdy biblioteka zaimplementowała cechę `Summary` na `NewsArticle` i
+`SocialPost`, użytkownicy crate'a mogą wywoływać metody cechy na instancjach
+`NewsArticle` i `SocialPost` w taki sam sposób, w jaki wywołujemy zwykłe metody. Jedyna
+różnica polega na tym, że użytkownik musi wprowadzić cechę do zakresu, a także
+typy. Oto przykład, jak binarny crate mógłby użyć naszego crate'a biblioteki `aggregator`:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-01-calling-trait-method/src/main.rs}}
 ```
 
-This code prints `1 new post: horse_ebooks: of course, as you probably already
+Ten kod wypisuje `1 new post: horse_ebooks: of course, as you probably already
 know, people`.
 
-Other crates that depend on the `aggregator` crate can also bring the `Summary`
-trait into scope to implement `Summary` on their own types. One restriction to
-note is that we can implement a trait on a type only if either the trait or the
-type, or both, are local to our crate. For example, we can implement standard
-library traits like `Display` on a custom type like `SocialPost` as part of our
-`aggregator` crate functionality because the type `SocialPost` is local to our
-`aggregator` crate. We can also implement `Summary` on `Vec<T>` in our
-`aggregator` crate because the trait `Summary` is local to our `aggregator`
-crate.
+Inne crate'y, które zależą od crate'a `aggregator`, mogą również wprowadzić cechę `Summary`
+do zakresu, aby zaimplementować `Summary` na swoich własnych typach. Jedno ograniczenie, które należy
+zauważyć, to że możemy zaimplementować cechę na typie tylko wtedy, gdy cecha lub
+typ, lub oba, są lokalne dla naszego crate'a. Na przykład możemy zaimplementować cechy biblioteki
+standardowej, takie jak `Display`, na niestandardowym typie, takim jak `SocialPost`, jako część
+funkcjonalności naszego crate'a `aggregator`, ponieważ typ `SocialPost` jest lokalny dla naszego
+crate'a `aggregator`. Możemy również zaimplementować `Summary` na `Vec<T>` w naszym
+crate'ie `aggregator`, ponieważ cecha `Summary` jest lokalna dla naszego crate'a
+`aggregator`.
 
-But we can’t implement external traits on external types. For example, we can’t
-implement the `Display` trait on `Vec<T>` within our `aggregator` crate,
-because `Display` and `Vec<T>` are both defined in the standard library and
-aren’t local to our `aggregator` crate. This restriction is part of a property
-called _coherence_, and more specifically the _orphan rule_, so named because
-the parent type is not present. This rule ensures that other people’s code
-can’t break your code and vice versa. Without the rule, two crates could
-implement the same trait for the same type, and Rust wouldn’t know which
-implementation to use.
+Ale nie możemy implementować zewnętrznych cech na zewnętrznych typach. Na przykład nie możemy
+zaimplementować cechy `Display` na `Vec<T>` w naszym crate'ie `aggregator`,
+ponieważ `Display` i `Vec<T>` są zdefiniowane w bibliotece standardowej i
+nie są lokalne dla naszego crate'a `aggregator`. To ograniczenie jest częścią właściwości
+zwanej _spójnością_, a dokładniej _regułą sieroty_, tak nazwanej, ponieważ
+typ rodzica nie jest obecny. Ta reguła zapewnia, że kod innych osób
+nie może zepsuć twojego kodu i odwrotnie. Bez tej reguły dwa crate'y mogłyby
+zaimplementować tę samą cechę dla tego samego typu, a Rust nie wiedziałby, której
+implementacji użyć.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="default-implementations"></a>
 
-### Using Default Implementations
+### Używanie domyślnych implementacji
 
-Sometimes it’s useful to have default behavior for some or all of the methods
-in a trait instead of requiring implementations for all methods on every type.
-Then, as we implement the trait on a particular type, we can keep or override
-each method’s default behavior.
+Czasami przydatne jest posiadanie domyślnego zachowania dla niektórych lub wszystkich metod
+w cesze zamiast wymagania implementacji dla wszystkich metod na każdym typie.
+Następnie, gdy implementujemy cechę na określonym typie, możemy zachować lub nadpisać
+domyślne zachowanie każdej metody.
 
-In Listing 10-14, we specify a default string for the `summarize` method of the
-`Summary` trait instead of only defining the method signature, as we did in
-Listing 10-12.
+W Listingu 10-14 określamy domyślny ciąg dla metody `summarize` cechy
+`Summary` zamiast tylko definiować sygnaturę metody, jak zrobiliśmy w
+Listingu 10-12.
 
-<Listing number="10-14" file-name="src/lib.rs" caption="Defining a `Summary` trait with a default implementation of the `summarize` method">
+<Listing number="10-14" file-name="src/lib.rs" caption="Definiowanie cechy `Summary` z domyślną implementacją metody `summarize`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-14/src/lib.rs:here}}
@@ -139,94 +138,94 @@ Listing 10-12.
 
 </Listing>
 
-To use a default implementation to summarize instances of `NewsArticle`, we
-specify an empty `impl` block with `impl Summary for NewsArticle {}`.
+Aby użyć domyślnej implementacji do podsumowania instancji `NewsArticle`, określamy
+pusty blok `impl` z `impl Summary for NewsArticle {}`.
 
-Even though we’re no longer defining the `summarize` method on `NewsArticle`
-directly, we’ve provided a default implementation and specified that
-`NewsArticle` implements the `Summary` trait. As a result, we can still call
-the `summarize` method on an instance of `NewsArticle`, like this:
+Mimo że nie definiujemy już metody `summarize` na `NewsArticle`
+bezpośrednio, dostarczyliśmy domyślną implementację i określiliśmy, że
+`NewsArticle` implementuje cechę `Summary`. W rezultacie nadal możemy wywołać
+metodę `summarize` na instancji `NewsArticle`, w ten sposób:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-02-calling-default-impl/src/main.rs:here}}
 ```
 
-This code prints `New article available! (Read more...)`.
+Ten kod wypisuje `New article available! (Read more...)`.
 
-Creating a default implementation doesn’t require us to change anything about
-the implementation of `Summary` on `SocialPost` in Listing 10-13. The reason is
-that the syntax for overriding a default implementation is the same as the
-syntax for implementing a trait method that doesn’t have a default
-implementation.
+Utworzenie domyślnej implementacji nie wymaga od nas zmiany czegokolwiek w
+implementacji `Summary` na `SocialPost` w Listingu 10-13. Powodem jest
+to, że składnia nadpisywania domyślnej implementacji jest taka sama jak
+składnia implementowania metody cechy, która nie ma domyślnej
+implementacji.
 
-Default implementations can call other methods in the same trait, even if those
-other methods don’t have a default implementation. In this way, a trait can
-provide a lot of useful functionality and only require implementors to specify
-a small part of it. For example, we could define the `Summary` trait to have a
-`summarize_author` method whose implementation is required, and then define a
-`summarize` method that has a default implementation that calls the
-`summarize_author` method:
+Domyślne implementacje mogą wywoływać inne metody w tej samej cesze, nawet jeśli te
+inne metody nie mają domyślnej implementacji. W ten sposób cecha może
+dostarczyć dużo użytecznej funkcjonalności i wymagać od implementatorów określenia tylko
+małej jej części. Na przykład moglibyśmy zdefiniować cechę `Summary`, aby miała
+metodę `summarize_author`, której implementacja jest wymagana, a następnie zdefiniować
+metodę `summarize`, która ma domyślną implementację wywołującą metodę
+`summarize_author`:
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-03-default-impl-calls-other-methods/src/lib.rs:here}}
 ```
 
-To use this version of `Summary`, we only need to define `summarize_author`
-when we implement the trait on a type:
+Aby użyć tej wersji `Summary`, musimy tylko zdefiniować `summarize_author`,
+gdy implementujemy cechę na typie:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-03-default-impl-calls-other-methods/src/lib.rs:impl}}
 ```
 
-After we define `summarize_author`, we can call `summarize` on instances of the
-`SocialPost` struct, and the default implementation of `summarize` will call the
-definition of `summarize_author` that we’ve provided. Because we’ve implemented
-`summarize_author`, the `Summary` trait has given us the behavior of the
-`summarize` method without requiring us to write any more code. Here’s what
-that looks like:
+Po zdefiniowaniu `summarize_author` możemy wywołać `summarize` na instancjach
+struktury `SocialPost`, a domyślna implementacja `summarize` wywoła
+definicję `summarize_author`, którą dostarczyliśmy. Ponieważ zaimplementowaliśmy
+`summarize_author`, cecha `Summary` dała nam zachowanie metody
+`summarize` bez wymagania od nas napisania więcej kodu. Oto jak
+to wygląda:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-03-default-impl-calls-other-methods/src/main.rs:here}}
 ```
 
-This code prints `1 new post: (Read more from @horse_ebooks...)`.
+Ten kod wypisuje `1 new post: (Read more from @horse_ebooks...)`.
 
-Note that it isn’t possible to call the default implementation from an
-overriding implementation of that same method.
+Zauważ, że nie jest możliwe wywołanie domyślnej implementacji z
+nadpisującej implementacji tej samej metody.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="traits-as-parameters"></a>
 
-### Using Traits as Parameters
+### Używanie cech jako parametrów
 
-Now that you know how to define and implement traits, we can explore how to use
-traits to define functions that accept many different types. We’ll use the
-`Summary` trait we implemented on the `NewsArticle` and `SocialPost` types in
-Listing 10-13 to define a `notify` function that calls the `summarize` method
-on its `item` parameter, which is of some type that implements the `Summary`
-trait. To do this, we use the `impl Trait` syntax, like this:
+Teraz, gdy wiesz, jak definiować i implementować cechy, możemy zbadać, jak używać
+cech do definiowania funkcji, które akceptują wiele różnych typów. Użyjemy cechy
+`Summary`, którą zaimplementowaliśmy na typach `NewsArticle` i `SocialPost` w
+Listingu 10-13, aby zdefiniować funkcję `notify`, która wywołuje metodę `summarize`
+na swoim parametrze `item`, który jest pewnego typu implementującego cechę `Summary`.
+Aby to zrobić, używamy składni `impl Trait`, w ten sposób:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-04-traits-as-parameters/src/lib.rs:here}}
 ```
 
-Instead of a concrete type for the `item` parameter, we specify the `impl`
-keyword and the trait name. This parameter accepts any type that implements the
-specified trait. In the body of `notify`, we can call any methods on `item`
-that come from the `Summary` trait, such as `summarize`. We can call `notify`
-and pass in any instance of `NewsArticle` or `SocialPost`. Code that calls the
-function with any other type, such as a `String` or an `i32`, won’t compile,
-because those types don’t implement `Summary`.
+Zamiast konkretnego typu dla parametru `item`, określamy słowo kluczowe `impl`
+i nazwę cechy. Ten parametr akceptuje dowolny typ, który implementuje
+określoną cechę. W ciele `notify` możemy wywołać dowolne metody na `item`,
+które pochodzą z cechy `Summary`, takie jak `summarize`. Możemy wywołać `notify`
+i przekazać dowolną instancję `NewsArticle` lub `SocialPost`. Kod, który wywołuje
+funkcję z dowolnym innym typem, takim jak `String` lub `i32`, nie skompiluje się,
+ponieważ te typy nie implementują `Summary`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="fixing-the-largest-function-with-trait-bounds"></a>
 
-#### Trait Bound Syntax
+#### Składnia ograniczeń cech
 
-The `impl Trait` syntax works for straightforward cases but is actually syntax
-sugar for a longer form known as a _trait bound_; it looks like this:
+Składnia `impl Trait` działa w prostych przypadkach, ale w rzeczywistości jest cukrem
+składniowym dla dłuższej formy znanej jako _ograniczenie cechy_; wygląda to tak:
 
 ```rust,ignore
 pub fn notify<T: Summary>(item: &T) {
@@ -234,128 +233,127 @@ pub fn notify<T: Summary>(item: &T) {
 }
 ```
 
-This longer form is equivalent to the example in the previous section but is
-more verbose. We place trait bounds with the declaration of the generic type
-parameter after a colon and inside angle brackets.
+Ta dłuższa forma jest równoważna przykładowi z poprzedniej sekcji, ale jest
+bardziej rozwlekła. Umieszczamy ograniczenia cech z deklaracją generycznego parametru
+typu po dwukropku i wewnątrz nawiasów kątowych.
 
-The `impl Trait` syntax is convenient and makes for more concise code in simple
-cases, while the fuller trait bound syntax can express more complexity in other
-cases. For example, we can have two parameters that implement `Summary`. Doing
-so with the `impl Trait` syntax looks like this:
+Składnia `impl Trait` jest wygodna i sprawia, że kod jest bardziej zwięzły w prostych
+przypadkach, podczas gdy pełniejsza składnia ograniczeń cech może wyrażać większą złożoność w innych
+przypadkach. Na przykład możemy mieć dwa parametry, które implementują `Summary`. Zrobienie
+tego ze składnią `impl Trait` wygląda tak:
 
 ```rust,ignore
 pub fn notify(item1: &impl Summary, item2: &impl Summary) {
 ```
 
-Using `impl Trait` is appropriate if we want this function to allow `item1` and
-`item2` to have different types (as long as both types implement `Summary`). If
-we want to force both parameters to have the same type, however, we must use a
-trait bound, like this:
+Używanie `impl Trait` jest odpowiednie, jeśli chcemy, aby ta funkcja pozwalała `item1` i
+`item2` mieć różne typy (o ile oba typy implementują `Summary`). Jeśli
+chcemy wymusić, aby oba parametry miały ten sam typ, musimy użyć
+ograniczenia cechy, w ten sposób:
 
 ```rust,ignore
 pub fn notify<T: Summary>(item1: &T, item2: &T) {
 ```
 
-The generic type `T` specified as the type of the `item1` and `item2`
-parameters constrains the function such that the concrete type of the value
-passed as an argument for `item1` and `item2` must be the same.
+Typ generyczny `T` określony jako typ parametrów `item1` i `item2`
+ogranicza funkcję tak, że konkretny typ wartości
+przekazanej jako argument dla `item1` i `item2` musi być taki sam.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="specifying-multiple-trait-bounds-with-the--syntax"></a>
 
-#### Multiple Trait Bounds with the `+` Syntax
+#### Wiele ograniczeń cech ze składnią `+`
 
-We can also specify more than one trait bound. Say we wanted `notify` to use
-display formatting as well as `summarize` on `item`: We specify in the `notify`
-definition that `item` must implement both `Display` and `Summary`. We can do
-so using the `+` syntax:
+Możemy również określić więcej niż jedno ograniczenie cechy. Powiedzmy, że chcieliśmy, aby `notify` używał
+formatowania wyświetlania, a także `summarize` na `item`: Określamy w definicji `notify`,
+że `item` musi implementować zarówno `Display`, jak i `Summary`. Możemy to zrobić
+używając składni `+`:
 
 ```rust,ignore
 pub fn notify(item: &(impl Summary + Display)) {
 ```
 
-The `+` syntax is also valid with trait bounds on generic types:
+Składnia `+` jest również poprawna z ograniczeniami cech na typach generycznych:
 
 ```rust,ignore
 pub fn notify<T: Summary + Display>(item: &T) {
 ```
 
-With the two trait bounds specified, the body of `notify` can call `summarize`
-and use `{}` to format `item`.
+Z dwoma określonymi ograniczeniami cech ciało `notify` może wywołać `summarize`
+i użyć `{}` do sformatowania `item`.
 
-#### Clearer Trait Bounds with `where` Clauses
+#### Jaśniejsze ograniczenia cech z klauzulami `where`
 
-Using too many trait bounds has its downsides. Each generic has its own trait
-bounds, so functions with multiple generic type parameters can contain lots of
-trait bound information between the function’s name and its parameter list,
-making the function signature hard to read. For this reason, Rust has alternate
-syntax for specifying trait bounds inside a `where` clause after the function
-signature. So, instead of writing this:
+Używanie zbyt wielu ograniczeń cech ma swoje wady. Każdy generyk ma własne
+ograniczenia cech, więc funkcje z wieloma generycznymi parametrami typu mogą zawierać dużo
+informacji o ograniczeniach cech między nazwą funkcji a jej listą parametrów,
+sprawiając, że sygnatura funkcji jest trudna do odczytania. Z tego powodu Rust ma alternatywną
+składnię do określania ograniczeń cech wewnątrz klauzuli `where` po sygnaturze
+funkcji. Więc zamiast pisać to:
 
 ```rust,ignore
 fn some_function<T: Display + Clone, U: Clone + Debug>(t: &T, u: &U) -> i32 {
 ```
 
-we can use a `where` clause, like this:
+możemy użyć klauzuli `where`, w ten sposób:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-07-where-clause/src/lib.rs:here}}
 ```
 
-This function’s signature is less cluttered: The function name, parameter list,
-and return type are close together, similar to a function without lots of trait
-bounds.
+Sygnatura tej funkcji jest mniej zagracona: Nazwa funkcji, lista parametrów
+i typ zwracany są blisko siebie, podobnie jak funkcja bez wielu
+ograniczeń cech.
 
-### Returning Types That Implement Traits
+### Zwracanie typów implementujących cechy
 
-We can also use the `impl Trait` syntax in the return position to return a
-value of some type that implements a trait, as shown here:
+Możemy również użyć składni `impl Trait` w pozycji zwracanej, aby zwrócić
+wartość pewnego typu, który implementuje cechę, jak pokazano tutaj:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-05-returning-impl-trait/src/lib.rs:here}}
 ```
 
-By using `impl Summary` for the return type, we specify that the
-`returns_summarizable` function returns some type that implements the `Summary`
-trait without naming the concrete type. In this case, `returns_summarizable`
-returns a `SocialPost`, but the code calling this function doesn’t need to know
-that.
+Używając `impl Summary` jako typu zwracanego, określamy, że funkcja
+`returns_summarizable` zwraca pewien typ, który implementuje cechę `Summary`
+bez nazywania konkretnego typu. W tym przypadku `returns_summarizable`
+zwraca `SocialPost`, ale kod wywołujący tę funkcję nie musi tego wiedzieć.
 
-The ability to specify a return type only by the trait it implements is
-especially useful in the context of closures and iterators, which we cover in
-Chapter 13. Closures and iterators create types that only the compiler knows or
-types that are very long to specify. The `impl Trait` syntax lets you concisely
-specify that a function returns some type that implements the `Iterator` trait
-without needing to write out a very long type.
+Możliwość określenia typu zwracanego tylko przez cechę, którą implementuje, jest
+szczególnie przydatna w kontekście domknięć i iteratorów, które omówimy w
+Rozdziale 13. Domknięcia i iteratory tworzą typy, które zna tylko kompilator, lub
+typy, które są bardzo długie do określenia. Składnia `impl Trait` pozwala zwięźle
+określić, że funkcja zwraca pewien typ, który implementuje cechę `Iterator`
+bez potrzeby wypisywania bardzo długiego typu.
 
-However, you can only use `impl Trait` if you’re returning a single type. For
-example, this code that returns either a `NewsArticle` or a `SocialPost` with
-the return type specified as `impl Summary` wouldn’t work:
+Jednak możesz użyć `impl Trait` tylko wtedy, gdy zwracasz pojedynczy typ. Na
+przykład ten kod, który zwraca albo `NewsArticle`, albo `SocialPost` z
+typem zwracanym określonym jako `impl Summary`, nie zadziała:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-06-impl-trait-returns-one-type/src/lib.rs:here}}
 ```
 
-Returning either a `NewsArticle` or a `SocialPost` isn’t allowed due to
-restrictions around how the `impl Trait` syntax is implemented in the compiler.
-We’ll cover how to write a function with this behavior in the [“Using Trait
-Objects to Abstract over Shared Behavior”][trait-objects]<!-- ignore -->
-section of Chapter 18.
+Zwracanie albo `NewsArticle`, albo `SocialPost` nie jest dozwolone z powodu
+ograniczeń dotyczących tego, jak składnia `impl Trait` jest zaimplementowana w kompilatorze.
+Omówimy, jak napisać funkcję z tym zachowaniem w sekcji ["Używanie obiektów
+cech do abstrakcji nad wspólnym zachowaniem"][trait-objects]<!-- ignore -->
+Rozdziału 18.
 
-### Using Trait Bounds to Conditionally Implement Methods
+### Używanie ograniczeń cech do warunkowego implementowania metod
 
-By using a trait bound with an `impl` block that uses generic type parameters,
-we can implement methods conditionally for types that implement the specified
-traits. For example, the type `Pair<T>` in Listing 10-15 always implements the
-`new` function to return a new instance of `Pair<T>` (recall from the [“Method
-Syntax”][methods]<!-- ignore --> section of Chapter 5 that `Self` is a type
-alias for the type of the `impl` block, which in this case is `Pair<T>`). But
-in the next `impl` block, `Pair<T>` only implements the `cmp_display` method if
-its inner type `T` implements the `PartialOrd` trait that enables comparison
-_and_ the `Display` trait that enables printing.
+Używając ograniczenia cechy z blokiem `impl`, który używa generycznych parametrów typu,
+możemy implementować metody warunkowo dla typów, które implementują określone
+cechy. Na przykład typ `Pair<T>` w Listingu 10-15 zawsze implementuje
+funkcję `new`, aby zwrócić nową instancję `Pair<T>` (przypomnij sobie z sekcji ["Składnia
+metod"][methods]<!-- ignore --> Rozdziału 5, że `Self` jest aliasem typu
+dla typu bloku `impl`, którym w tym przypadku jest `Pair<T>`). Ale
+w następnym bloku `impl` `Pair<T>` implementuje metodę `cmp_display` tylko wtedy, gdy
+jego wewnętrzny typ `T` implementuje cechę `PartialOrd`, która umożliwia porównanie,
+_i_ cechę `Display`, która umożliwia drukowanie.
 
-<Listing number="10-15" file-name="src/lib.rs" caption="Conditionally implementing methods on a generic type depending on trait bounds">
+<Listing number="10-15" file-name="src/lib.rs" caption="Warunkowe implementowanie metod na typie generycznym w zależności od ograniczeń cech">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-15/src/lib.rs}}
@@ -363,12 +361,12 @@ _and_ the `Display` trait that enables printing.
 
 </Listing>
 
-We can also conditionally implement a trait for any type that implements
-another trait. Implementations of a trait on any type that satisfies the trait
-bounds are called _blanket implementations_ and are used extensively in the
-Rust standard library. For example, the standard library implements the
-`ToString` trait on any type that implements the `Display` trait. The `impl`
-block in the standard library looks similar to this code:
+Możemy również warunkowo zaimplementować cechę dla dowolnego typu, który implementuje
+inną cechę. Implementacje cechy na dowolnym typie, który spełnia
+ograniczenia cech, nazywane są _implementacjami ogólnymi_ i są szeroko używane w
+bibliotece standardowej Rusta. Na przykład biblioteka standardowa implementuje
+cechę `ToString` na dowolnym typie, który implementuje cechę `Display`. Blok `impl`
+w bibliotece standardowej wygląda podobnie do tego kodu:
 
 ```rust,ignore
 impl<T: Display> ToString for T {
@@ -376,29 +374,30 @@ impl<T: Display> ToString for T {
 }
 ```
 
-Because the standard library has this blanket implementation, we can call the
-`to_string` method defined by the `ToString` trait on any type that implements
-the `Display` trait. For example, we can turn integers into their corresponding
-`String` values like this because integers implement `Display`:
+Ponieważ biblioteka standardowa ma tę implementację ogólną, możemy wywołać
+metodę `to_string` zdefiniowaną przez cechę `ToString` na dowolnym typie, który implementuje
+cechę `Display`. Na przykład możemy zamienić liczby całkowite na odpowiadające im
+wartości `String` w ten sposób, ponieważ liczby całkowite implementują `Display`:
 
 ```rust
 let s = 3.to_string();
 ```
 
-Blanket implementations appear in the documentation for the trait in the
-“Implementors” section.
+Implementacje ogólne pojawiają się w dokumentacji cechy w
+sekcji "Implementors".
 
-Traits and trait bounds let us write code that uses generic type parameters to
-reduce duplication but also specify to the compiler that we want the generic
-type to have particular behavior. The compiler can then use the trait bound
-information to check that all the concrete types used with our code provide the
-correct behavior. In dynamically typed languages, we would get an error at
-runtime if we called a method on a type that didn’t define the method. But Rust
-moves these errors to compile time so that we’re forced to fix the problems
-before our code is even able to run. Additionally, we don’t have to write code
-that checks for behavior at runtime, because we’ve already checked at compile
-time. Doing so improves performance without having to give up the flexibility
-of generics.
+Cechy i ograniczenia cech pozwalają nam pisać kod, który używa generycznych parametrów typu, aby
+zmniejszyć duplikację, ale również określić kompilatorowi, że chcemy, aby typ generyczny
+miał określone zachowanie. Kompilator może następnie użyć informacji o ograniczeniach cech,
+aby sprawdzić, czy wszystkie konkretne typy używane z naszym kodem zapewniają
+poprawne zachowanie. W językach dynamicznie typowanych otrzymalibyśmy błąd w
+czasie wykonania, gdybyśmy wywołali metodę na typie, który nie definiował metody. Ale Rust
+przenosi te błędy do czasu kompilacji, więc jesteśmy zmuszeni naprawić problemy,
+zanim nasz kod w ogóle będzie mógł działać. Dodatkowo nie musimy pisać kodu,
+który sprawdza zachowanie w czasie wykonania, ponieważ już sprawdziliśmy w czasie
+kompilacji. Czyniąc to, poprawiamy wydajność bez konieczności rezygnacji z elastyczności
+generyków.
 
 [trait-objects]: ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior
 [methods]: ch05-03-method-syntax.html#method-syntax
+

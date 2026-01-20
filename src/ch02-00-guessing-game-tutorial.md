@@ -1,33 +1,32 @@
-# Programming a Guessing Game
+# Programowanie gry zgadywania
 
-Let’s jump into Rust by working through a hands-on project together! This
-chapter introduces you to a few common Rust concepts by showing you how to use
-them in a real program. You’ll learn about `let`, `match`, methods, associated
-functions, external crates, and more! In the following chapters, we’ll explore
-these ideas in more detail. In this chapter, you’ll just practice the
-fundamentals.
+Zanurzmy się w Rust, pracując razem nad praktycznym projektem! Ten
+rozdział wprowadza Cię do kilku popularnych koncepcji Rusta, pokazując, jak ich używać
+w prawdziwym programie. Nauczysz się o `let`, `match`, metodach, funkcjach
+powiązanych, zewnętrznych crate i więcej! W następnych rozdziałach zbadamy
+te idee bardziej szczegółowo. W tym rozdziale po prostu przećwiczysz
+podstawy.
 
-We’ll implement a classic beginner programming problem: a guessing game. Here’s
-how it works: The program will generate a random integer between 1 and 100. It
-will then prompt the player to enter a guess. After a guess is entered, the
-program will indicate whether the guess is too low or too high. If the guess is
-correct, the game will print a congratulatory message and exit.
+Zaimplementujemy klasyczny problem programistyczny dla początkujących: grę zgadywania. Oto
+jak to działa: Program wygeneruje losową liczbę całkowitą między 1 a 100.
+Następnie poprosi gracza o wprowadzenie zgadywania. Po wprowadzeniu zgadywania
+program wskaże, czy zgadywanie jest za niskie, czy za wysokie. Jeśli zgadywanie jest
+poprawne, gra wypisze gratulacyjną wiadomość i zakończy się.
 
-## Setting Up a New Project
+## Konfiguracja nowego projektu
 
-To set up a new project, go to the _projects_ directory that you created in
-Chapter 1 and make a new project using Cargo, like so:
+Aby skonfigurować nowy projekt, przejdź do katalogu _projects_, który stworzyłeś w
+Rozdziale 1 i stwórz nowy projekt używając Cargo, tak jak to:
 
 ```console
 $ cargo new guessing_game
 $ cd guessing_game
 ```
 
-The first command, `cargo new`, takes the name of the project (`guessing_game`)
-as the first argument. The second command changes to the new project’s
-directory.
+Pierwsza komenda, `cargo new`, przyjmuje nazwę projektu (`guessing_game`)
+jako pierwszy argument. Druga komenda zmienia na katalog nowego projektu.
 
-Look at the generated _Cargo.toml_ file:
+Spójrz na wygenerowany plik _Cargo.toml_:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial
@@ -38,42 +37,42 @@ cargo run > output.txt 2>&1
 cd ../../..
 -->
 
-<span class="filename">Filename: Cargo.toml</span>
+<span class="filename">Nazwa pliku: Cargo.toml</span>
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/Cargo.toml}}
 ```
 
-As you saw in Chapter 1, `cargo new` generates a “Hello, world!” program for
-you. Check out the _src/main.rs_ file:
+Jak widziałeś w Rozdziale 1, `cargo new` generuje program "Hello, world!" dla
+Ciebie. Sprawdź plik _src/main.rs_:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/src/main.rs}}
 ```
 
-Now let’s compile this “Hello, world!” program and run it in the same step
-using the `cargo run` command:
+Teraz skompilujmy ten program "Hello, world!" i uruchommy go w tym samym kroku
+używając komendy `cargo run`:
 
 ```console
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/output.txt}}
 ```
 
-The `run` command comes in handy when you need to rapidly iterate on a project,
-as we’ll do in this game, quickly testing each iteration before moving on to
-the next one.
+Komenda `run` przydaje się, gdy musisz szybko iterować nad projektem,
+jak zrobimy w tej grze, szybko testując każdą iterację przed przejściem do
+następnej.
 
-Reopen the _src/main.rs_ file. You’ll be writing all the code in this file.
+Otwórz ponownie plik _src/main.rs_. Będziesz pisać cały kod w tym pliku.
 
-## Processing a Guess
+## Przetwarzanie zgadywania
 
-The first part of the guessing game program will ask for user input, process
-that input, and check that the input is in the expected form. To start, we’ll
-allow the player to input a guess. Enter the code in Listing 2-1 into
+Pierwsza część programu gry zgadywania zapyta o dane wejściowe użytkownika, przetworzy
+te dane i sprawdzi, czy dane są w oczekiwanej formie. Na początek
+pozwolimy graczowi wprowadzić zgadywanie. Wprowadź kod z Listingu 2-1 do
 _src/main.rs_.
 
-<Listing number="2-1" file-name="src/main.rs" caption="Code that gets a guess from the user and prints it">
+<Listing number="2-1" file-name="src/main.rs" caption="Kod, który pobiera zgadywanie od użytkownika i je wypisuje">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:all}}
@@ -81,208 +80,208 @@ _src/main.rs_.
 
 </Listing>
 
-This code contains a lot of information, so let’s go over it line by line. To
-obtain user input and then print the result as output, we need to bring the
-`io` input/output library into scope. The `io` library comes from the standard
-library, known as `std`:
+Ten kod zawiera wiele informacji, więc przejdźmy przez niego linia po linii. Aby
+uzyskać dane wejściowe użytkownika, a następnie wypisać wynik jako wyjście, musimy wprowadzić
+bibliotekę `io` wejścia/wyjścia do zakresu. Biblioteka `io` pochodzi z biblioteki
+standardowej, znanej jako `std`:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:io}}
 ```
 
-By default, Rust has a set of items defined in the standard library that it
-brings into the scope of every program. This set is called the _prelude_, and
-you can see everything in it [in the standard library documentation][prelude].
+Domyślnie Rust ma zestaw elementów zdefiniowanych w bibliotece standardowej, które
+wprowadza do zakresu każdego programu. Ten zestaw nazywa się _prelude_, i
+możesz zobaczyć wszystko w nim [w dokumentacji biblioteki standardowej][prelude].
 
-If a type you want to use isn’t in the prelude, you have to bring that type
-into scope explicitly with a `use` statement. Using the `std::io` library
-provides you with a number of useful features, including the ability to accept
-user input.
+Jeśli typ, którego chcesz użyć, nie jest w prelude, musisz wprowadzić ten typ
+do zakresu jawnie za pomocą instrukcji `use`. Używanie biblioteki `std::io`
+zapewnia Ci wiele użytecznych funkcji, włączając możliwość akceptowania
+danych wejściowych użytkownika.
 
-As you saw in Chapter 1, the `main` function is the entry point into the
-program:
+Jak widziałeś w Rozdziale 1, funkcja `main` jest punktem wejścia do
+programu:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:main}}
 ```
 
-The `fn` syntax declares a new function; the parentheses, `()`, indicate there
-are no parameters; and the curly bracket, `{`, starts the body of the function.
+Składnia `fn` deklaruje nową funkcję; nawiasy, `()`, wskazują, że nie ma
+parametrów; a nawias klamrowy, `{`, rozpoczyna ciało funkcji.
 
-As you also learned in Chapter 1, `println!` is a macro that prints a string to
-the screen:
+Jak również nauczyłeś się w Rozdziale 1, `println!` jest macro, które wypisuje łańcuch znaków na
+ekran:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:print}}
 ```
 
-This code is printing a prompt stating what the game is and requesting input
-from the user.
+Ten kod wypisuje prompt informujący, czym jest gra i żądający danych wejściowych
+od użytkownika.
 
-### Storing Values with Variables
+### Przechowywanie wartości za pomocą zmiennych
 
-Next, we’ll create a _variable_ to store the user input, like this:
+Następnie stworzymy _zmienną_ do przechowywania danych wejściowych użytkownika, tak jak to:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:string}}
 ```
 
-Now the program is getting interesting! There’s a lot going on in this little
-line. We use the `let` statement to create the variable. Here’s another example:
+Teraz program staje się interesujący! Dzieje się wiele w tej małej
+linii. Używamy instrukcji `let` do stworzenia zmiennej. Oto inny przykład:
 
 ```rust,ignore
 let apples = 5;
 ```
 
-This line creates a new variable named `apples` and binds it to the value `5`.
-In Rust, variables are immutable by default, meaning once we give the variable
-a value, the value won’t change. We’ll be discussing this concept in detail in
-the [“Variables and Mutability”][variables-and-mutability]<!-- ignore -->
-section in Chapter 3. To make a variable mutable, we add `mut` before the
-variable name:
+Ta linia tworzy nową zmienną o nazwie `apples` i wiąże ją z wartością `5`.
+W Rust zmienne są domyślnie niemodyfikowalne, co oznacza, że gdy damy zmiennej
+wartość, wartość się nie zmieni. Omówimy tę koncepcję szczegółowo w
+sekcji ["Zmienne i modyfikowalność"][variables-and-mutability]<!-- ignore -->
+w Rozdziale 3. Aby uczynić zmienną modyfikowalną, dodajemy `mut` przed
+nazwą zmiennej:
 
 ```rust,ignore
-let apples = 5; // immutable
-let mut bananas = 5; // mutable
+let apples = 5; // niemodyfikowalna
+let mut bananas = 5; // modyfikowalna
 ```
 
-> Note: The `//` syntax starts a comment that continues until the end of the
-> line. Rust ignores everything in comments. We’ll discuss comments in more
-> detail in [Chapter 3][comments]<!-- ignore -->.
+> Uwaga: Składnia `//` rozpoczyna komentarz, który trwa do końca
+> linii. Rust ignoruje wszystko w komentarzach. Omówimy komentarze bardziej
+> szczegółowo w [Rozdziale 3][comments]<!-- ignore -->.
 
-Returning to the guessing game program, you now know that `let mut guess` will
-introduce a mutable variable named `guess`. The equal sign (`=`) tells Rust we
-want to bind something to the variable now. On the right of the equal sign is
-the value that `guess` is bound to, which is the result of calling
-`String::new`, a function that returns a new instance of a `String`.
-[`String`][string]<!-- ignore --> is a string type provided by the standard
-library that is a growable, UTF-8 encoded bit of text.
+Wracając do programu gry zgadywania, teraz wiesz, że `let mut guess`
+wprowadzi modyfikowalną zmienną o nazwie `guess`. Znak równości (`=`) mówi Rustowi, że
+chcemy związać coś ze zmienną teraz. Po prawej stronie znaku równości jest
+wartość, z którą `guess` jest związane, która jest wynikiem wywołania
+`String::new`, funkcji, która zwraca nową instancję `String`.
+[`String`][string]<!-- ignore --> jest typem łańcucha znaków zapewnianym przez bibliotekę
+standardową, który jest rozszerzalnym, zakodowanym w UTF-8 fragmentem tekstu.
 
-The `::` syntax in the `::new` line indicates that `new` is an associated
-function of the `String` type. An _associated function_ is a function that’s
-implemented on a type, in this case `String`. This `new` function creates a
-new, empty string. You’ll find a `new` function on many types because it’s a
-common name for a function that makes a new value of some kind.
+Składnia `::` w linii `::new` wskazuje, że `new` jest funkcją
+powiązaną typu `String`. _Funkcja powiązana_ jest funkcją, która jest
+zaimplementowana na typie, w tym przypadku `String`. Ta funkcja `new` tworzy
+nowy, pusty łańcuch znaków. Znajdziesz funkcję `new` na wielu typach, ponieważ jest to
+popularna nazwa dla funkcji, która tworzy nową wartość jakiegoś rodzaju.
 
-In full, the `let mut guess = String::new();` line has created a mutable
-variable that is currently bound to a new, empty instance of a `String`. Whew!
+W całości linia `let mut guess = String::new();` stworzyła modyfikowalną
+zmienną, która jest obecnie związana z nową, pustą instancją `String`. Uff!
 
-### Receiving User Input
+### Odbieranie danych wejściowych użytkownika
 
-Recall that we included the input/output functionality from the standard
-library with `use std::io;` on the first line of the program. Now we’ll call
-the `stdin` function from the `io` module, which will allow us to handle user
-input:
+Przypomnij, że dołączyliśmy funkcjonalność wejścia/wyjścia z biblioteki
+standardowej za pomocą `use std::io;` w pierwszej linii programu. Teraz wywołamy
+funkcję `stdin` z modułu `io`, która pozwoli nam obsłużyć dane wejściowe
+użytkownika:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:read}}
 ```
 
-If we hadn’t imported the `io` module with `use std::io;` at the beginning of
-the program, we could still use the function by writing this function call as
-`std::io::stdin`. The `stdin` function returns an instance of
-[`std::io::Stdin`][iostdin]<!-- ignore -->, which is a type that represents a
-handle to the standard input for your terminal.
+Gdybyśmy nie zaimportowali modułu `io` za pomocą `use std::io;` na początku
+programu, moglibyśmy nadal użyć funkcji, pisząc to wywołanie funkcji jako
+`std::io::stdin`. Funkcja `stdin` zwraca instancję
+[`std::io::Stdin`][iostdin]<!-- ignore -->, która jest typem reprezentującym
+uchwyt do standardowego wejścia dla Twojego terminala.
 
-Next, the line `.read_line(&mut guess)` calls the [`read_line`][read_line]<!--
-ignore --> method on the standard input handle to get input from the user.
-We’re also passing `&mut guess` as the argument to `read_line` to tell it what
-string to store the user input in. The full job of `read_line` is to take
-whatever the user types into standard input and append that into a string
-(without overwriting its contents), so we therefore pass that string as an
-argument. The string argument needs to be mutable so that the method can change
-the string’s content.
+Następnie linia `.read_line(&mut guess)` wywołuje metodę [`read_line`][read_line]<!--
+ignore --> na uchwycie standardowego wejścia, aby uzyskać dane wejściowe od użytkownika.
+Przekazujemy również `&mut guess` jako argument do `read_line`, aby powiedzieć jej, w jakim
+łańcuchu znaków przechowywać dane wejściowe użytkownika. Pełnym zadaniem `read_line` jest wzięcie
+tego, co użytkownik wpisze do standardowego wejścia i dołączenie tego do łańcucha znaków
+(bez nadpisywania jego zawartości), więc przekazujemy ten łańcuch jako
+argument. Argument łańcucha musi być modyfikowalny, aby metoda mogła zmienić
+zawartość łańcucha.
 
-The `&` indicates that this argument is a _reference_, which gives you a way to
-let multiple parts of your code access one piece of data without needing to
-copy that data into memory multiple times. References are a complex feature,
-and one of Rust’s major advantages is how safe and easy it is to use
-references. You don’t need to know a lot of those details to finish this
-program. For now, all you need to know is that, like variables, references are
-immutable by default. Hence, you need to write `&mut guess` rather than
-`&guess` to make it mutable. (Chapter 4 will explain references more
-thoroughly.)
+`&` wskazuje, że ten argument jest _referencją_, która daje Ci sposób na
+pozwolenie wielu częściom kodu na dostęp do jednego fragmentu danych bez potrzeby
+kopiowania tych danych do pamięci wiele razy. Referencje są złożoną funkcją,
+a jedną z głównych zalet Rusta jest to, jak bezpieczne i łatwe jest używanie
+referencji. Nie musisz znać wielu tych szczegółów, aby ukończyć ten
+program. Na razie wszystko, co musisz wiedzieć, to że, podobnie jak zmienne, referencje są
+domyślnie niemodyfikowalne. Dlatego musisz napisać `&mut guess` zamiast
+`&guess`, aby uczynić ją modyfikowalną. (Rozdział 4 wyjaśni referencje bardziej
+dokładnie.)
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="handling-potential-failure-with-the-result-type"></a>
 
-### Handling Potential Failure with `Result`
+### Obsługa potencjalnej porażki z `Result`
 
-We’re still working on this line of code. We’re now discussing a third line of
-text, but note that it’s still part of a single logical line of code. The next
-part is this method:
+Nadal pracujemy nad tą linią kodu. Teraz omawiamy trzecią linię
+tekstu, ale zauważ, że to nadal część pojedynczej logicznej linii kodu. Następna
+część to ta metoda:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:expect}}
 ```
 
-We could have written this code as:
+Moglibyśmy napisać ten kod jako:
 
 ```rust,ignore
 io::stdin().read_line(&mut guess).expect("Failed to read line");
 ```
 
-However, one long line is difficult to read, so it’s best to divide it. It’s
-often wise to introduce a newline and other whitespace to help break up long
-lines when you call a method with the `.method_name()` syntax. Now let’s
-discuss what this line does.
+Jednak jedna długa linia jest trudna do czytania, więc najlepiej ją podzielić. Często
+mądrze jest wprowadzić nową linię i inne białe znaki, aby pomóc podzielić długie
+linie, gdy wywołujesz metodę ze składnią `.method_name()`. Teraz omówmy,
+co ta linia robi.
 
-As mentioned earlier, `read_line` puts whatever the user enters into the string
-we pass to it, but it also returns a `Result` value. [`Result`][result]<!--
-ignore --> is an [_enumeration_][enums]<!-- ignore -->, often called an _enum_,
-which is a type that can be in one of multiple possible states. We call each
-possible state a _variant_.
+Jak wspomniano wcześniej, `read_line` umieszcza to, co użytkownik wprowadzi, w łańcuchu znaków,
+który jej przekazujemy, ale również zwraca wartość `Result`. [`Result`][result]<!--
+ignore --> jest [_typem wyliczeniowym_][enums]<!-- ignore -->, często nazywanym _enum_,
+który jest typem, który może być w jednym z wielu możliwych stanów. Nazywamy każdy
+możliwy stan _wariantem_.
 
-[Chapter 6][enums]<!-- ignore --> will cover enums in more detail. The purpose
-of these `Result` types is to encode error-handling information.
+[Rozdział 6][enums]<!-- ignore --> omówi typy wyliczeniowe bardziej szczegółowo. Celem
+tych typów `Result` jest kodowanie informacji o obsłudze błędów.
 
-`Result`’s variants are `Ok` and `Err`. The `Ok` variant indicates the
-operation was successful, and it contains the successfully generated value.
-The `Err` variant means the operation failed, and it contains information
-about how or why the operation failed.
+Warianty `Result` to `Ok` i `Err`. Wariant `Ok` wskazuje, że
+operacja się powiodła i zawiera pomyślnie wygenerowaną wartość.
+Wariant `Err` oznacza, że operacja się nie powiodła i zawiera informacje
+o tym, jak lub dlaczego operacja się nie powiodła.
 
-Values of the `Result` type, like values of any type, have methods defined on
-them. An instance of `Result` has an [`expect` method][expect]<!-- ignore -->
-that you can call. If this instance of `Result` is an `Err` value, `expect`
-will cause the program to crash and display the message that you passed as an
-argument to `expect`. If the `read_line` method returns an `Err`, it would
-likely be the result of an error coming from the underlying operating system.
-If this instance of `Result` is an `Ok` value, `expect` will take the return
-value that `Ok` is holding and return just that value to you so that you can
-use it. In this case, that value is the number of bytes in the user’s input.
+Wartości typu `Result`, jak wartości dowolnego typu, mają zdefiniowane na
+nich metody. Instancja `Result` ma [metodę `expect`][expect]<!-- ignore -->,
+którą możesz wywołać. Jeśli ta instancja `Result` jest wartością `Err`, `expect`
+spowoduje awarię programu i wyświetli wiadomość, którą przekazałeś jako
+argument do `expect`. Jeśli metoda `read_line` zwróci `Err`, prawdopodobnie
+byłby to wynik błędu pochodzącego z podstawowego systemu operacyjnego.
+Jeśli ta instancja `Result` jest wartością `Ok`, `expect` weźmie wartość zwracaną,
+którą `Ok` przechowuje i zwróci tylko tę wartość, abyś mógł
+jej użyć. W tym przypadku ta wartość to liczba bajtów w danych wejściowych użytkownika.
 
-If you don’t call `expect`, the program will compile, but you’ll get a warning:
+Jeśli nie wywołasz `expect`, program się skompiluje, ale otrzymasz ostrzeżenie:
 
 ```console
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-02-without-expect/output.txt}}
 ```
 
-Rust warns that you haven’t used the `Result` value returned from `read_line`,
-indicating that the program hasn’t handled a possible error.
+Rust ostrzega, że nie użyłeś wartości `Result` zwróconej z `read_line`,
+wskazując, że program nie obsłużył możliwego błędu.
 
-The right way to suppress the warning is to actually write error-handling code,
-but in our case we just want to crash this program when a problem occurs, so we
-can use `expect`. You’ll learn about recovering from errors in [Chapter
+Właściwym sposobem na stłumienie ostrzeżenia jest faktyczne napisanie kodu obsługi błędów,
+ale w naszym przypadku chcemy po prostu, aby ten program się zawiesił, gdy wystąpi problem, więc
+możemy użyć `expect`. Nauczysz się o odzyskiwaniu z błędów w [Rozdziale
 9][recover]<!-- ignore -->.
 
-### Printing Values with `println!` Placeholders
+### Wypisywanie wartości za pomocą symboli zastępczych `println!`
 
-Aside from the closing curly bracket, there’s only one more line to discuss in
-the code so far:
+Oprócz zamykającego nawiasu klamrowego, jest tylko jedna linia do omówienia w
+kodzie do tej pory:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:print_guess}}
 ```
 
-This line prints the string that now contains the user’s input. The `{}` set of
-curly brackets is a placeholder: Think of `{}` as little crab pincers that hold
-a value in place. When printing the value of a variable, the variable name can
-go inside the curly brackets. When printing the result of evaluating an
-expression, place empty curly brackets in the format string, then follow the
-format string with a comma-separated list of expressions to print in each empty
-curly bracket placeholder in the same order. Printing a variable and the result
-of an expression in one call to `println!` would look like this:
+Ta linia wypisuje łańcuch znaków, który teraz zawiera dane wejściowe użytkownika. Zestaw
+nawiasów klamrowych `{}` jest symbolem zastępczym: Pomyśl o `{}` jak o małych szczypce kraba, które trzymają
+wartość na miejscu. Podczas wypisywania wartości zmiennej, nazwa zmiennej może
+znaleźć się wewnątrz nawiasów klamrowych. Podczas wypisywania wyniku ewaluacji
+wyrażenia, umieść puste nawiasy klamrowe w łańcuchu formatującym, następnie podążaj za
+łańcuchem formatującym z listą wyrażeń oddzielonych przecinkami do wypisania w każdym pustym
+symbolu zastępczym nawiasów klamrowych w tej samej kolejności. Wypisywanie zmiennej i wyniku
+wyrażenia w jednym wywołaniu `println!` wyglądałoby tak:
 
 ```rust
 let x = 5;
@@ -291,11 +290,11 @@ let y = 10;
 println!("x = {x} and y + 2 = {}", y + 2);
 ```
 
-This code would print `x = 5 and y + 2 = 12`.
+Ten kod wypisałby `x = 5 and y + 2 = 12`.
 
-### Testing the First Part
+### Testowanie pierwszej części
 
-Let’s test the first part of the guessing game. Run it using `cargo run`:
+Przetestujmy pierwszą część gry zgadywania. Uruchom ją używając `cargo run`:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-01/
@@ -314,34 +313,33 @@ Please input your guess.
 You guessed: 6
 ```
 
-At this point, the first part of the game is done: We’re getting input from the
-keyboard and then printing it.
+W tym momencie pierwsza część gry jest gotowa: Pobieramy dane wejściowe z
+klawiatury, a następnie je wypisujemy.
 
-## Generating a Secret Number
+## Generowanie tajnej liczby
 
-Next, we need to generate a secret number that the user will try to guess. The
-secret number should be different every time so that the game is fun to play
-more than once. We’ll use a random number between 1 and 100 so that the game
-isn’t too difficult. Rust doesn’t yet include random number functionality in
-its standard library. However, the Rust team does provide a [`rand`
-crate][randcrate] with said functionality.
+Następnie musimy wygenerować tajną liczbę, którą użytkownik będzie próbował zgadnąć.
+Tajna liczba powinna być inna za każdym razem, aby gra była zabawna do grania
+więcej niż raz. Użyjemy losowej liczby między 1 a 100, aby gra
+nie była zbyt trudna. Rust nie zawiera jeszcze funkcjonalności losowych liczb w
+swojej bibliotece standardowej. Jednak zespół Rusta zapewnia [crate `rand`][randcrate] z tą funkcjonalnością.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="using-a-crate-to-get-more-functionality"></a>
 
-### Increasing Functionality with a Crate
+### Zwiększanie funkcjonalności za pomocą crate
 
-Remember that a crate is a collection of Rust source code files. The project
-we’ve been building is a binary crate, which is an executable. The `rand` crate
-is a library crate, which contains code that is intended to be used in other
-programs and can’t be executed on its own.
+Pamiętaj, że crate jest kolekcją plików kodu źródłowego Rusta. Projekt,
+który budowaliśmy, jest binarnym crate, który jest plikiem wykonywalnym. Crate `rand`
+jest biblioteką crate, która zawiera kod przeznaczony do użycia w innych
+programach i nie może być wykonana samodzielnie.
 
-Cargo’s coordination of external crates is where Cargo really shines. Before we
-can write code that uses `rand`, we need to modify the _Cargo.toml_ file to
-include the `rand` crate as a dependency. Open that file now and add the
-following line to the bottom, beneath the `[dependencies]` section header that
-Cargo created for you. Be sure to specify `rand` exactly as we have here, with
-this version number, or the code examples in this tutorial may not work:
+Koordynacja zewnętrznych crate przez Cargo jest miejscem, gdzie Cargo naprawdę błyszczy. Zanim
+będziemy mogli napisać kod, który używa `rand`, musimy zmodyfikować plik _Cargo.toml_, aby
+dołączyć crate `rand` jako zależność. Otwórz ten plik teraz i dodaj
+następującą linię na dole, pod nagłówkiem sekcji `[dependencies]`, który
+Cargo stworzył dla Ciebie. Upewnij się, że określasz `rand` dokładnie tak, jak mamy tutaj, z
+tym numerem wersji, lub przykłady kodu w tym tutorialu mogą nie działać:
 
 <!-- When updating the version of `rand` used, also update the version of
 `rand` used in these files so they all match:
@@ -349,30 +347,29 @@ this version number, or the code examples in this tutorial may not work:
 * ch14-03-cargo-workspaces.md
 -->
 
-<span class="filename">Filename: Cargo.toml</span>
+<span class="filename">Nazwa pliku: Cargo.toml</span>
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-02/Cargo.toml:8:}}
 ```
 
-In the _Cargo.toml_ file, everything that follows a header is part of that
-section that continues until another section starts. In `[dependencies]`, you
-tell Cargo which external crates your project depends on and which versions of
-those crates you require. In this case, we specify the `rand` crate with the
-semantic version specifier `0.8.5`. Cargo understands [Semantic
-Versioning][semver]<!-- ignore --> (sometimes called _SemVer_), which is a
-standard for writing version numbers. The specifier `0.8.5` is actually
-shorthand for `^0.8.5`, which means any version that is at least 0.8.5 but
-below 0.9.0.
+W pliku _Cargo.toml_ wszystko, co następuje po nagłówku, jest częścią tej
+sekcji, która trwa do momentu rozpoczęcia innej sekcji. W `[dependencies]`
+mówisz Cargo, od których zewnętrznych crate zależy Twój projekt i których wersji
+tych crate potrzebujesz. W tym przypadku określamy crate `rand` ze
+specyfikatorem wersji semantycznej `0.8.5`. Cargo rozumie [Wersjonowanie
+Semantyczne][semver]<!-- ignore --> (czasami nazywane _SemVer_), które jest
+standardem pisania numerów wersji. Specyfikator `0.8.5` jest faktycznie
+skrótem dla `^0.8.5`, co oznacza dowolną wersję, która jest co najmniej 0.8.5, ale
+poniżej 0.9.0.
 
-Cargo considers these versions to have public APIs compatible with version
-0.8.5, and this specification ensures that you’ll get the latest patch release
-that will still compile with the code in this chapter. Any version 0.9.0 or
-greater is not guaranteed to have the same API as what the following examples
-use.
+Cargo uważa, że te wersje mają publiczne API kompatybilne z wersją
+0.8.5, a ta specyfikacja zapewnia, że otrzymasz najnowsze wydanie poprawki,
+które nadal będzie się kompilować z kodem w tym rozdziale. Każda wersja 0.9.0 lub
+większa nie ma gwarancji, że będzie miała to samo API, co używają następujące przykłady.
 
-Now, without changing any of the code, let’s build the project, as shown in
-Listing 2-2.
+Teraz, bez zmiany żadnego kodu, zbudujmy projekt, jak pokazano w
+Listingu 2-2.
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -380,7 +377,7 @@ rm Cargo.lock
 cargo clean
 cargo build -->
 
-<Listing number="2-2" caption="The output from running `cargo build` after adding the `rand` crate as a dependency">
+<Listing number="2-2" caption="Wynik uruchomienia `cargo build` po dodaniu crate `rand` jako zależności">
 
 ```console
 $ cargo build
@@ -407,30 +404,30 @@ $ cargo build
 
 </Listing>
 
-You may see different version numbers (but they will all be compatible with the
-code, thanks to SemVer!) and different lines (depending on the operating
-system), and the lines may be in a different order.
+Możesz zobaczyć różne numery wersji (ale wszystkie będą kompatybilne z
+kodem, dzięki SemVer!) i różne linie (w zależności od systemu
+operacyjnego), a linie mogą być w innej kolejności.
 
-When we include an external dependency, Cargo fetches the latest versions of
-everything that dependency needs from the _registry_, which is a copy of data
-from [Crates.io][cratesio]. Crates.io is where people in the Rust ecosystem
-post their open source Rust projects for others to use.
+Gdy dołączamy zewnętrzną zależność, Cargo pobiera najnowsze wersje
+wszystkiego, czego ta zależność potrzebuje z _rejestru_, który jest kopią danych
+z [Crates.io][cratesio]. Crates.io jest miejscem, gdzie ludzie w ekosystemie Rusta
+publikują swoje projekty Rusta open source dla innych do użycia.
 
-After updating the registry, Cargo checks the `[dependencies]` section and
-downloads any crates listed that aren’t already downloaded. In this case,
-although we only listed `rand` as a dependency, Cargo also grabbed other crates
-that `rand` depends on to work. After downloading the crates, Rust compiles
-them and then compiles the project with the dependencies available.
+Po zaktualizowaniu rejestru Cargo sprawdza sekcję `[dependencies]` i
+pobiera wszystkie wymienione crate, które nie zostały jeszcze pobrane. W tym przypadku,
+chociaż wymieniliśmy tylko `rand` jako zależność, Cargo również pobrało inne crate,
+od których `rand` zależy, aby działać. Po pobraniu crate Rust je kompiluje,
+a następnie kompiluje projekt z dostępnymi zależnościami.
 
-If you immediately run `cargo build` again without making any changes, you
-won’t get any output aside from the `Finished` line. Cargo knows it has already
-downloaded and compiled the dependencies, and you haven’t changed anything
-about them in your _Cargo.toml_ file. Cargo also knows that you haven’t changed
-anything about your code, so it doesn’t recompile that either. With nothing to
-do, it simply exits.
+Jeśli natychmiast uruchomisz `cargo build` ponownie bez wprowadzania żadnych zmian,
+nie otrzymasz żadnego wyniku poza linią `Finished`. Cargo wie, że już
+pobrało i skompilowało zależności, i nie zmieniłeś niczego
+o nich w pliku _Cargo.toml_. Cargo również wie, że nie zmieniłeś
+niczego w swoim kodzie, więc również tego nie rekompiluje. Nie mając nic do
+zrobienia, po prostu się kończy.
 
-If you open the _src/main.rs_ file, make a trivial change, and then save it and
-build again, you’ll only see two lines of output:
+Jeśli otworzysz plik _src/main.rs_, wprowadzisz trywialną zmianę, a następnie zapiszesz go i
+zbudujesz ponownie, zobaczysz tylko dwie linie wyniku:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -443,43 +440,42 @@ $ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
 ```
 
-These lines show that Cargo only updates the build with your tiny change to the
-_src/main.rs_ file. Your dependencies haven’t changed, so Cargo knows it can
-reuse what it has already downloaded and compiled for those.
+Te linie pokazują, że Cargo tylko aktualizuje kompilację z Twoją małą zmianą do
+pliku _src/main.rs_. Twoje zależności się nie zmieniły, więc Cargo wie, że może
+ponownie użyć tego, co już pobrało i skompilowało dla nich.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="ensuring-reproducible-builds-with-the-cargo-lock-file"></a>
 
-#### Ensuring Reproducible Builds
+#### Zapewnianie powtarzalnych kompilacji
 
-Cargo has a mechanism that ensures that you can rebuild the same artifact every
-time you or anyone else builds your code: Cargo will use only the versions of
-the dependencies you specified until you indicate otherwise. For example, say
-that next week version 0.8.6 of the `rand` crate comes out, and that version
-contains an important bug fix, but it also contains a regression that will
-break your code. To handle this, Rust creates the _Cargo.lock_ file the first
-time you run `cargo build`, so we now have this in the _guessing_game_
-directory.
+Cargo ma mechanizm, który zapewnia, że możesz przebudować ten sam artefakt za każdym
+razem, gdy Ty lub ktokolwiek inny buduje Twój kod: Cargo będzie używać tylko wersji
+zależności, które określiłeś, dopóki nie wskażesz inaczej. Na przykład, powiedzmy,
+że w przyszłym tygodniu wyjdzie wersja 0.8.6 crate `rand`, i ta wersja
+zawiera ważną poprawkę błędu, ale również zawiera regresję, która zepsuje
+Twój kod. Aby to obsłużyć, Rust tworzy plik _Cargo.lock_ za pierwszym
+razem, gdy uruchamiasz `cargo build`, więc teraz mamy to w katalogu _guessing_game_.
 
-When you build a project for the first time, Cargo figures out all the versions
-of the dependencies that fit the criteria and then writes them to the
-_Cargo.lock_ file. When you build your project in the future, Cargo will see
-that the _Cargo.lock_ file exists and will use the versions specified there
-rather than doing all the work of figuring out versions again. This lets you
-have a reproducible build automatically. In other words, your project will
-remain at 0.8.5 until you explicitly upgrade, thanks to the _Cargo.lock_ file.
-Because the _Cargo.lock_ file is important for reproducible builds, it’s often
-checked into source control with the rest of the code in your project.
+Gdy budujesz projekt po raz pierwszy, Cargo ustala wszystkie wersje
+zależności, które pasują do kryteriów, a następnie zapisuje je do
+pliku _Cargo.lock_. Gdy budujesz projekt w przyszłości, Cargo zobaczy,
+że plik _Cargo.lock_ istnieje i użyje wersji tam określonych
+zamiast wykonywać całą pracę ustalania wersji ponownie. To pozwala
+mieć powtarzalną kompilację automatycznie. Innymi słowy, Twój projekt pozostanie
+na 0.8.5, dopóki jawnie nie zaktualizujesz, dzięki plikowi _Cargo.lock_.
+Ponieważ plik _Cargo.lock_ jest ważny dla powtarzalnych kompilacji, często jest
+sprawdzany do kontroli źródła z resztą kodu w Twoim projekcie.
 
-#### Updating a Crate to Get a New Version
+#### Aktualizowanie crate, aby uzyskać nową wersję
 
-When you _do_ want to update a crate, Cargo provides the command `update`,
-which will ignore the _Cargo.lock_ file and figure out all the latest versions
-that fit your specifications in _Cargo.toml_. Cargo will then write those
-versions to the _Cargo.lock_ file. Otherwise, by default, Cargo will only look
-for versions greater than 0.8.5 and less than 0.9.0. If the `rand` crate has
-released the two new versions 0.8.6 and 0.999.0, you would see the following if
-you ran `cargo update`:
+Gdy _chcesz_ zaktualizować crate, Cargo zapewnia komendę `update`,
+która zignoruje plik _Cargo.lock_ i ustali wszystkie najnowsze wersje,
+które pasują do Twoich specyfikacji w _Cargo.toml_. Cargo następnie zapisze te
+wersje do pliku _Cargo.lock_. W przeciwnym razie, domyślnie, Cargo będzie tylko szukać
+wersji większych niż 0.8.5 i mniejszych niż 0.9.0. Jeśli crate `rand` wydał
+dwie nowe wersje 0.8.6 i 0.999.0, zobaczyłbyś następujące, gdybyś
+uruchomił `cargo update`:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -494,34 +490,34 @@ $ cargo update
     Updating rand v0.8.5 -> v0.8.6 (available: v0.999.0)
 ```
 
-Cargo ignores the 0.999.0 release. At this point, you would also notice a
-change in your _Cargo.lock_ file noting that the version of the `rand` crate
-you are now using is 0.8.6. To use `rand` version 0.999.0 or any version in the
-0.999._x_ series, you’d have to update the _Cargo.toml_ file to look like this
-instead (don’t actually make this change because the following examples assume
-you’re using `rand` 0.8):
+Cargo ignoruje wydanie 0.999.0. W tym momencie zauważyłbyś również
+zmianę w pliku _Cargo.lock_ notującą, że wersja crate `rand`,
+której teraz używasz, to 0.8.6. Aby użyć wersji `rand` 0.999.0 lub dowolnej wersji w
+serii 0.999._x_, musiałbyś zaktualizować plik _Cargo.toml_, aby wyglądał tak
+zamiast tego (nie rób faktycznie tej zmiany, ponieważ następujące przykłady zakładają,
+że używasz `rand` 0.8):
 
 ```toml
 [dependencies]
 rand = "0.999.0"
 ```
 
-The next time you run `cargo build`, Cargo will update the registry of crates
-available and reevaluate your `rand` requirements according to the new version
-you have specified.
+Następnym razem, gdy uruchomisz `cargo build`, Cargo zaktualizuje rejestr dostępnych crate
+i ponownie oceni Twoje wymagania `rand` zgodnie z nową wersją,
+którą określiłeś.
 
-There’s a lot more to say about [Cargo][doccargo]<!-- ignore --> and [its
-ecosystem][doccratesio]<!-- ignore -->, which we’ll discuss in Chapter 14, but
-for now, that’s all you need to know. Cargo makes it very easy to reuse
-libraries, so Rustaceans are able to write smaller projects that are assembled
-from a number of packages.
+Jest wiele więcej do powiedzenia o [Cargo][doccargo]<!-- ignore --> i [jego
+ekosystemie][doccratesio]<!-- ignore -->, o czym porozmawiamy w Rozdziale 14, ale
+na razie to wszystko, co musisz wiedzieć. Cargo bardzo ułatwia ponowne używanie
+bibliotek, więc Rustaceanie są w stanie pisać mniejsze projekty, które są złożone
+z wielu pakietów.
 
-### Generating a Random Number
+### Generowanie losowej liczby
 
-Let’s start using `rand` to generate a number to guess. The next step is to
-update _src/main.rs_, as shown in Listing 2-3.
+Zacznijmy używać `rand` do wygenerowania liczby do zgadnięcia. Następnym krokiem jest
+zaktualizowanie _src/main.rs_, jak pokazano w Listingu 2-3.
 
-<Listing number="2-3" file-name="src/main.rs" caption="Adding code to generate a random number">
+<Listing number="2-3" file-name="src/main.rs" caption="Dodawanie kodu do generowania losowej liczby">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-03/src/main.rs:all}}
@@ -529,35 +525,35 @@ update _src/main.rs_, as shown in Listing 2-3.
 
 </Listing>
 
-First, we add the line `use rand::Rng;`. The `Rng` trait defines methods that
-random number generators implement, and this trait must be in scope for us to
-use those methods. Chapter 10 will cover traits in detail.
+Najpierw dodajemy linię `use rand::Rng;`. Trait `Rng` definiuje metody, które
+generatory liczb losowych implementują, i ten trait musi być w zakresie, abyśmy mogli
+używać tych metod. Rozdział 10 omówi trait szczegółowo.
 
-Next, we’re adding two lines in the middle. In the first line, we call the
-`rand::thread_rng` function that gives us the particular random number
-generator we’re going to use: one that is local to the current thread of
-execution and is seeded by the operating system. Then, we call the `gen_range`
-method on the random number generator. This method is defined by the `Rng`
-trait that we brought into scope with the `use rand::Rng;` statement. The
-`gen_range` method takes a range expression as an argument and generates a
-random number in the range. The kind of range expression we’re using here takes
-the form `start..=end` and is inclusive on the lower and upper bounds, so we
-need to specify `1..=100` to request a number between 1 and 100.
+Następnie dodajemy dwie linie w środku. W pierwszej linii wywołujemy
+funkcję `rand::thread_rng`, która daje nam konkretny generator liczb
+losowych, którego będziemy używać: taki, który jest lokalny dla bieżącego wątku
+wykonania i jest zasilany przez system operacyjny. Następnie wywołujemy metodę `gen_range`
+na generatorze liczb losowych. Ta metoda jest zdefiniowana przez trait `Rng`,
+który wprowadziliśmy do zakresu za pomocą instrukcji `use rand::Rng;`.
+Metoda `gen_range` przyjmuje wyrażenie zakresu jako argument i generuje
+losową liczbę w zakresie. Rodzaj wyrażenia zakresu, którego tutaj używamy, przyjmuje
+formę `start..=end` i jest włączający na dolnych i górnych granicach, więc
+musimy określić `1..=100`, aby zażądać liczby między 1 a 100.
 
-> Note: You won’t just know which traits to use and which methods and functions
-> to call from a crate, so each crate has documentation with instructions for
-> using it. Another neat feature of Cargo is that running the `cargo doc
-> --open` command will build documentation provided by all your dependencies
-> locally and open it in your browser. If you’re interested in other
-> functionality in the `rand` crate, for example, run `cargo doc --open` and
-> click `rand` in the sidebar on the left.
+> Uwaga: Nie będziesz po prostu wiedzieć, których trait używać i których metod i funkcji
+> wywołać z crate, więc każdy crate ma dokumentację z instrukcjami
+> używania go. Inną fajną funkcją Cargo jest to, że uruchomienie komendy `cargo doc
+> --open` zbuduje dokumentację dostarczoną przez wszystkie Twoje zależności
+> lokalnie i otworzy ją w przeglądarce. Jeśli jesteś zainteresowany inną
+> funkcjonalnością w crate `rand`, na przykład, uruchom `cargo doc --open` i
+> kliknij `rand` na pasku bocznym po lewej.
 
-The second new line prints the secret number. This is useful while we’re
-developing the program to be able to test it, but we’ll delete it from the
-final version. It’s not much of a game if the program prints the answer as soon
-as it starts!
+Druga nowa linia wypisuje tajną liczbę. Jest to użyteczne, gdy
+rozwijamy program, aby móc go przetestować, ale usuniemy to z
+ostatecznej wersji. To nie jest zbyt gra, jeśli program wypisuje odpowiedź, jak tylko
+się uruchomi!
 
-Try running the program a few times:
+Spróbuj uruchomić program kilka razy:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-03/
@@ -588,16 +584,16 @@ Please input your guess.
 You guessed: 5
 ```
 
-You should get different random numbers, and they should all be numbers between
-1 and 100. Great job!
+Powinieneś otrzymać różne losowe liczby, i wszystkie powinny być liczbami między
+1 a 100. Świetna robota!
 
-## Comparing the Guess to the Secret Number
+## Porównywanie zgadywania z tajną liczbą
 
-Now that we have user input and a random number, we can compare them. That step
-is shown in Listing 2-4. Note that this code won’t compile just yet, as we will
-explain.
+Teraz, gdy mamy dane wejściowe użytkownika i losową liczbę, możemy je porównać. Ten krok
+jest pokazany w Listingu 2-4. Zauważ, że ten kod jeszcze się nie skompiluje, jak
+wyjaśnimy.
 
-<Listing number="2-4" file-name="src/main.rs" caption="Handling the possible return values of comparing two numbers">
+<Listing number="2-4" file-name="src/main.rs" caption="Obsługa możliwych wartości zwracanych z porównywania dwóch liczb">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-04/src/main.rs:here}}
@@ -605,44 +601,44 @@ explain.
 
 </Listing>
 
-First, we add another `use` statement, bringing a type called
-`std::cmp::Ordering` into scope from the standard library. The `Ordering` type
-is another enum and has the variants `Less`, `Greater`, and `Equal`. These are
-the three outcomes that are possible when you compare two values.
+Najpierw dodajemy kolejną instrukcję `use`, wprowadzając typ o nazwie
+`std::cmp::Ordering` do zakresu z biblioteki standardowej. Typ `Ordering`
+jest kolejnym typem wyliczeniowym i ma warianty `Less`, `Greater` i `Equal`. To są
+trzy możliwe wyniki, gdy porównujesz dwie wartości.
 
-Then, we add five new lines at the bottom that use the `Ordering` type. The
-`cmp` method compares two values and can be called on anything that can be
-compared. It takes a reference to whatever you want to compare with: Here, it’s
-comparing `guess` to `secret_number`. Then, it returns a variant of the
-`Ordering` enum we brought into scope with the `use` statement. We use a
-[`match`][match]<!-- ignore --> expression to decide what to do next based on
-which variant of `Ordering` was returned from the call to `cmp` with the values
-in `guess` and `secret_number`.
+Następnie dodajemy pięć nowych linii na dole, które używają typu `Ordering`.
+Metoda `cmp` porównuje dwie wartości i może być wywołana na wszystkim, co może być
+porównane. Przyjmuje referencję do tego, z czym chcesz porównać: Tutaj
+porównuje `guess` z `secret_number`. Następnie zwraca wariant
+typu wyliczeniowego `Ordering`, który wprowadziliśmy do zakresu za pomocą instrukcji `use`. Używamy
+wyrażenia [`match`][match]<!-- ignore -->, aby zdecydować, co zrobić dalej na podstawie
+tego, który wariant `Ordering` został zwrócony z wywołania `cmp` z wartościami
+w `guess` i `secret_number`.
 
-A `match` expression is made up of _arms_. An arm consists of a _pattern_ to
-match against, and the code that should be run if the value given to `match`
-fits that arm’s pattern. Rust takes the value given to `match` and looks
-through each arm’s pattern in turn. Patterns and the `match` construct are
-powerful Rust features: They let you express a variety of situations your code
-might encounter, and they make sure you handle them all. These features will be
-covered in detail in Chapter 6 and Chapter 19, respectively.
+Wyrażenie `match` składa się z _ramion_. Ramię składa się ze _wzorca_ do
+dopasowania i kodu, który powinien być uruchomiony, jeśli wartość podana do `match`
+pasuje do wzorca tego ramienia. Rust bierze wartość podaną do `match` i patrzy
+przez wzorzec każdego ramienia po kolei. Wzorce i konstrukcja `match` są
+potężnymi funkcjami Rusta: Pozwalają wyrazić różnorodność sytuacji, które Twój kod
+może napotkać, i upewniają się, że obsługujesz je wszystkie. Te funkcje będą
+omówione szczegółowo odpowiednio w Rozdziale 6 i Rozdziale 19.
 
-Let’s walk through an example with the `match` expression we use here. Say that
-the user has guessed 50 and the randomly generated secret number this time is
+Przejdźmy przez przykład z wyrażeniem `match`, którego tutaj używamy. Powiedzmy, że
+użytkownik zgadł 50, a losowo wygenerowana tajna liczba tym razem to
 38.
 
-When the code compares 50 to 38, the `cmp` method will return
-`Ordering::Greater` because 50 is greater than 38. The `match` expression gets
-the `Ordering::Greater` value and starts checking each arm’s pattern. It looks
-at the first arm’s pattern, `Ordering::Less`, and sees that the value
-`Ordering::Greater` does not match `Ordering::Less`, so it ignores the code in
-that arm and moves to the next arm. The next arm’s pattern is
-`Ordering::Greater`, which _does_ match `Ordering::Greater`! The associated
-code in that arm will execute and print `Too big!` to the screen. The `match`
-expression ends after the first successful match, so it won’t look at the last
-arm in this scenario.
+Gdy kod porównuje 50 z 38, metoda `cmp` zwróci
+`Ordering::Greater`, ponieważ 50 jest większe niż 38. Wyrażenie `match` otrzymuje
+wartość `Ordering::Greater` i zaczyna sprawdzać wzorzec każdego ramienia. Patrzy
+na wzorzec pierwszego ramienia, `Ordering::Less`, i widzi, że wartość
+`Ordering::Greater` nie pasuje do `Ordering::Less`, więc ignoruje kod w
+tym ramieniu i przechodzi do następnego ramienia. Wzorzec następnego ramienia to
+`Ordering::Greater`, który _pasuje_ do `Ordering::Greater`! Powiązany
+kod w tym ramieniu zostanie wykonany i wypisze `Too big!` na ekran. Wyrażenie `match`
+kończy się po pierwszym udanym dopasowaniu, więc nie spojrzy na ostatnie
+ramię w tym scenariuszu.
 
-However, the code in Listing 2-4 won’t compile yet. Let’s try it:
+Jednak kod w Listingu 2-4 jeszcze się nie skompiluje. Spróbujmy:
 
 <!--
 The error numbers in this output should be that of the code **WITHOUT** the
@@ -653,80 +649,80 @@ anchor or snip comments
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-04/output.txt}}
 ```
 
-The core of the error states that there are _mismatched types_. Rust has a
-strong, static type system. However, it also has type inference. When we wrote
-`let mut guess = String::new()`, Rust was able to infer that `guess` should be
-a `String` and didn’t make us write the type. The `secret_number`, on the other
-hand, is a number type. A few of Rust’s number types can have a value between 1
-and 100: `i32`, a 32-bit number; `u32`, an unsigned 32-bit number; `i64`, a
-64-bit number; as well as others. Unless otherwise specified, Rust defaults to
-an `i32`, which is the type of `secret_number` unless you add type information
-elsewhere that would cause Rust to infer a different numerical type. The reason
-for the error is that Rust cannot compare a string and a number type.
+Rdzeń błędu stwierdza, że są _niedopasowane typy_. Rust ma
+silny, statyczny system typów. Jednak ma również wnioskowanie typów. Gdy napisaliśmy
+`let mut guess = String::new()`, Rust był w stanie wywnioskować, że `guess` powinno być
+`String` i nie zmusił nas do napisania typu. `secret_number`, z drugiej
+strony, jest typem liczbowym. Kilka typów liczbowych Rusta może mieć wartość między 1
+a 100: `i32`, 32-bitowa liczba; `u32`, 32-bitowa liczba bez znaku; `i64`,
+64-bitowa liczba; jak również inne. O ile nie określono inaczej, Rust domyślnie używa
+`i32`, który jest typem `secret_number`, chyba że dodasz informacje o typie
+gdzie indziej, które spowodowałyby, że Rust wywnioskuje inny typ numeryczny. Powodem
+błędu jest to, że Rust nie może porównać łańcucha znaków i typu liczbowego.
 
-Ultimately, we want to convert the `String` the program reads as input into a
-number type so that we can compare it numerically to the secret number. We do
-so by adding this line to the `main` function body:
+Ostatecznie chcemy przekonwertować `String`, który program czyta jako dane wejściowe, na
+typ liczbowy, abyśmy mogli porównać go numerycznie z tajną liczbą. Robimy
+to, dodając tę linię do ciała funkcji `main`:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/src/main.rs:here}}
 ```
 
-The line is:
+Linia to:
 
 ```rust,ignore
 let guess: u32 = guess.trim().parse().expect("Please type a number!");
 ```
 
-We create a variable named `guess`. But wait, doesn’t the program already have
-a variable named `guess`? It does, but helpfully Rust allows us to shadow the
-previous value of `guess` with a new one. _Shadowing_ lets us reuse the `guess`
-variable name rather than forcing us to create two unique variables, such as
-`guess_str` and `guess`, for example. We’ll cover this in more detail in
-[Chapter 3][shadowing]<!-- ignore -->, but for now, know that this feature is
-often used when you want to convert a value from one type to another type.
+Tworzymy zmienną o nazwie `guess`. Ale czekaj, czy program już nie ma
+zmiennej o nazwie `guess`? Ma, ale pomocnie Rust pozwala nam przesłonić
+poprzednią wartość `guess` nową. _Przesłanianie_ pozwala nam ponownie użyć nazwy
+zmiennej `guess` zamiast zmuszać nas do stworzenia dwóch unikalnych zmiennych, takich jak
+`guess_str` i `guess`, na przykład. Omówimy to bardziej szczegółowo w
+[Rozdziale 3][shadowing]<!-- ignore -->, ale na razie wiedz, że ta funkcja jest
+często używana, gdy chcesz przekonwertować wartość z jednego typu na inny typ.
 
-We bind this new variable to the expression `guess.trim().parse()`. The `guess`
-in the expression refers to the original `guess` variable that contained the
-input as a string. The `trim` method on a `String` instance will eliminate any
-whitespace at the beginning and end, which we must do before we can convert the
-string to a `u32`, which can only contain numerical data. The user must press
-<kbd>enter</kbd> to satisfy `read_line` and input their guess, which adds a
-newline character to the string. For example, if the user types <kbd>5</kbd> and
-presses <kbd>enter</kbd>, `guess` looks like this: `5\n`. The `\n` represents
-“newline.” (On Windows, pressing <kbd>enter</kbd> results in a carriage return
-and a newline, `\r\n`.) The `trim` method eliminates `\n` or `\r\n`, resulting
-in just `5`.
+Wiążemy tę nową zmienną z wyrażeniem `guess.trim().parse()`. `guess`
+w wyrażeniu odnosi się do oryginalnej zmiennej `guess`, która zawierała
+dane wejściowe jako łańcuch znaków. Metoda `trim` na instancji `String` wyeliminuje
+białe znaki na początku i końcu, co musimy zrobić, zanim będziemy mogli przekonwertować
+łańcuch na `u32`, który może zawierać tylko dane numeryczne. Użytkownik musi nacisnąć
+<kbd>enter</kbd>, aby zaspokoić `read_line` i wprowadzić swoje zgadywanie, co dodaje
+znak nowej linii do łańcucha. Na przykład, jeśli użytkownik wpisze <kbd>5</kbd> i
+naciśnie <kbd>enter</kbd>, `guess` wygląda tak: `5\n`. `\n` reprezentuje
+"nową linię." (Na Windows naciśnięcie <kbd>enter</kbd> skutkuje powrotem karetki
+i nową linią, `\r\n`.) Metoda `trim` eliminuje `\n` lub `\r\n`, skutkując
+tylko `5`.
 
-The [`parse` method on strings][parse]<!-- ignore --> converts a string to
-another type. Here, we use it to convert from a string to a number. We need to
-tell Rust the exact number type we want by using `let guess: u32`. The colon
-(`:`) after `guess` tells Rust we’ll annotate the variable’s type. Rust has a
-few built-in number types; the `u32` seen here is an unsigned, 32-bit integer.
-It’s a good default choice for a small positive number. You’ll learn about
-other number types in [Chapter 3][integers]<!-- ignore -->.
+[Metoda `parse` na łańcuchach znaków][parse]<!-- ignore --> konwertuje łańcuch na
+inny typ. Tutaj używamy jej do konwersji z łańcucha na liczbę. Musimy
+powiedzieć Rustowi dokładny typ liczbowy, którego chcemy, używając `let guess: u32`. Dwukropek
+(`:`) po `guess` mówi Rustowi, że oznaczymy typ zmiennej. Rust ma
+kilka wbudowanych typów liczbowych; `u32` widziany tutaj jest liczbą całkowitą bez znaku, 32-bitową.
+To dobry domyślny wybór dla małej liczby dodatniej. Nauczysz się o
+innych typach liczbowych w [Rozdziale 3][integers]<!-- ignore -->.
 
-Additionally, the `u32` annotation in this example program and the comparison
-with `secret_number` means Rust will infer that `secret_number` should be a
-`u32` as well. So, now the comparison will be between two values of the same
-type!
+Dodatkowo adnotacja `u32` w tym przykładowym programie i porównanie
+z `secret_number` oznacza, że Rust wywnioskuje, że `secret_number` powinno być również
+`u32`. Więc teraz porównanie będzie między dwiema wartościami tego samego
+typu!
 
-The `parse` method will only work on characters that can logically be converted
-into numbers and so can easily cause errors. If, for example, the string
-contained `A👍%`, there would be no way to convert that to a number. Because it
-might fail, the `parse` method returns a `Result` type, much as the `read_line`
-method does (discussed earlier in [“Handling Potential Failure with
-`Result`”](#handling-potential-failure-with-result)<!-- ignore -->). We’ll treat
-this `Result` the same way by using the `expect` method again. If `parse`
-returns an `Err` `Result` variant because it couldn’t create a number from the
-string, the `expect` call will crash the game and print the message we give it.
-If `parse` can successfully convert the string to a number, it will return the
-`Ok` variant of `Result`, and `expect` will return the number that we want from
-the `Ok` value.
+Metoda `parse` będzie działać tylko na znakach, które mogą być logicznie przekonwertowane
+na liczby, więc może łatwo powodować błędy. Jeśli, na przykład, łańcuch
+zawierał `A👍%`, nie byłoby sposobu, aby przekonwertować to na liczbę. Ponieważ
+może się nie udać, metoda `parse` zwraca typ `Result`, podobnie jak metoda `read_line`
+(omówiona wcześniej w ["Obsługa potencjalnej porażki z
+`Result`"](#handling-potential-failure-with-result)<!-- ignore -->). Potraktujemy
+ten `Result` w ten sam sposób, używając ponownie metody `expect`. Jeśli `parse`
+zwróci wariant `Err` `Result`, ponieważ nie mogło stworzyć liczby z
+łańcucha, wywołanie `expect` zawiesi grę i wypisze wiadomość, którą mu dajemy.
+Jeśli `parse` może pomyślnie przekonwertować łańcuch na liczbę, zwróci
+wariant `Ok` `Result`, a `expect` zwróci liczbę, której chcemy z
+wartości `Ok`.
 
-Let’s run the program now:
+Uruchommy teraz program:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/
@@ -748,36 +744,36 @@ You guessed: 76
 Too big!
 ```
 
-Nice! Even though spaces were added before the guess, the program still figured
-out that the user guessed 76. Run the program a few times to verify the
-different behavior with different kinds of input: Guess the number correctly,
-guess a number that is too high, and guess a number that is too low.
+Świetnie! Mimo że spacje zostały dodane przed zgadywaniem, program nadal zorientował się,
+że użytkownik zgadł 76. Uruchom program kilka razy, aby zweryfikować
+różne zachowanie z różnymi rodzajami danych wejściowych: Zgadnij liczbę poprawnie,
+zgadnij liczbę, która jest za wysoka, i zgadnij liczbę, która jest za niska.
 
-We have most of the game working now, but the user can make only one guess.
-Let’s change that by adding a loop!
+Mamy teraz większość gry działającą, ale użytkownik może zgadnąć tylko raz.
+Zmieńmy to, dodając pętlę!
 
-## Allowing Multiple Guesses with Looping
+## Pozwalanie na wiele zgadywań za pomocą pętli
 
-The `loop` keyword creates an infinite loop. We’ll add a loop to give users
-more chances at guessing the number:
+Słowo kluczowe `loop` tworzy nieskończoną pętlę. Dodamy pętlę, aby dać użytkownikom
+więcej szans na zgadnięcie liczby:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-04-looping/src/main.rs:here}}
 ```
 
-As you can see, we’ve moved everything from the guess input prompt onward into
-a loop. Be sure to indent the lines inside the loop another four spaces each
-and run the program again. The program will now ask for another guess forever,
-which actually introduces a new problem. It doesn’t seem like the user can quit!
+Jak widzisz, przenieśliśmy wszystko od promptu o zgadywanie dalej do
+pętli. Upewnij się, że wcięcie linii wewnątrz pętli o kolejne cztery spacje każda
+i uruchom program ponownie. Program będzie teraz prosić o kolejne zgadywanie na zawsze,
+co faktycznie wprowadza nowy problem. Nie wygląda na to, że użytkownik może wyjść!
 
-The user could always interrupt the program by using the keyboard shortcut
-<kbd>ctrl</kbd>-<kbd>C</kbd>. But there’s another way to escape this insatiable
-monster, as mentioned in the `parse` discussion in [“Comparing the Guess to the
-Secret Number”](#comparing-the-guess-to-the-secret-number)<!-- ignore -->: If
-the user enters a non-number answer, the program will crash. We can take
-advantage of that to allow the user to quit, as shown here:
+Użytkownik zawsze może przerwać program, używając skrótu klawiszowego
+<kbd>ctrl</kbd>-<kbd>C</kbd>. Ale jest inny sposób na ucieczkę od tego nienasyconego
+potwora, jak wspomniano w dyskusji o `parse` w ["Porównywanie zgadywania z
+tajną liczbą"](#comparing-the-guess-to-the-secret-number)<!-- ignore -->: Jeśli
+użytkownik wprowadzi odpowiedź nie będącą liczbą, program się zawiesi. Możemy wykorzystać
+to, aby pozwolić użytkownikowi wyjść, jak pokazano tutaj:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-04-looping/
@@ -816,32 +812,32 @@ Please type a number!: ParseIntError { kind: InvalidDigit }
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-Typing `quit` will quit the game, but as you’ll notice, so will entering any
-other non-number input. This is suboptimal, to say the least; we want the game
-to also stop when the correct number is guessed.
+Wpisanie `quit` zakończy grę, ale jak zauważysz, tak samo zrobi wprowadzenie dowolnych
+innych danych wejściowych nie będących liczbą. To jest nieoptymalne, delikatnie mówiąc; chcemy, aby gra
+również zatrzymała się, gdy poprawna liczba zostanie zgadnięta.
 
-### Quitting After a Correct Guess
+### Wychodzenie po poprawnym zgadnięciu
 
-Let’s program the game to quit when the user wins by adding a `break` statement:
+Zaprogramujmy grę, aby zakończyła się, gdy użytkownik wygra, dodając instrukcję `break`:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-05-quitting/src/main.rs:here}}
 ```
 
-Adding the `break` line after `You win!` makes the program exit the loop when
-the user guesses the secret number correctly. Exiting the loop also means
-exiting the program, because the loop is the last part of `main`.
+Dodanie linii `break` po `You win!` sprawia, że program wychodzi z pętli, gdy
+użytkownik poprawnie zgadnie tajną liczbę. Wyjście z pętli również oznacza
+wyjście z programu, ponieważ pętla jest ostatnią częścią `main`.
 
-### Handling Invalid Input
+### Obsługa nieprawidłowych danych wejściowych
 
-To further refine the game’s behavior, rather than crashing the program when
-the user inputs a non-number, let’s make the game ignore a non-number so that
-the user can continue guessing. We can do that by altering the line where
-`guess` is converted from a `String` to a `u32`, as shown in Listing 2-5.
+Aby dalej udoskonalić zachowanie gry, zamiast zawieszać program, gdy
+użytkownik wprowadzi nie-liczbę, sprawmy, aby gra ignorowała nie-liczbę, aby
+użytkownik mógł kontynuować zgadywanie. Możemy to zrobić, zmieniając linię, gdzie
+`guess` jest konwertowane z `String` na `u32`, jak pokazano w Listingu 2-5.
 
-<Listing number="2-5" file-name="src/main.rs" caption="Ignoring a non-number guess and asking for another guess instead of crashing the program">
+<Listing number="2-5" file-name="src/main.rs" caption="Ignorowanie zgadywania nie będącego liczbą i proszenie o kolejne zgadywanie zamiast zawieszania programu">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-05/src/main.rs:here}}
@@ -849,29 +845,28 @@ the user can continue guessing. We can do that by altering the line where
 
 </Listing>
 
-We switch from an `expect` call to a `match` expression to move from crashing
-on an error to handling the error. Remember that `parse` returns a `Result`
-type and `Result` is an enum that has the variants `Ok` and `Err`. We’re using
-a `match` expression here, as we did with the `Ordering` result of the `cmp`
-method.
+Przechodzimy z wywołania `expect` na wyrażenie `match`, aby przejść od zawieszania
+przy błędzie do obsługi błędu. Pamiętaj, że `parse` zwraca typ `Result`,
+a `Result` jest typem wyliczeniowym, który ma warianty `Ok` i `Err`. Używamy
+wyrażenia `match` tutaj, tak jak zrobiliśmy z wynikiem `Ordering` metody `cmp`.
 
-If `parse` is able to successfully turn the string into a number, it will
-return an `Ok` value that contains the resultant number. That `Ok` value will
-match the first arm’s pattern, and the `match` expression will just return the
-`num` value that `parse` produced and put inside the `Ok` value. That number
-will end up right where we want it in the new `guess` variable we’re creating.
+Jeśli `parse` jest w stanie pomyślnie przekształcić łańcuch w liczbę, zwróci
+wartość `Ok`, która zawiera wynikową liczbę. Ta wartość `Ok` będzie
+pasować do wzorca pierwszego ramienia, a wyrażenie `match` po prostu zwróci
+wartość `num`, którą `parse` wytworzyło i umieściło wewnątrz wartości `Ok`. Ta liczba
+skończy dokładnie tam, gdzie chcemy, w nowej zmiennej `guess`, którą tworzymy.
 
-If `parse` is _not_ able to turn the string into a number, it will return an
-`Err` value that contains more information about the error. The `Err` value
-does not match the `Ok(num)` pattern in the first `match` arm, but it does
-match the `Err(_)` pattern in the second arm. The underscore, `_`, is a
-catch-all value; in this example, we’re saying we want to match all `Err`
-values, no matter what information they have inside them. So, the program will
-execute the second arm’s code, `continue`, which tells the program to go to the
-next iteration of the `loop` and ask for another guess. So, effectively, the
-program ignores all errors that `parse` might encounter!
+Jeśli `parse` _nie_ jest w stanie przekształcić łańcucha w liczbę, zwróci
+wartość `Err`, która zawiera więcej informacji o błędzie. Wartość `Err`
+nie pasuje do wzorca `Ok(num)` w pierwszym ramieniu `match`, ale pasuje
+do wzorca `Err(_)` w drugim ramieniu. Podkreślenie, `_`, jest
+wartością przechwytującą wszystko; w tym przykładzie mówimy, że chcemy dopasować wszystkie wartości `Err`,
+bez względu na to, jakie informacje mają w środku. Więc program wykona
+kod drugiego ramienia, `continue`, który mówi programowi, aby przeszedł do
+następnej iteracji `loop` i poprosił o kolejne zgadywanie. Więc, efektywnie, program
+ignoruje wszystkie błędy, które `parse` może napotkać!
 
-Now everything in the program should work as expected. Let’s try it:
+Teraz wszystko w programie powinno działać zgodnie z oczekiwaniami. Spróbujmy:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-05/
@@ -905,12 +900,12 @@ You guessed: 61
 You win!
 ```
 
-Awesome! With one tiny final tweak, we will finish the guessing game. Recall
-that the program is still printing the secret number. That worked well for
-testing, but it ruins the game. Let’s delete the `println!` that outputs the
-secret number. Listing 2-6 shows the final code.
+Wspaniale! Z jedną małą ostatnią poprawką ukończymy grę zgadywania. Przypomnij,
+że program nadal wypisuje tajną liczbę. To działało dobrze do
+testowania, ale psuje grę. Usuńmy `println!`, które wyprowadza
+tajną liczbę. Listing 2-6 pokazuje końcowy kod.
 
-<Listing number="2-6" file-name="src/main.rs" caption="Complete guessing game code">
+<Listing number="2-6" file-name="src/main.rs" caption="Kompletny kod gry zgadywania">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-06/src/main.rs}}
@@ -918,17 +913,17 @@ secret number. Listing 2-6 shows the final code.
 
 </Listing>
 
-At this point, you’ve successfully built the guessing game. Congratulations!
+W tym momencie pomyślnie zbudowałeś grę zgadywania. Gratulacje!
 
-## Summary
+## Podsumowanie
 
-This project was a hands-on way to introduce you to many new Rust concepts:
-`let`, `match`, functions, the use of external crates, and more. In the next
-few chapters, you’ll learn about these concepts in more detail. Chapter 3
-covers concepts that most programming languages have, such as variables, data
-types, and functions, and shows how to use them in Rust. Chapter 4 explores
-ownership, a feature that makes Rust different from other languages. Chapter 5
-discusses structs and method syntax, and Chapter 6 explains how enums work.
+Ten projekt był praktycznym sposobem na wprowadzenie Cię do wielu nowych koncepcji Rusta:
+`let`, `match`, funkcji, używania zewnętrznych crate i więcej. W następnych
+kilku rozdziałach nauczysz się o tych koncepcjach bardziej szczegółowo. Rozdział 3
+omawia koncepcje, które mają większość języków programowania, takie jak zmienne, typy
+danych i funkcje, i pokazuje, jak ich używać w Rust. Rozdział 4 bada
+własność, funkcję, która czyni Rusta innym od innych języków. Rozdział 5
+omawia struktury i składnię metod, a Rozdział 6 wyjaśnia, jak działają typy wyliczeniowe.
 
 [prelude]: ../std/prelude/index.html
 [variables-and-mutability]: ch03-01-variables-and-mutability.html#variables-and-mutability

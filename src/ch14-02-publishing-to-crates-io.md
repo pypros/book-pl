@@ -1,32 +1,32 @@
-## Publishing a Crate to Crates.io
+## Publikowanie skrzyni na Crates.io
 
-We’ve used packages from [crates.io](https://crates.io/)<!-- ignore --> as
-dependencies of our project, but you can also share your code with other people
-by publishing your own packages. The crate registry at
-[crates.io](https://crates.io/)<!-- ignore --> distributes the source code of
-your packages, so it primarily hosts code that is open source.
+Używaliśmy pakietów z [crates.io](https://crates.io/)<!-- ignore --> jako
+zależności naszego projektu, ale możesz również dzielić się swoim kodem z innymi ludźmi
+przez publikowanie własnych pakietów. Rejestr skrzyń na
+[crates.io](https://crates.io/)<!-- ignore --> dystrybuuje kod źródłowy
+twoich pakietów, więc głównie hostuje kod, który jest open source.
 
-Rust and Cargo have features that make your published package easier for people
-to find and use. We’ll talk about some of these features next and then explain
-how to publish a package.
+Rust i Cargo mają funkcje, które sprawiają, że twój opublikowany pakiet jest łatwiejszy do znalezienia
+i użycia przez ludzi. Porozmawiamy o niektórych z tych funkcji dalej, a następnie wyjaśnimy,
+jak opublikować pakiet.
 
-### Making Useful Documentation Comments
+### Tworzenie użytecznych komentarzy dokumentacyjnych
 
-Accurately documenting your packages will help other users know how and when to
-use them, so it’s worth investing the time to write documentation. In Chapter
-3, we discussed how to comment Rust code using two slashes, `//`. Rust also has
-a particular kind of comment for documentation, known conveniently as a
-_documentation comment_, that will generate HTML documentation. The HTML
-displays the contents of documentation comments for public API items intended
-for programmers interested in knowing how to _use_ your crate as opposed to how
-your crate is _implemented_.
+Dokładne dokumentowanie twoich pakietów pomoże innym użytkownikom wiedzieć, jak i kiedy ich
+używać, więc warto zainwestować czas w pisanie dokumentacji. W Rozdziale
+3 omówiliśmy, jak komentować kod Rusta używając dwóch ukośników, `//`. Rust ma również
+szczególny rodzaj komentarza do dokumentacji, wygodnie znany jako
+_komentarz dokumentacyjny_, który wygeneruje dokumentację HTML. HTML
+wyświetla zawartość komentarzy dokumentacyjnych dla publicznych elementów API przeznaczonych
+dla programistów zainteresowanych wiedzą, jak _używać_ twojej skrzyni, w przeciwieństwie do tego, jak
+twoja skrzynia jest _zaimplementowana_.
 
-Documentation comments use three slashes, `///`, instead of two and support
-Markdown notation for formatting the text. Place documentation comments just
-before the item they’re documenting. Listing 14-1 shows documentation comments
-for an `add_one` function in a crate named `my_crate`.
+Komentarze dokumentacyjne używają trzech ukośników, `///`, zamiast dwóch i obsługują
+notację Markdown do formatowania tekstu. Umieść komentarze dokumentacyjne tuż
+przed elementem, który dokumentują. Listing 14-1 pokazuje komentarze dokumentacyjne
+dla funkcji `add_one` w skrzyni o nazwie `my_crate`.
 
-<Listing number="14-1" file-name="src/lib.rs" caption="A documentation comment for a function">
+<Listing number="14-1" file-name="src/lib.rs" caption="Komentarz dokumentacyjny dla funkcji">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-01/src/lib.rs}}
@@ -34,54 +34,53 @@ for an `add_one` function in a crate named `my_crate`.
 
 </Listing>
 
-Here, we give a description of what the `add_one` function does, start a
-section with the heading `Examples`, and then provide code that demonstrates
-how to use the `add_one` function. We can generate the HTML documentation from
-this documentation comment by running `cargo doc`. This command runs the
-`rustdoc` tool distributed with Rust and puts the generated HTML documentation
-in the _target/doc_ directory.
+Tutaj podajemy opis tego, co robi funkcja `add_one`, rozpoczynamy
+sekcję z nagłówkiem `Examples`, a następnie dostarczamy kod, który demonstruje,
+jak używać funkcji `add_one`. Możemy wygenerować dokumentację HTML z
+tego komentarza dokumentacyjnego, uruchamiając `cargo doc`. To polecenie uruchamia
+narzędzie `rustdoc` dystrybuowane z Rustem i umieszcza wygenerowaną dokumentację HTML
+w katalogu _target/doc_.
 
-For convenience, running `cargo doc --open` will build the HTML for your
-current crate’s documentation (as well as the documentation for all of your
-crate’s dependencies) and open the result in a web browser. Navigate to the
-`add_one` function and you’ll see how the text in the documentation comments is
-rendered, as shown in Figure 14-1.
+Dla wygody uruchomienie `cargo doc --open` zbuduje HTML dla
+dokumentacji twojej bieżącej skrzyni (a także dokumentacji dla wszystkich
+zależności twojej skrzyni) i otworzy wynik w przeglądarce internetowej. Przejdź do
+funkcji `add_one`, a zobaczysz, jak tekst w komentarzach dokumentacyjnych jest
+renderowany, jak pokazano na Rysunku 14-1.
 
-<img alt="Rendered HTML documentation for the `add_one` function of `my_crate`" src="img/trpl14-01.png" class="center" />
+<img alt="Renderowana dokumentacja HTML dla funkcji `add_one` z `my_crate`" src="img/trpl14-01.png" class="center" />
 
-<span class="caption">Figure 14-1: The HTML documentation for the `add_one`
-function</span>
+<span class="caption">Rysunek 14-1: Dokumentacja HTML dla funkcji `add_one`</span>
 
-#### Commonly Used Sections
+#### Powszechnie używane sekcje
 
-We used the `# Examples` Markdown heading in Listing 14-1 to create a section
-in the HTML with the title “Examples.” Here are some other sections that crate
-authors commonly use in their documentation:
+Użyliśmy nagłówka Markdown `# Examples` w Listingu 14-1, aby utworzyć sekcję
+w HTML z tytułem "Examples". Oto kilka innych sekcji, które autorzy skrzyń
+powszechnie używają w swojej dokumentacji:
 
-- **Panics**: These are the scenarios in which the function being documented
-  could panic. Callers of the function who don’t want their programs to panic
-  should make sure they don’t call the function in these situations.
-- **Errors**: If the function returns a `Result`, describing the kinds of
-  errors that might occur and what conditions might cause those errors to be
-  returned can be helpful to callers so that they can write code to handle the
-  different kinds of errors in different ways.
-- **Safety**: If the function is `unsafe` to call (we discuss unsafety in
-  Chapter 20), there should be a section explaining why the function is unsafe
-  and covering the invariants that the function expects callers to uphold.
+- **Panics**: To są scenariusze, w których dokumentowana funkcja
+  może wywołać panikę. Wywołujący funkcję, którzy nie chcą, aby ich programy wywołały panikę,
+  powinni upewnić się, że nie wywołują funkcji w tych sytuacjach.
+- **Errors**: Jeśli funkcja zwraca `Result`, opisanie rodzajów
+  błędów, które mogą wystąpić, i jakie warunki mogą spowodować zwrócenie tych błędów,
+  może być pomocne dla wywołujących, aby mogli napisać kod obsługujący
+  różne rodzaje błędów na różne sposoby.
+- **Safety**: Jeśli funkcja jest `unsafe` do wywołania (omawiamy niebezpieczeństwo w
+  Rozdziale 20), powinna być sekcja wyjaśniająca, dlaczego funkcja jest niebezpieczna
+  i obejmująca niezmienniki, których funkcja oczekuje od wywołujących.
 
-Most documentation comments don’t need all of these sections, but this is a
-good checklist to remind you of the aspects of your code users will be
-interested in knowing about.
+Większość komentarzy dokumentacyjnych nie potrzebuje wszystkich tych sekcji, ale to jest
+dobra lista kontrolna, aby przypomnieć ci o aspektach twojego kodu, o których użytkownicy będą
+zainteresowani wiedzieć.
 
-#### Documentation Comments as Tests
+#### Komentarze dokumentacyjne jako testy
 
-Adding example code blocks in your documentation comments can help demonstrate
-how to use your library and has an additional bonus: Running `cargo test` will
-run the code examples in your documentation as tests! Nothing is better than
-documentation with examples. But nothing is worse than examples that don’t work
-because the code has changed since the documentation was written. If we run
-`cargo test` with the documentation for the `add_one` function from Listing
-14-1, we will see a section in the test results that looks like this:
+Dodawanie przykładowych bloków kodu w komentarzach dokumentacyjnych może pomóc zademonstrować,
+jak używać twojej biblioteki i ma dodatkowy bonus: Uruchomienie `cargo test`
+uruchomi przykłady kodu w twojej dokumentacji jako testy! Nic nie jest lepsze niż
+dokumentacja z przykładami. Ale nic nie jest gorsze niż przykłady, które nie działają,
+ponieważ kod się zmienił od czasu napisania dokumentacji. Jeśli uruchomimy
+`cargo test` z dokumentacją dla funkcji `add_one` z Listingu
+14-1, zobaczymy sekcję w wynikach testów, która wygląda tak:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-01/
@@ -98,27 +97,27 @@ test src/lib.rs - add_one (line 5) ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 ```
 
-Now, if we change either the function or the example so that the `assert_eq!`
-in the example panics, and run `cargo test` again, we’ll see that the doc tests
-catch that the example and the code are out of sync with each other!
+Teraz, jeśli zmienimy funkcję lub przykład tak, że `assert_eq!`
+w przykładzie wywoła panikę, i uruchomimy `cargo test` ponownie, zobaczymy, że testy dokumentacji
+wykrywają, że przykład i kod są ze sobą niezsynchronizowane!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="commenting-contained-items"></a>
 
-#### Contained Item Comments
+#### Komentarze zawartych elementów
 
-The style of doc comment `//!` adds documentation to the item that *contains*
-the comments rather than to the items *following* the comments. We typically
-use these doc comments inside the crate root file (_src/lib.rs_ by convention)
-or inside a module to document the crate or the module as a whole.
+Styl komentarza dokumentacyjnego `//!` dodaje dokumentację do elementu, który *zawiera*
+komentarze, a nie do elementów *następujących* po komentarzach. Zazwyczaj
+używamy tych komentarzy dokumentacyjnych wewnątrz pliku głównego skrzyni (_src/lib.rs_ według konwencji)
+lub wewnątrz modułu, aby dokumentować skrzynię lub moduł jako całość.
 
-For example, to add documentation that describes the purpose of the `my_crate`
-crate that contains the `add_one` function, we add documentation comments that
-start with `//!` to the beginning of the _src/lib.rs_ file, as shown in Listing
+Na przykład, aby dodać dokumentację opisującą cel skrzyni `my_crate`,
+która zawiera funkcję `add_one`, dodajemy komentarze dokumentacyjne, które
+zaczynają się od `//!` na początku pliku _src/lib.rs_, jak pokazano w Listingu
 14-2.
 
-<Listing number="14-2" file-name="src/lib.rs" caption="The documentation for the `my_crate` crate as a whole">
+<Listing number="14-2" file-name="src/lib.rs" caption="Dokumentacja dla całej skrzyni `my_crate`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-02/src/lib.rs:here}}
@@ -126,59 +125,59 @@ start with `//!` to the beginning of the _src/lib.rs_ file, as shown in Listing
 
 </Listing>
 
-Notice there isn’t any code after the last line that begins with `//!`. Because
-we started the comments with `//!` instead of `///`, we’re documenting the item
-that contains this comment rather than an item that follows this comment. In
-this case, that item is the _src/lib.rs_ file, which is the crate root. These
-comments describe the entire crate.
+Zauważ, że nie ma żadnego kodu po ostatniej linii, która zaczyna się od `//!`. Ponieważ
+rozpoczęliśmy komentarze od `//!` zamiast `///`, dokumentujemy element,
+który zawiera ten komentarz, a nie element, który następuje po tym komentarzu. W
+tym przypadku tym elementem jest plik _src/lib.rs_, który jest głównym plikiem skrzyni. Te
+komentarze opisują całą skrzynię.
 
-When we run `cargo doc --open`, these comments will display on the front page
-of the documentation for `my_crate` above the list of public items in the
-crate, as shown in Figure 14-2.
+Gdy uruchomimy `cargo doc --open`, te komentarze będą wyświetlane na stronie głównej
+dokumentacji dla `my_crate` powyżej listy publicznych elementów w
+skrzyni, jak pokazano na Rysunku 14-2.
 
-Documentation comments within items are useful for describing crates and
-modules especially. Use them to explain the overall purpose of the container to
-help your users understand the crate’s organization.
+Komentarze dokumentacyjne wewnątrz elementów są przydatne do opisywania skrzyń i
+modułów w szczególności. Użyj ich, aby wyjaśnić ogólny cel kontenera, aby
+pomóc użytkownikom zrozumieć organizację skrzyni.
 
-<img alt="Rendered HTML documentation with a comment for the crate as a whole" src="img/trpl14-02.png" class="center" />
+<img alt="Renderowana dokumentacja HTML z komentarzem dla całej skrzyni" src="img/trpl14-02.png" class="center" />
 
-<span class="caption">Figure 14-2: The rendered documentation for `my_crate`,
-including the comment describing the crate as a whole</span>
+<span class="caption">Rysunek 14-2: Renderowana dokumentacja dla `my_crate`,
+włączając komentarz opisujący skrzynię jako całość</span>
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="exporting-a-convenient-public-api-with-pub-use"></a>
 
-### Exporting a Convenient Public API
+### Eksportowanie wygodnego publicznego API
 
-The structure of your public API is a major consideration when publishing a
-crate. People who use your crate are less familiar with the structure than you
-are and might have difficulty finding the pieces they want to use if your crate
-has a large module hierarchy.
+Struktura twojego publicznego API jest głównym czynnikiem przy publikowaniu
+skrzyni. Ludzie, którzy używają twojej skrzyni, są mniej zaznajomieni ze strukturą niż ty
+i mogą mieć trudności ze znalezieniem elementów, których chcą użyć, jeśli twoja skrzynia
+ma dużą hierarchię modułów.
 
-In Chapter 7, we covered how to make items public using the `pub` keyword, and
-how to bring items into a scope with the `use` keyword. However, the structure
-that makes sense to you while you’re developing a crate might not be very
-convenient for your users. You might want to organize your structs in a
-hierarchy containing multiple levels, but then people who want to use a type
-you’ve defined deep in the hierarchy might have trouble finding out that type
-exists. They might also be annoyed at having to enter `use
-my_crate::some_module::another_module::UsefulType;` rather than `use
+W Rozdziale 7 omówiliśmy, jak uczynić elementy publicznymi używając słowa kluczowego `pub` i
+jak wprowadzić elementy do zakresu za pomocą słowa kluczowego `use`. Jednak struktura,
+która ma sens dla ciebie podczas rozwijania skrzyni, może nie być bardzo
+wygodna dla twoich użytkowników. Możesz chcieć zorganizować swoje struktury w
+hierarchii zawierającej wiele poziomów, ale wtedy ludzie, którzy chcą użyć typu,
+który zdefiniowałeś głęboko w hierarchii, mogą mieć problem ze znalezieniem, że ten typ
+istnieje. Mogą również być zirytowani koniecznością wpisywania `use
+my_crate::some_module::another_module::UsefulType;` zamiast `use
 my_crate::UsefulType;`.
 
-The good news is that if the structure _isn’t_ convenient for others to use
-from another library, you don’t have to rearrange your internal organization:
-Instead, you can re-export items to make a public structure that’s different
-from your private structure by using `pub use`. *Re-exporting* takes a public
-item in one location and makes it public in another location, as if it were
-defined in the other location instead.
+Dobra wiadomość jest taka, że jeśli struktura _nie jest_ wygodna dla innych do użycia
+z innej biblioteki, nie musisz reorganizować swojej wewnętrznej organizacji:
+Zamiast tego możesz ponownie wyeksportować elementy, aby stworzyć publiczną strukturę, która różni się
+od twojej prywatnej struktury, używając `pub use`. *Ponowne eksportowanie* bierze publiczny
+element w jednej lokalizacji i czyni go publicznym w innej lokalizacji, jakby był
+zdefiniowany w tej innej lokalizacji.
 
-For example, say we made a library named `art` for modeling artistic concepts.
-Within this library are two modules: a `kinds` module containing two enums
-named `PrimaryColor` and `SecondaryColor` and a `utils` module containing a
-function named `mix`, as shown in Listing 14-3.
+Na przykład powiedzmy, że stworzyliśmy bibliotekę o nazwie `art` do modelowania koncepcji artystycznych.
+W tej bibliotece są dwa moduły: moduł `kinds` zawierający dwa enumy
+o nazwach `PrimaryColor` i `SecondaryColor` oraz moduł `utils` zawierający
+funkcję o nazwie `mix`, jak pokazano w Listingu 14-3.
 
-<Listing number="14-3" file-name="src/lib.rs" caption="An `art` library with items organized into `kinds` and `utils` modules">
+<Listing number="14-3" file-name="src/lib.rs" caption="Biblioteka `art` z elementami zorganizowanymi w moduły `kinds` i `utils`">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-03/src/lib.rs:here}}
@@ -186,24 +185,24 @@ function named `mix`, as shown in Listing 14-3.
 
 </Listing>
 
-Figure 14-3 shows what the front page of the documentation for this crate
-generated by `cargo doc` would look like.
+Rysunek 14-3 pokazuje, jak wyglądałaby strona główna dokumentacji dla tej skrzyni
+wygenerowanej przez `cargo doc`.
 
-<img alt="Rendered documentation for the `art` crate that lists the `kinds` and `utils` modules" src="img/trpl14-03.png" class="center" />
+<img alt="Renderowana dokumentacja dla skrzyni `art`, która wyświetla moduły `kinds` i `utils`" src="img/trpl14-03.png" class="center" />
 
-<span class="caption">Figure 14-3: The front page of the documentation for `art`
-that lists the `kinds` and `utils` modules</span>
+<span class="caption">Rysunek 14-3: Strona główna dokumentacji dla `art`,
+która wyświetla moduły `kinds` i `utils`</span>
 
-Note that the `PrimaryColor` and `SecondaryColor` types aren’t listed on the
-front page, nor is the `mix` function. We have to click `kinds` and `utils` to
-see them.
+Zauważ, że typy `PrimaryColor` i `SecondaryColor` nie są wymienione na
+stronie głównej, podobnie jak funkcja `mix`. Musimy kliknąć `kinds` i `utils`, aby
+je zobaczyć.
 
-Another crate that depends on this library would need `use` statements that
-bring the items from `art` into scope, specifying the module structure that’s
-currently defined. Listing 14-4 shows an example of a crate that uses the
-`PrimaryColor` and `mix` items from the `art` crate.
+Inna skrzynia, która zależy od tej biblioteki, potrzebowałaby instrukcji `use`, które
+wprowadzają elementy z `art` do zakresu, określając strukturę modułu, która jest
+obecnie zdefiniowana. Listing 14-4 pokazuje przykład skrzyni, która używa
+elementów `PrimaryColor` i `mix` ze skrzyni `art`.
 
-<Listing number="14-4" file-name="src/main.rs" caption="A crate using the `art` crate’s items with its internal structure exported">
+<Listing number="14-4" file-name="src/main.rs" caption="Skrzynia używająca elementów skrzyni `art` z jej wyeksportowaną strukturą wewnętrzną">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-04/src/main.rs}}
@@ -211,20 +210,20 @@ currently defined. Listing 14-4 shows an example of a crate that uses the
 
 </Listing>
 
-The author of the code in Listing 14-4, which uses the `art` crate, had to
-figure out that `PrimaryColor` is in the `kinds` module and `mix` is in the
-`utils` module. The module structure of the `art` crate is more relevant to
-developers working on the `art` crate than to those using it. The internal
-structure doesn’t contain any useful information for someone trying to
-understand how to use the `art` crate, but rather causes confusion because
-developers who use it have to figure out where to look, and must specify the
-module names in the `use` statements.
+Autor kodu w Listingu 14-4, który używa skrzyni `art`, musiał
+dowiedzieć się, że `PrimaryColor` jest w module `kinds`, a `mix` jest w
+module `utils`. Struktura modułów skrzyni `art` jest bardziej istotna dla
+programistów pracujących nad skrzynią `art` niż dla tych, którzy jej używają. Wewnętrzna
+struktura nie zawiera żadnych użytecznych informacji dla kogoś próbującego
+zrozumieć, jak używać skrzyni `art`, ale raczej powoduje zamieszanie, ponieważ
+programiści, którzy jej używają, muszą dowiedzieć się, gdzie szukać, i muszą określić
+nazwy modułów w instrukcjach `use`.
 
-To remove the internal organization from the public API, we can modify the
-`art` crate code in Listing 14-3 to add `pub use` statements to re-export the
-items at the top level, as shown in Listing 14-5.
+Aby usunąć wewnętrzną organizację z publicznego API, możemy zmodyfikować kod
+skrzyni `art` w Listingu 14-3, aby dodać instrukcje `pub use` do ponownego wyeksportowania
+elementów na najwyższym poziomie, jak pokazano w Listingu 14-5.
 
-<Listing number="14-5" file-name="src/lib.rs" caption="Adding `pub use` statements to re-export items">
+<Listing number="14-5" file-name="src/lib.rs" caption="Dodawanie instrukcji `pub use` do ponownego eksportowania elementów">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-05/src/lib.rs:here}}
@@ -232,20 +231,20 @@ items at the top level, as shown in Listing 14-5.
 
 </Listing>
 
-The API documentation that `cargo doc` generates for this crate will now list
-and link re-exports on the front page, as shown in Figure 14-4, making the
-`PrimaryColor` and `SecondaryColor` types and the `mix` function easier to find.
+Dokumentacja API, którą `cargo doc` generuje dla tej skrzyni, będzie teraz wyświetlać
+i linkować ponowne eksporty na stronie głównej, jak pokazano na Rysunku 14-4, czyniąc
+typy `PrimaryColor` i `SecondaryColor` oraz funkcję `mix` łatwiejszymi do znalezienia.
 
-<img alt="Rendered documentation for the `art` crate with the re-exports on the front page" src="img/trpl14-04.png" class="center" />
+<img alt="Renderowana dokumentacja dla skrzyni `art` z ponownymi eksportami na stronie głównej" src="img/trpl14-04.png" class="center" />
 
-<span class="caption">Figure 14-4: The front page of the documentation for `art`
-that lists the re-exports</span>
+<span class="caption">Rysunek 14-4: Strona główna dokumentacji dla `art`,
+która wyświetla ponowne eksporty</span>
 
-The `art` crate users can still see and use the internal structure from Listing
-14-3 as demonstrated in Listing 14-4, or they can use the more convenient
-structure in Listing 14-5, as shown in Listing 14-6.
+Użytkownicy skrzyni `art` mogą nadal widzieć i używać wewnętrznej struktury z Listingu
+14-3, jak zademonstrowano w Listingu 14-4, lub mogą użyć wygodniejszej
+struktury w Listingu 14-5, jak pokazano w Listingu 14-6.
 
-<Listing number="14-6" file-name="src/main.rs" caption="A program using the re-exported items from the `art` crate">
+<Listing number="14-6" file-name="src/main.rs" caption="Program używający ponownie wyeksportowanych elementów ze skrzyni `art`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-06/src/main.rs:here}}
@@ -253,95 +252,78 @@ structure in Listing 14-5, as shown in Listing 14-6.
 
 </Listing>
 
-In cases where there are many nested modules, re-exporting the types at the top
-level with `pub use` can make a significant difference in the experience of
-people who use the crate. Another common use of `pub use` is to re-export
-definitions of a dependency in the current crate to make that crate's
-definitions part of your crate’s public API.
+W przypadkach, gdy jest wiele zagnieżdżonych modułów, ponowne eksportowanie typów na najwyższym
+poziomie za pomocą `pub use` może zrobić znaczącą różnicę w doświadczeniu
+ludzi, którzy używają skrzyni. Innym powszechnym użyciem `pub use` jest ponowne eksportowanie
+definicji zależności w bieżącej skrzyni, aby uczynić definicje tej skrzyni
+częścią publicznego API twojej skrzyni.
 
-Creating a useful public API structure is more an art than a science, and you
-can iterate to find the API that works best for your users. Choosing `pub use`
-gives you flexibility in how you structure your crate internally and decouples
-that internal structure from what you present to your users. Look at some of
-the code of crates you’ve installed to see if their internal structure differs
-from their public API.
+Tworzenie użytecznej struktury publicznego API to bardziej sztuka niż nauka, i możesz
+iterować, aby znaleźć API, które działa najlepiej dla twoich użytkowników. Wybór `pub use`
+daje ci elastyczność w sposobie strukturyzowania twojej skrzyni wewnętrznie i oddziela
+tę wewnętrzną strukturę od tego, co prezentujesz swoim użytkownikom. Spójrz na część
+kodu skrzyń, które zainstalowałeś, aby zobaczyć, czy ich wewnętrzna struktura różni się
+od ich publicznego API.
 
-### Setting Up a Crates.io Account
+### Konfigurowanie konta Crates.io
 
-Before you can publish any crates, you need to create an account on
-[crates.io](https://crates.io/)<!-- ignore --> and get an API token. To do so,
-visit the home page at [crates.io](https://crates.io/)<!-- ignore --> and log
-in via a GitHub account. (The GitHub account is currently a requirement, but
-the site might support other ways of creating an account in the future.) Once
-you’re logged in, visit your account settings at
-[https://crates.io/me/](https://crates.io/me/)<!-- ignore --> and retrieve your
-API key. Then, run the `cargo login` command and paste your API key when prompted, like this:
+Zanim będziesz mógł opublikować jakiekolwiek skrzynie, musisz utworzyć konto na
+[crates.io](https://crates.io/)<!-- ignore --> i uzyskać token API. Aby to zrobić,
+odwiedź stronę główną na [crates.io](https://crates.io/)<!-- ignore --> i zaloguj się
+przez konto GitHub. (Konto GitHub jest obecnie wymagane, ale
+strona może obsługiwać inne sposoby tworzenia konta w przyszłości.) Gdy
+jesteś zalogowany, odwiedź ustawienia swojego konta na
+[https://crates.io/me/](https://crates.io/me/)<!-- ignore --> i pobierz swój
+klucz API. Następnie uruchom polecenie `cargo login` i wklej swój klucz API, gdy zostaniesz o to poproszony, tak:
 
 ```console
 $ cargo login
 abcdefghijklmnopqrstuvwxyz012345
 ```
 
-This command will inform Cargo of your API token and store it locally in
-_~/.cargo/credentials.toml_. Note that this token is a secret: Do not share
-it with anyone else. If you do share it with anyone for any reason, you should
-revoke it and generate a new token on [crates.io](https://crates.io/)<!-- ignore
+To polecenie poinformuje Cargo o twoim tokenie API i zapisze go lokalnie w
+_~/.cargo/credentials.toml_. Zauważ, że ten token jest tajny: Nie udostępniaj
+go nikomu innemu. Jeśli udostępnisz go komukolwiek z jakiegokolwiek powodu, powinieneś
+go unieważnić i wygenerować nowy token na [crates.io](https://crates.io/)<!-- ignore
 -->.
 
-### Adding Metadata to a New Crate
+### Dodawanie metadanych do nowej skrzyni
 
-Let’s say you have a crate you want to publish. Before publishing, you’ll need
-to add some metadata in the `[package]` section of the crate’s _Cargo.toml_
-file.
+Powiedzmy, że masz skrzynię, którą chcesz opublikować. Przed publikacją będziesz musiał
+dodać trochę metadanych w sekcji `[package]` pliku _Cargo.toml_
+skrzyni.
 
-Your crate will need a unique name. While you’re working on a crate locally,
-you can name a crate whatever you’d like. However, crate names on
-[crates.io](https://crates.io/)<!-- ignore --> are allocated on a first-come,
-first-served basis. Once a crate name is taken, no one else can publish a crate
-with that name. Before attempting to publish a crate, search for the name you
-want to use. If the name has been used, you will need to find another name and
-edit the `name` field in the _Cargo.toml_ file under the `[package]` section to
-use the new name for publishing, like so:
+Twoja skrzynia będzie potrzebować unikalnej nazwy. Podczas pracy nad skrzynią lokalnie
+możesz nazwać skrzynię, jak chcesz. Jednak nazwy skrzyń na
+[crates.io](https://crates.io/)<!-- ignore --> są przydzielane na zasadzie
+kto pierwszy, ten lepszy. Gdy nazwa skrzyni jest zajęta, nikt inny nie może opublikować skrzyni
 
-<span class="filename">Filename: Cargo.toml</span>
+z tą nazwą. Przed próbą opublikowania skrzyni wyszukaj nazwę, której
+chcesz użyć. Jeśli nazwa została użyta, będziesz musiał znaleźć inną nazwę i
+edytować pole `name` w pliku _Cargo.toml_ w sekcji `[package]`, aby
+użyć nowej nazwy do publikacji, tak:
+
+<span class="filename">Nazwa pliku: Cargo.toml</span>
 
 ```toml
 [package]
 name = "guessing_game"
 ```
 
-Even if you’ve chosen a unique name, when you run `cargo publish` to publish
-the crate at this point, you’ll get a warning and then an error:
-
-<!-- manual-regeneration
-Create a new package with an unregistered name, making no further modifications
-  to the generated package, so it is missing the description and license fields.
-cargo publish
-copy just the relevant lines below
--->
+Nawet jeśli wybrałeś unikalną nazwę, gdy uruchomisz `cargo publish`, aby opublikować
+skrzynię w tym momencie, otrzymasz ostrzeżenie, a następnie błąd:
 
 ```console
 $ cargo publish
     Updating crates.io index
 warning: manifest has no description, license, license-file, documentation, homepage or repository.
-See https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info.
 --snip--
 error: failed to publish to registry at https://crates.io
-
-Caused by:
-  the remote server responded with an error (status 400 Bad Request): missing or empty metadata fields: description, license. Please see https://doc.rust-lang.org/cargo/reference/manifest.html for more information on configuring these fields
 ```
 
-This results in an error because you’re missing some crucial information: A
-description and license are required so that people will know what your crate
-does and under what terms they can use it. In _Cargo.toml_, add a description
-that's just a sentence or two, because it will appear with your crate in search
-results. For the `license` field, you need to give a _license identifier
-value_. The [Linux Foundation’s Software Package Data Exchange (SPDX)][spdx]
-lists the identifiers you can use for this value. For example, to specify that
-you’ve licensed your crate using the MIT License, add the `MIT` identifier:
+To powoduje błąd, ponieważ brakuje ci kluczowych informacji. Opis i licencja są wymagane. W _Cargo.toml_ dodaj opis i pole `license`:
 
-<span class="filename">Filename: Cargo.toml</span>
+<span class="filename">Nazwa pliku: Cargo.toml</span>
 
 ```toml
 [package]
@@ -349,21 +331,9 @@ name = "guessing_game"
 license = "MIT"
 ```
 
-If you want to use a license that doesn’t appear in the SPDX, you need to place
-the text of that license in a file, include the file in your project, and then
-use `license-file` to specify the name of that file instead of using the
-`license` key.
+Z unikalną nazwą, wersją, opisem i dodaną licencją plik _Cargo.toml_ dla projektu gotowego do publikacji może wyglądać tak:
 
-Guidance on which license is appropriate for your project is beyond the scope
-of this book. Many people in the Rust community license their projects in the
-same way as Rust by using a dual license of `MIT OR Apache-2.0`. This practice
-demonstrates that you can also specify multiple license identifiers separated
-by `OR` to have multiple licenses for your project.
-
-With a unique name, the version, your description, and a license added, the
-_Cargo.toml_ file for a project that is ready to publish might look like this:
-
-<span class="filename">Filename: Cargo.toml</span>
+<span class="filename">Nazwa pliku: Cargo.toml</span>
 
 ```toml
 [package]
@@ -376,88 +346,19 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 ```
 
-[Cargo’s documentation](https://doc.rust-lang.org/cargo/) describes other
-metadata you can specify to ensure that others can discover and use your crate
-more easily.
+### Publikowanie na Crates.io
 
-### Publishing to Crates.io
+Teraz, gdy utworzyłeś konto, zapisałeś swój token API, wybrałeś nazwę i określiłeś wymagane metadane, jesteś gotowy do publikacji! Uruchom `cargo publish`.
 
-Now that you’ve created an account, saved your API token, chosen a name for
-your crate, and specified the required metadata, you’re ready to publish!
-Publishing a crate uploads a specific version to
-[crates.io](https://crates.io/)<!-- ignore --> for others to use.
+### Publikowanie nowej wersji istniejącej skrzyni
 
-Be careful, because a publish is _permanent_. The version can never be
-overwritten, and the code cannot be deleted except in certain circumstances.
-One major goal of Crates.io is to act as a permanent archive of code so that
-builds of all projects that depend on crates from
-[crates.io](https://crates.io/)<!-- ignore --> will continue to work. Allowing
-version deletions would make fulfilling that goal impossible. However, there is
-no limit to the number of crate versions you can publish.
+Gdy dokonałeś zmian w swojej skrzyni i jesteś gotowy do wydania nowej wersji, zmieniasz wartość `version` w pliku _Cargo.toml_ i publikujesz ponownie. Użyj zasad wersjonowania semantycznego, aby zdecydować, jaki odpowiedni numer następnej wersji jest.
 
-Run the `cargo publish` command again. It should succeed now:
+### Wycofywanie wersji z Crates.io
 
-<!-- manual-regeneration
-go to some valid crate, publish a new version
-cargo publish
-copy just the relevant lines below
--->
+Chociaż nie możesz usunąć poprzednich wersji skrzyni, możesz zapobiec przyszłym projektom dodawania ich jako nowej zależności. Cargo obsługuje wycofywanie wersji skrzyni.
 
-```console
-$ cargo publish
-    Updating crates.io index
-   Packaging guessing_game v0.1.0 (file:///projects/guessing_game)
-    Packaged 6 files, 1.2KiB (895.0B compressed)
-   Verifying guessing_game v0.1.0 (file:///projects/guessing_game)
-   Compiling guessing_game v0.1.0
-(file:///projects/guessing_game/target/package/guessing_game-0.1.0)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
-   Uploading guessing_game v0.1.0 (file:///projects/guessing_game)
-    Uploaded guessing_game v0.1.0 to registry `crates-io`
-note: waiting for `guessing_game v0.1.0` to be available at registry
-`crates-io`.
-You may press ctrl-c to skip waiting; the crate should be available shortly.
-   Published guessing_game v0.1.0 at registry `crates-io`
-```
-
-Congratulations! You’ve now shared your code with the Rust community, and
-anyone can easily add your crate as a dependency of their project.
-
-### Publishing a New Version of an Existing Crate
-
-When you’ve made changes to your crate and are ready to release a new version,
-you change the `version` value specified in your _Cargo.toml_ file and
-republish. Use the [Semantic Versioning rules][semver] to decide what an
-appropriate next version number is, based on the kinds of changes you’ve made.
-Then, run `cargo publish` to upload the new version.
-
-<!-- Old headings. Do not remove or links may break. -->
-
-<a id="removing-versions-from-cratesio-with-cargo-yank"></a>
-<a id="deprecating-versions-from-cratesio-with-cargo-yank"></a>
-
-### Deprecating Versions from Crates.io
-
-Although you can’t remove previous versions of a crate, you can prevent any
-future projects from adding them as a new dependency. This is useful when a
-crate version is broken for one reason or another. In such situations, Cargo
-supports yanking a crate version.
-
-_Yanking_ a version prevents new projects from depending on that version while
-allowing all existing projects that depend on it to continue. Essentially, a
-yank means that all projects with a _Cargo.lock_ will not break, and any future
-_Cargo.lock_ files generated will not use the yanked version.
-
-To yank a version of a crate, in the directory of the crate that you’ve
-previously published, run `cargo yank` and specify which version you want to
-yank. For example, if we’ve published a crate named `guessing_game` version
-1.0.1 and we want to yank it, then we’d run the following in the project
-directory for `guessing_game`:
-
-<!-- manual-regeneration:
-cargo yank carol-test --version 2.1.0
-cargo yank carol-test --version 2.1.0 --undo
--->
+Aby wycofać wersję skrzyni, uruchom `cargo yank` i określ, którą wersję chcesz wycofać:
 
 ```console
 $ cargo yank --vers 1.0.1
@@ -465,17 +366,13 @@ $ cargo yank --vers 1.0.1
         Yank guessing_game@1.0.1
 ```
 
-By adding `--undo` to the command, you can also undo a yank and allow projects
-to start depending on a version again:
+Dodając `--undo` do polecenia, możesz również cofnąć wycofanie:
 
 ```console
 $ cargo yank --vers 1.0.1 --undo
     Updating crates.io index
       Unyank guessing_game@1.0.1
 ```
-
-A yank _does not_ delete any code. It cannot, for example, delete accidentally
-uploaded secrets. If that happens, you must reset those secrets immediately.
 
 [spdx]: https://spdx.org/licenses/
 [semver]: https://semver.org/

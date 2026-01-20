@@ -1,46 +1,46 @@
-## Using Threads to Run Code Simultaneously
+## Używanie wątków do jednoczesnego uruchamiania kodu
 
-In most current operating systems, an executed program’s code is run in a
-_process_, and the operating system will manage multiple processes at once.
-Within a program, you can also have independent parts that run simultaneously.
-The features that run these independent parts are called _threads_. For
-example, a web server could have multiple threads so that it can respond to
-more than one request at the same time.
+W większości obecnych systemów operacyjnych kod wykonywanego programu jest uruchamiany w
+_procesie_, a system operacyjny będzie zarządzać wieloma procesami jednocześnie.
+W programie możesz również mieć niezależne części, które działają równocześnie.
+Funkcje, które uruchamiają te niezależne części, nazywane są _wątkami_. Na
+przykład serwer internetowy może mieć wiele wątków, aby mógł odpowiadać na
+więcej niż jedno żądanie w tym samym czasie.
 
-Splitting the computation in your program into multiple threads to run multiple
-tasks at the same time can improve performance, but it also adds complexity.
-Because threads can run simultaneously, there’s no inherent guarantee about the
-order in which parts of your code on different threads will run. This can lead
-to problems, such as:
+Dzielenie obliczeń w twoim programie na wiele wątków do uruchamiania wielu
+zadań w tym samym czasie może poprawić wydajność, ale również dodaje złożoność.
+Ponieważ wątki mogą działać równocześnie, nie ma wrodzonej gwarancji co do
+kolejności, w jakiej części twojego kodu w różnych wątkach będą działać. To może prowadzić
+do problemów, takich jak:
 
-- Race conditions, in which threads are accessing data or resources in an
-  inconsistent order
-- Deadlocks, in which two threads are waiting for each other, preventing both
-  threads from continuing
-- Bugs that only happen in certain situations and are hard to reproduce and fix
-  reliably
+- Warunki wyścigu, w których wątki uzyskują dostęp do danych lub zasobów w
+  niespójnej kolejności
+- Zakleszczenia, w których dwa wątki czekają na siebie nawzajem, zapobiegając
+  kontynuowaniu obu wątków
+- Błędy, które zdarzają się tylko w pewnych sytuacjach i są trudne do odtworzenia i naprawienia
+  niezawodnie
 
-Rust attempts to mitigate the negative effects of using threads, but
-programming in a multithreaded context still takes careful thought and requires
-a code structure that is different from that in programs running in a single
-thread.
+Rust próbuje złagodzić negatywne efekty używania wątków, ale
+programowanie w kontekście wielowątkowym nadal wymaga starannego myślenia i wymaga
+struktury kodu, która różni się od tej w programach działających w pojedynczym
+wątku.
 
-Programming languages implement threads in a few different ways, and many
-operating systems provide an API the programming language can call for creating
-new threads. The Rust standard library uses a _1:1_ model of thread
-implementation, whereby a program uses one operating system thread per one
-language thread. There are crates that implement other models of threading that
-make different trade-offs to the 1:1 model. (Rust’s async system, which we will
-see in the next chapter, provides another approach to concurrency as well.)
+Języki programowania implementują wątki na kilka różnych sposobów, a wiele
+systemów operacyjnych dostarcza API, które język programowania może wywołać do tworzenia
+nowych wątków. Biblioteka standardowa Rusta używa modelu _1:1_ implementacji
+wątków, w którym program używa jednego wątku systemu operacyjnego na jeden
+wątek języka. Istnieją skrzynie, które implementują inne modele wątków, które
+dokonują różnych kompromisów w stosunku do modelu 1:1. (System async Rusta, który zobaczymy
+w następnym rozdziale, zapewnia również inne podejście do współbieżności.)
 
-### Creating a New Thread with `spawn`
+### Tworzenie nowego wątku za pomocą `spawn`
 
-To create a new thread, we call the `thread::spawn` function and pass it a
-closure (we talked about closures in Chapter 13) containing the code we want to
-run in the new thread. The example in Listing 16-1 prints some text from a main
-thread and other text from a new thread.
+Aby utworzyć nowy wątek, wywołujemy funkcję `thread::spawn` i przekazujemy jej
+domknięcie (rozmawialiśmy o domknięciach w Rozdziale 13) zawierające kod, który chcemy
+uruchomić w nowym wątku. Przykład w Listingu 16-1 drukuje trochę tekstu z głównego
+wątku i inny tekst z nowego wątku.
 
-<Listing number="16-1" file-name="src/main.rs" caption="Creating a new thread to print one thing while the main thread prints something else">
+<Listing number="16-1" file-name="src/main.rs" caption="Tworzenie nowego wątku do drukowania jednej rzeczy, podczas gdy główny wątek drukuje coś innego">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-01/src/main.rs}}
@@ -48,14 +48,10 @@ thread and other text from a new thread.
 
 </Listing>
 
-Note that when the main thread of a Rust program completes, all spawned threads
-are shut down, whether or not they have finished running. The output from this
-program might be a little different every time, but it will look similar to the
-following:
-
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
+Zauważ, że gdy główny wątek programu Rusta się kończy, wszystkie utworzone wątki
+są zamykane, niezależnie od tego, czy zakończyły działanie. Wyjście z tego
+programu może być trochę inne za każdym razem, ale będzie wyglądać podobnie do
+następującego:
 
 ```text
 hi number 1 from the main thread!
@@ -69,38 +65,38 @@ hi number 4 from the spawned thread!
 hi number 5 from the spawned thread!
 ```
 
-The calls to `thread::sleep` force a thread to stop its execution for a short
-duration, allowing a different thread to run. The threads will probably take
-turns, but that isn’t guaranteed: It depends on how your operating system
-schedules the threads. In this run, the main thread printed first, even though
-the print statement from the spawned thread appears first in the code. And even
-though we told the spawned thread to print until `i` is `9`, it only got to `5`
-before the main thread shut down.
+Wywołania `thread::sleep` zmuszają wątek do zatrzymania wykonywania na krótki
+czas, pozwalając innemu wątkowi działać. Wątki prawdopodobnie będą się
+zmieniać, ale nie jest to gwarantowane: Zależy to od tego, jak twój system operacyjny
+planuje wątki. W tym uruchomieniu główny wątek wydrukował pierwszy, mimo że
+instrukcja drukowania z utworzonego wątku pojawia się pierwsza w kodzie. I mimo
+że powiedzieliśmy utworzonemu wątkowi, aby drukował, aż `i` wyniesie `9`, dotarł tylko do `5`
+przed zamknięciem głównego wątku.
 
-If you run this code and only see output from the main thread, or don’t see any
-overlap, try increasing the numbers in the ranges to create more opportunities
-for the operating system to switch between the threads.
+Jeśli uruchomisz ten kod i zobaczysz tylko wyjście z głównego wątku lub nie zobaczysz żadnego
+nakładania się, spróbuj zwiększyć liczby w zakresach, aby stworzyć więcej możliwości
+dla systemu operacyjnego do przełączania między wątkami.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="waiting-for-all-threads-to-finish-using-join-handles"></a>
 
-### Waiting for All Threads to Finish
+### Czekanie na zakończenie wszystkich wątków
 
-The code in Listing 16-1 not only stops the spawned thread prematurely most of
-the time due to the main thread ending, but because there is no guarantee on
-the order in which threads run, we also can’t guarantee that the spawned thread
-will get to run at all!
+Kod w Listingu 16-1 nie tylko zatrzymuje utworzony wątek przedwcześnie przez większość
+czasu z powodu zakończenia głównego wątku, ale ponieważ nie ma gwarancji co do
+kolejności, w jakiej wątki działają, również nie możemy zagwarantować, że utworzony wątek
+w ogóle zostanie uruchomiony!
 
-We can fix the problem of the spawned thread not running or of it ending
-prematurely by saving the return value of `thread::spawn` in a variable. The
-return type of `thread::spawn` is `JoinHandle<T>`. A `JoinHandle<T>` is an
-owned value that, when we call the `join` method on it, will wait for its
-thread to finish. Listing 16-2 shows how to use the `JoinHandle<T>` of the
-thread we created in Listing 16-1 and how to call `join` to make sure the
-spawned thread finishes before `main` exits.
+Możemy naprawić problem nieurucho­mienia utworzonego wątku lub jego przedwczesnego zakończenia
+przez zapisanie wartości zwracanej przez `thread::spawn` w zmiennej.
+Typ zwracany przez `thread::spawn` to `JoinHandle<T>`. `JoinHandle<T>` to
+posiadana wartość, która, gdy wywołamy na niej metodę `join`, będzie czekać na
+zakończenie jej wątku. Listing 16-2 pokazuje, jak użyć `JoinHandle<T>`
+wątku, który utworzyliśmy w Listingu 16-1, i jak wywołać `join`, aby upewnić się, że
+utworzony wątek zakończy się przed wyjściem z `main`.
 
-<Listing number="16-2" file-name="src/main.rs" caption="Saving a `JoinHandle<T>` from `thread::spawn` to guarantee the thread is run to completion">
+<Listing number="16-2" file-name="src/main.rs" caption="Zapisywanie `JoinHandle<T>` z `thread::spawn`, aby zagwarantować, że wątek zostanie uruchomiony do końca">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-02/src/main.rs}}
@@ -108,15 +104,11 @@ spawned thread finishes before `main` exits.
 
 </Listing>
 
-Calling `join` on the handle blocks the thread currently running until the
-thread represented by the handle terminates. _Blocking_ a thread means that
-thread is prevented from performing work or exiting. Because we’ve put the call
-to `join` after the main thread’s `for` loop, running Listing 16-2 should
-produce output similar to this:
-
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
+Wywołanie `join` na uchwycie blokuje obecnie działający wątek, aż
+wątek reprezentowany przez uchwyt się zakończy. _Blokowanie_ wątku oznacza, że
+wątek jest powstrzymywany od wykonywania pracy lub wychodzenia. Ponieważ umieściliśmy wywołanie
+`join` po pętli `for` głównego wątku, uruchomienie Listingu 16-2 powinno
+produkować wyjście podobne do tego:
 
 ```text
 hi number 1 from the main thread!
@@ -134,11 +126,11 @@ hi number 8 from the spawned thread!
 hi number 9 from the spawned thread!
 ```
 
-The two threads continue alternating, but the main thread waits because of the
-call to `handle.join()` and does not end until the spawned thread is finished.
+Dwa wątki kontynuują naprzemienne działanie, ale główny wątek czeka z powodu
+wywołania `handle.join()` i nie kończy się, dopóki utworzony wątek nie zakończy się.
 
-But let’s see what happens when we instead move `handle.join()` before the
-`for` loop in `main`, like this:
+Ale zobaczmy, co się stanie, gdy zamiast tego przeniesiemy `handle.join()` przed
+pętlę `for` w `main`, w ten sposób:
 
 <Listing file-name="src/main.rs">
 
@@ -148,8 +140,8 @@ But let’s see what happens when we instead move `handle.join()` before the
 
 </Listing>
 
-The main thread will wait for the spawned thread to finish and then run its
-`for` loop, so the output won’t be interleaved anymore, as shown here:
+Główny wątek będzie czekał na zakończenie utworzonego wątku, a następnie uruchomi swoją
+pętlę `for`, więc wyjście nie będzie już przeplatane, jak pokazano tutaj:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -171,26 +163,26 @@ hi number 3 from the main thread!
 hi number 4 from the main thread!
 ```
 
-Small details, such as where `join` is called, can affect whether or not your
-threads run at the same time.
+Małe szczegóły, takie jak miejsce wywołania `join`, mogą wpływać na to, czy twoje
+wątki działają w tym samym czasie.
 
-### Using `move` Closures with Threads
+### Używanie domknięć `move` z wątkami
 
-We’ll often use the `move` keyword with closures passed to `thread::spawn`
-because the closure will then take ownership of the values it uses from the
-environment, thus transferring ownership of those values from one thread to
-another. In [“Capturing References or Moving Ownership”][capture]<!-- ignore
---> in Chapter 13, we discussed `move` in the context of closures. Now we’ll
-concentrate more on the interaction between `move` and `thread::spawn`.
+Często będziemy używać słowa kluczowego `move` z domknięciami przekazywanymi do `thread::spawn`,
+ponieważ domknięcie przejmie wtedy własność wartości, których używa ze
+środowiska, przenosząc w ten sposób własność tych wartości z jednego wątku do
+drugiego. W ["Przechwytywanie referencji lub przenoszenie własności"][capture]<!-- ignore
+--> w Rozdziale 13 omawialiśmy `move` w kontekście domknięć. Teraz
+skoncentrujemy się bardziej na interakcji między `move` a `thread::spawn`.
 
-Notice in Listing 16-1 that the closure we pass to `thread::spawn` takes no
-arguments: We’re not using any data from the main thread in the spawned
-thread’s code. To use data from the main thread in the spawned thread, the
-spawned thread’s closure must capture the values it needs. Listing 16-3 shows
-an attempt to create a vector in the main thread and use it in the spawned
-thread. However, this won’t work yet, as you’ll see in a moment.
+Zauważ w Listingu 16-1, że domknięcie, które przekazujemy do `thread::spawn`, nie przyjmuje
+argumentów: Nie używamy żadnych danych z głównego wątku w kodzie utworzonego
+wątku. Aby użyć danych z głównego wątku w utworzonym wątku,
+domknięcie utworzonego wątku musi przechwycić wartości, których potrzebuje. Listing 16-3 pokazuje
+próbę utworzenia wektora w głównym wątku i użycia go w utworzonym
+wątku. Jednak to jeszcze nie zadziała, jak zobaczysz za chwilę.
 
-<Listing number="16-3" file-name="src/main.rs" caption="Attempting to use a vector created by the main thread in another thread">
+<Listing number="16-3" file-name="src/main.rs" caption="Próba użycia wektora utworzonego przez główny wątek w innym wątku">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-03/src/main.rs}}
@@ -198,24 +190,24 @@ thread. However, this won’t work yet, as you’ll see in a moment.
 
 </Listing>
 
-The closure uses `v`, so it will capture `v` and make it part of the closure’s
-environment. Because `thread::spawn` runs this closure in a new thread, we
-should be able to access `v` inside that new thread. But when we compile this
-example, we get the following error:
+Domknięcie używa `v`, więc przechwyci `v` i uczyni go częścią
+środowiska domknięcia. Ponieważ `thread::spawn` uruchamia to domknięcie w nowym wątku, powinniśmy
+być w stanie uzyskać dostęp do `v` wewnątrz tego nowego wątku. Ale gdy kompilujemy ten
+przykład, otrzymujemy następujący błąd:
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-03/output.txt}}
 ```
 
-Rust _infers_ how to capture `v`, and because `println!` only needs a reference
-to `v`, the closure tries to borrow `v`. However, there’s a problem: Rust can’t
-tell how long the spawned thread will run, so it doesn’t know whether the
-reference to `v` will always be valid.
+Rust _wnioskuje_, jak przechwycić `v`, a ponieważ `println!` potrzebuje tylko referencji
+do `v`, domknięcie próbuje pożyczyć `v`. Jednak jest problem: Rust nie może
+powiedzieć, jak długo będzie działał utworzony wątek, więc nie wie, czy
+referencja do `v` zawsze będzie ważna.
 
-Listing 16-4 provides a scenario that’s more likely to have a reference to `v`
-that won’t be valid.
+Listing 16-4 przedstawia scenariusz, który jest bardziej prawdopodobny, że będzie miał referencję do `v`,
+która nie będzie ważna.
 
-<Listing number="16-4" file-name="src/main.rs" caption="A thread with a closure that attempts to capture a reference to `v` from a main thread that drops `v`">
+<Listing number="16-4" file-name="src/main.rs" caption="Wątek z domknięciem, które próbuje przechwycić referencję do `v` z głównego wątku, który usuwa `v`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-04/src/main.rs}}
@@ -223,15 +215,14 @@ that won’t be valid.
 
 </Listing>
 
-If Rust allowed us to run this code, there’s a possibility that the spawned
-thread would be immediately put in the background without running at all. The
-spawned thread has a reference to `v` inside, but the main thread immediately
-drops `v`, using the `drop` function we discussed in Chapter 15. Then, when the
-spawned thread starts to execute, `v` is no longer valid, so a reference to it
-is also invalid. Oh no!
+Gdyby Rust pozwolił nam uruchomić ten kod, istniałaby możliwość, że utworzony
+wątek zostałby natychmiast umieszczony w tle bez uruchomienia w ogóle.
+Utworzony wątek ma referencję do `v` wewnątrz, ale główny wątek natychmiast
+usuwa `v`, używając funkcji `drop`, którą omawialiśmy w Rozdziale 15. Następnie, gdy
+utworzony wątek zaczyna się wykonywać, `v` nie jest już ważne, więc referencja do niego
+jest również nieważna. O nie!
 
-To fix the compiler error in Listing 16-3, we can use the error message’s
-advice:
+Aby naprawić błąd kompilatora w Listingu 16-3, możemy użyć porady z komunikatu o błędzie:
 
 <!-- manual-regeneration
 after automatic regeneration, look at listings/ch16-fearless-concurrency/listing-16-03/output.txt and copy the relevant part
@@ -244,12 +235,12 @@ help: to force the closure to take ownership of `v` (and any other referenced va
   |                                ++++
 ```
 
-By adding the `move` keyword before the closure, we force the closure to take
-ownership of the values it’s using rather than allowing Rust to infer that it
-should borrow the values. The modification to Listing 16-3 shown in Listing
-16-5 will compile and run as we intend.
+Dodając słowo kluczowe `move` przed domknięciem, zmuszamy domknięcie do przejęcia
+własności wartości, których używa, zamiast pozwalać Rustowi wnioskować, że
+powinno pożyczyć wartości. Modyfikacja Listingu 16-3 pokazana w Listingu
+16-5 skompiluje się i uruchomi zgodnie z naszymi zamiarami.
 
-<Listing number="16-5" file-name="src/main.rs" caption="Using the `move` keyword to force a closure to take ownership of the values it uses">
+<Listing number="16-5" file-name="src/main.rs" caption="Używanie słowa kluczowego `move`, aby zmusić domknięcie do przejęcia własności wartości, których używa">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-05/src/main.rs}}
@@ -257,28 +248,28 @@ should borrow the values. The modification to Listing 16-3 shown in Listing
 
 </Listing>
 
-We might be tempted to try the same thing to fix the code in Listing 16-4 where
-the main thread called `drop` by using a `move` closure. However, this fix will
-not work because what Listing 16-4 is trying to do is disallowed for a
-different reason. If we added `move` to the closure, we would move `v` into the
-closure’s environment, and we could no longer call `drop` on it in the main
-thread. We would get this compiler error instead:
+Moglibyśmy być skłonni spróbować tego samego, aby naprawić kod w Listingu 16-4, gdzie
+główny wątek wywołał `drop`, używając domknięcia `move`. Jednak ta poprawka nie
+zadziała, ponieważ to, co Listing 16-4 próbuje zrobić, jest niedozwolone z
+innego powodu. Gdybyśmy dodali `move` do domknięcia, przenieślibyśmy `v` do
+środowiska domknięcia i nie moglibyśmy już wywołać `drop` na nim w głównym
+wątku. Otrzymalibyśmy zamiast tego ten błąd kompilatora:
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/output-only-01-move-drop/output.txt}}
 ```
 
-Rust’s ownership rules have saved us again! We got an error from the code in
-Listing 16-3 because Rust was being conservative and only borrowing `v` for the
-thread, which meant the main thread could theoretically invalidate the spawned
-thread’s reference. By telling Rust to move ownership of `v` to the spawned
-thread, we’re guaranteeing to Rust that the main thread won’t use `v` anymore.
-If we change Listing 16-4 in the same way, we’re then violating the ownership
-rules when we try to use `v` in the main thread. The `move` keyword overrides
-Rust’s conservative default of borrowing; it doesn’t let us violate the
-ownership rules.
+Zasady własności Rusta uratowały nas ponownie! Otrzymaliśmy błąd z kodu w
+Listingu 16-3, ponieważ Rust był ostrożny i tylko pożyczał `v` dla
+wątku, co oznaczało, że główny wątek mógł teoretycznie unieważnić referencję utworzonego
+wątku. Mówiąc Rustowi, aby przeniósł własność `v` do utworzonego
+wątku, gwarantujemy Rustowi, że główny wątek nie będzie już używał `v`.
+Jeśli zmienimy Listing 16-4 w ten sam sposób, wtedy naruszamy zasady własności,
+gdy próbujemy użyć `v` w głównym wątku. Słowo kluczowe `move` nadpisuje
+domyślne ostrożne pożyczanie Rusta; nie pozwala nam naruszać
+zasad własności.
 
-Now that we’ve covered what threads are and the methods supplied by the thread
-API, let’s look at some situations in which we can use threads.
+Teraz, gdy omówiliśmy, czym są wątki i metody dostarczane przez API wątków,
+przyjrzyjmy się niektórym sytuacjom, w których możemy używać wątków.
 
 [capture]: ch13-01-closures.html#capturing-references-or-moving-ownership

@@ -1,31 +1,31 @@
 ## Hello, World!
 
-Now that you’ve installed Rust, it’s time to write your first Rust program.
-It’s traditional when learning a new language to write a little program that
-prints the text `Hello, world!` to the screen, so we’ll do the same here!
+Teraz, gdy zainstalowałeś Rusta, czas napisać Twój pierwszy program w Rust.
+Tradycyjnie, ucząc się nowego języka, pisze się mały program, który
+wypisuje tekst `Hello, world!` na ekran, więc zrobimy to samo tutaj!
 
-> Note: This book assumes basic familiarity with the command line. Rust makes
-> no specific demands about your editing or tooling or where your code lives, so
-> if you prefer to use an IDE instead of the command line, feel free to use your
-> favorite IDE. Many IDEs now have some degree of Rust support; check the IDE’s
-> documentation for details. The Rust team has been focusing on enabling great
-> IDE support via `rust-analyzer`. See [Appendix D][devtools]<!-- ignore -->
-> for more details.
+> Uwaga: Ta książka zakłada podstawową znajomość wiersza poleceń. Rust nie
+> stawia specyficznych wymagań dotyczących edycji, narzędzi lub miejsca, gdzie znajduje się Twój kod, więc
+> jeśli wolisz używać IDE zamiast wiersza poleceń, śmiało użyj swojego
+> ulubionego IDE. Wiele IDE ma teraz pewien stopień wsparcia dla Rusta; sprawdź
+> dokumentację IDE po szczegóły. Zespół Rusta skupia się na umożliwieniu świetnego
+> wsparcia IDE przez `rust-analyzer`. Zobacz [Dodatek D][devtools]<!-- ignore -->
+> po więcej szczegółów.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="creating-a-project-directory"></a>
 
-### Project Directory Setup
+### Konfiguracja katalogu projektu
 
-You’ll start by making a directory to store your Rust code. It doesn’t matter
-to Rust where your code lives, but for the exercises and projects in this book,
-we suggest making a _projects_ directory in your home directory and keeping all
-your projects there.
+Zaczniesz od stworzenia katalogu do przechowywania kodu Rusta. Dla Rusta nie ma
+znaczenia, gdzie znajduje się Twój kod, ale dla ćwiczeń i projektów w tej książce
+sugerujemy stworzenie katalogu _projects_ w Twoim katalogu domowym i trzymanie wszystkich
+projektów tam.
 
-Open a terminal and enter the following commands to make a _projects_ directory
-and a directory for the “Hello, world!” project within the _projects_ directory.
+Otwórz terminal i wprowadź następujące komendy, aby stworzyć katalog _projects_
+i katalog dla projektu "Hello, world!" w katalogu _projects_.
 
-For Linux, macOS, and PowerShell on Windows, enter this:
+Dla Linux, macOS i PowerShell na Windows wprowadź to:
 
 ```console
 $ mkdir ~/projects
@@ -34,7 +34,7 @@ $ mkdir hello_world
 $ cd hello_world
 ```
 
-For Windows CMD, enter this:
+Dla Windows CMD wprowadź to:
 
 ```cmd
 > mkdir "%USERPROFILE%\projects"
@@ -46,16 +46,16 @@ For Windows CMD, enter this:
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-and-running-a-rust-program"></a>
 
-### Rust Program Basics
+### Podstawy programu Rust
 
-Next, make a new source file and call it _main.rs_. Rust files always end with
-the _.rs_ extension. If you’re using more than one word in your filename, the
-convention is to use an underscore to separate them. For example, use
-_hello_world.rs_ rather than _helloworld.rs_.
+Następnie stwórz nowy plik źródłowy i nazwij go _main.rs_. Pliki Rusta zawsze kończą się
+rozszerzeniem _.rs_. Jeśli używasz więcej niż jednego słowa w nazwie pliku,
+konwencją jest użycie podkreślenia do ich rozdzielenia. Na przykład użyj
+_hello_world.rs_ zamiast _helloworld.rs_.
 
-Now open the _main.rs_ file you just created and enter the code in Listing 1-1.
+Teraz otwórz plik _main.rs_, który właśnie stworzyłeś i wprowadź kod z Listingu 1-1.
 
-<Listing number="1-1" file-name="main.rs" caption="A program that prints `Hello, world!`">
+<Listing number="1-1" file-name="main.rs" caption="Program, który wypisuje `Hello, world!`">
 
 ```rust
 fn main() {
@@ -65,9 +65,9 @@ fn main() {
 
 </Listing>
 
-Save the file and go back to your terminal window in the
-_~/projects/hello_world_ directory. On Linux or macOS, enter the following
-commands to compile and run the file:
+Zapisz plik i wróć do okna terminala w
+katalogu _~/projects/hello_world_. Na Linux lub macOS wprowadź następujące
+komendy, aby skompilować i uruchomić plik:
 
 ```console
 $ rustc main.rs
@@ -75,7 +75,7 @@ $ ./main
 Hello, world!
 ```
 
-On Windows, enter the command `.\main` instead of `./main`:
+Na Windows wprowadź komendę `.\main` zamiast `./main`:
 
 ```powershell
 > rustc main.rs
@@ -83,22 +83,22 @@ On Windows, enter the command `.\main` instead of `./main`:
 Hello, world!
 ```
 
-Regardless of your operating system, the string `Hello, world!` should print to
-the terminal. If you don’t see this output, refer back to the
-[“Troubleshooting”][troubleshooting]<!-- ignore --> part of the Installation
-section for ways to get help.
+Niezależnie od systemu operacyjnego, łańcuch znaków `Hello, world!` powinien wypisać się do
+terminala. Jeśli nie widzisz tego wyniku, wróć do
+części ["Rozwiązywanie problemów"][troubleshooting]<!-- ignore --> sekcji Instalacja
+po sposoby uzyskania pomocy.
 
-If `Hello, world!` did print, congratulations! You’ve officially written a Rust
-program. That makes you a Rust programmer—welcome!
+Jeśli `Hello, world!` się wypisało, gratulacje! Oficjalnie napisałeś program w
+Rust. To czyni Cię programistą Rusta—witaj!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="anatomy-of-a-rust-program"></a>
 
-### The Anatomy of a Rust Program
+### Anatomia programu Rust
 
-Let’s review this “Hello, world!” program in detail. Here’s the first piece of
-the puzzle:
+Przejrzyjmy ten program "Hello, world!" szczegółowo. Oto pierwszy element
+układanki:
 
 ```rust
 fn main() {
@@ -106,108 +106,108 @@ fn main() {
 }
 ```
 
-These lines define a function named `main`. The `main` function is special: It
-is always the first code that runs in every executable Rust program. Here, the
-first line declares a function named `main` that has no parameters and returns
-nothing. If there were parameters, they would go inside the parentheses (`()`).
+Te linie definiują funkcję o nazwie `main`. Funkcja `main` jest specjalna: Jest
+zawsze pierwszym kodem, który uruchamia się w każdym wykonywalnym programie Rust. Tutaj
+pierwsza linia deklaruje funkcję o nazwie `main`, która nie ma parametrów i nic nie
+zwraca. Gdyby były parametry, znalazłyby się wewnątrz nawiasów (`()`).
 
-The function body is wrapped in `{}`. Rust requires curly brackets around all
-function bodies. It’s good style to place the opening curly bracket on the same
-line as the function declaration, adding one space in between.
+Ciało funkcji jest opakowane w `{}`. Rust wymaga nawiasów klamrowych wokół wszystkich
+ciał funkcji. Dobrym stylem jest umieszczenie otwierającego nawiasu klamrowego w tej samej
+linii co deklaracja funkcji, dodając jedną spację pomiędzy.
 
-> Note: If you want to stick to a standard style across Rust projects, you can
-> use an automatic formatter tool called `rustfmt` to format your code in a
-> particular style (more on `rustfmt` in
-> [Appendix D][devtools]<!-- ignore -->). The Rust team has included this tool
-> with the standard Rust distribution, as `rustc` is, so it should already be
-> installed on your computer!
+> Uwaga: Jeśli chcesz trzymać się standardowego stylu w projektach Rusta, możesz
+> użyć automatycznego narzędzia formatującego o nazwie `rustfmt`, aby sformatować kod w
+> określonym stylu (więcej o `rustfmt` w
+> [Dodatku D][devtools]<!-- ignore -->). Zespół Rusta dołączył to narzędzie
+> do standardowej dystrybucji Rusta, tak jak `rustc`, więc powinno być już
+> zainstalowane na Twoim komputerze!
 
-The body of the `main` function holds the following code:
+Ciało funkcji `main` zawiera następujący kod:
 
 ```rust
 println!("Hello, world!");
 ```
 
-This line does all the work in this little program: It prints text to the
-screen. There are three important details to notice here.
+Ta linia wykonuje całą pracę w tym małym programie: Wypisuje tekst na
+ekran. Jest trzy ważne szczegóły do zauważenia tutaj.
 
-First, `println!` calls a Rust macro. If it had called a function instead, it
-would be entered as `println` (without the `!`). Rust macros are a way to write
-code that generates code to extend Rust syntax, and we’ll discuss them in more
-detail in [Chapter 20][ch20-macros]<!-- ignore -->. For now, you just need to
-know that using a `!` means that you’re calling a macro instead of a normal
-function and that macros don’t always follow the same rules as functions.
+Po pierwsze, `println!` wywołuje macro Rusta. Gdyby wywołało funkcję zamiast tego,
+byłoby wprowadzone jako `println` (bez `!`). Makra Rusta są sposobem na pisanie
+kodu, który generuje kod, aby rozszerzyć składnię Rusta, i omówimy je bardziej
+szczegółowo w [Rozdziale 20][ch20-macros]<!-- ignore -->. Na razie musisz tylko
+wiedzieć, że użycie `!` oznacza, że wywołujesz macro zamiast normalnej
+funkcji i że makra nie zawsze przestrzegają tych samych zasad co funkcje.
 
-Second, you see the `"Hello, world!"` string. We pass this string as an argument
-to `println!`, and the string is printed to the screen.
+Po drugie, widzisz łańcuch znaków `"Hello, world!"`. Przekazujemy ten łańcuch jako argument
+do `println!`, a łańcuch jest wypisywany na ekran.
 
-Third, we end the line with a semicolon (`;`), which indicates that this
-expression is over, and the next one is ready to begin. Most lines of Rust code
-end with a semicolon.
+Po trzecie, kończymy linię średnikiem (`;`), który wskazuje, że to
+wyrażenie się skończyło, a następne jest gotowe do rozpoczęcia. Większość linii kodu Rusta
+kończy się średnikiem.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="compiling-and-running-are-separate-steps"></a>
 
-### Compilation and Execution
+### Kompilacja i wykonanie
 
-You’ve just run a newly created program, so let’s examine each step in the
-process.
+Właśnie uruchomiłeś nowo stworzony program, więc zbadajmy każdy krok w tym
+procesie.
 
-Before running a Rust program, you must compile it using the Rust compiler by
-entering the `rustc` command and passing it the name of your source file, like
-this:
+Przed uruchomieniem programu Rust musisz go skompilować używając kompilatora Rusta przez
+wprowadzenie komendy `rustc` i przekazanie jej nazwy pliku źródłowego, tak
+jak to:
 
 ```console
 $ rustc main.rs
 ```
 
-If you have a C or C++ background, you’ll notice that this is similar to `gcc`
-or `clang`. After compiling successfully, Rust outputs a binary executable.
+Jeśli masz doświadczenie z C lub C++, zauważysz, że to jest podobne do `gcc`
+lub `clang`. Po pomyślnej kompilacji Rust wyprowadza binarny plik wykonywalny.
 
-On Linux, macOS, and PowerShell on Windows, you can see the executable by
-entering the `ls` command in your shell:
+Na Linux, macOS i PowerShell na Windows możesz zobaczyć plik wykonywalny przez
+wprowadzenie komendy `ls` w powłoce:
 
 ```console
 $ ls
 main  main.rs
 ```
 
-On Linux and macOS, you’ll see two files. With PowerShell on Windows, you’ll
-see the same three files that you would see using CMD. With CMD on Windows, you
-would enter the following:
+Na Linux i macOS zobaczysz dwa pliki. Z PowerShell na Windows zobaczysz
+te same trzy pliki, które zobaczyłbyś używając CMD. Z CMD na Windows
+wprowadziłbyś następujące:
 
 ```cmd
-> dir /B %= the /B option says to only show the file names =%
+> dir /B %= opcja /B mówi, aby pokazać tylko nazwy plików =%
 main.exe
 main.pdb
 main.rs
 ```
 
-This shows the source code file with the _.rs_ extension, the executable file
-(_main.exe_ on Windows, but _main_ on all other platforms), and, when using
-Windows, a file containing debugging information with the _.pdb_ extension.
-From here, you run the _main_ or _main.exe_ file, like this:
+To pokazuje plik kodu źródłowego z rozszerzeniem _.rs_, plik wykonywalny
+(_main.exe_ na Windows, ale _main_ na wszystkich innych platformach), i, używając
+Windows, plik zawierający informacje debugowania z rozszerzeniem _.pdb_.
+Stąd uruchamiasz plik _main_ lub _main.exe_, tak jak to:
 
 ```console
-$ ./main # or .\main on Windows
+$ ./main # lub .\main na Windows
 ```
 
-If your _main.rs_ is your “Hello, world!” program, this line prints `Hello,
-world!` to your terminal.
+Jeśli Twój _main.rs_ jest Twoim programem "Hello, world!", ta linia wypisuje `Hello,
+world!` do Twojego terminala.
 
-If you’re more familiar with a dynamic language, such as Ruby, Python, or
-JavaScript, you might not be used to compiling and running a program as
-separate steps. Rust is an _ahead-of-time compiled_ language, meaning you can
-compile a program and give the executable to someone else, and they can run it
-even without having Rust installed. If you give someone a _.rb_, _.py_, or
-_.js_ file, they need to have a Ruby, Python, or JavaScript implementation
-installed (respectively). But in those languages, you only need one command to
-compile and run your program. Everything is a trade-off in language design.
+Jeśli jesteś bardziej zaznajomiony z językiem dynamicznym, takim jak Ruby, Python lub
+JavaScript, możesz nie być przyzwyczajony do kompilowania i uruchamiania programu jako
+oddzielnych kroków. Rust jest językiem _kompilowanym z wyprzedzeniem_, co oznacza, że możesz
+skompilować program i dać plik wykonywalny komuś innemu, a może go uruchomić
+nawet bez zainstalowanego Rusta. Jeśli dasz komuś plik _.rb_, _.py_ lub
+_.js_, musi mieć zainstalowaną implementację Ruby, Python lub JavaScript
+(odpowiednio). Ale w tych językach potrzebujesz tylko jednej komendy do
+kompilacji i uruchomienia programu. Wszystko jest kompromisem w projektowaniu języków.
 
-Just compiling with `rustc` is fine for simple programs, but as your project
-grows, you’ll want to manage all the options and make it easy to share your
-code. Next, we’ll introduce you to the Cargo tool, which will help you write
-real-world Rust programs.
+Samo kompilowanie z `rustc` jest w porządku dla prostych programów, ale gdy Twój projekt
+rośnie, będziesz chciał zarządzać wszystkimi opcjami i ułatwić dzielenie się
+kodem. Następnie przedstawimy Ci narzędzie Cargo, które pomoże Ci pisać
+rzeczywiste programy Rust.
 
 [troubleshooting]: ch01-01-installation.html#troubleshooting
 [devtools]: appendix-04-useful-development-tools.html

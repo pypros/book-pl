@@ -1,28 +1,28 @@
-## Building a Single-Threaded Web Server
+## Budowanie Jednowątkowego Serwera WWW
 
-We’ll start by getting a single-threaded web server working. Before we begin,
-let’s look at a quick overview of the protocols involved in building web
-servers. The details of these protocols are beyond the scope of this book, but
-a brief overview will give you the information you need.
+Zaczniemy od uruchomienia jednowątkowego serwera WWW. Zanim zaczniemy,
+przyjrzyjmy się krótkiemu przeglądowi protokołów używanych przy budowaniu
+serwerów WWW. Szczegóły tych protokołów wykraczają poza zakres tej książki, ale
+krótki przegląd dostarczy ci potrzebnych informacji.
 
-The two main protocols involved in web servers are _Hypertext Transfer
-Protocol_ _(HTTP)_ and _Transmission Control Protocol_ _(TCP)_. Both protocols
-are _request-response_ protocols, meaning a _client_ initiates requests and a
-_server_ listens to the requests and provides a response to the client. The
-contents of those requests and responses are defined by the protocols.
+Dwa główne protokoły używane w serwerach WWW to _Hypertext Transfer
+Protocol_ _(HTTP)_ oraz _Transmission Control Protocol_ _(TCP)_. Oba protokoły
+są protokołami typu _żądanie-odpowiedź_, co oznacza, że _klient_ inicjuje
+żądania, a _serwer_ nasłuchuje żądań i dostarcza odpowiedź klientowi.
+Zawartość tych żądań i odpowiedzi jest definiowana przez protokoły.
 
-TCP is the lower-level protocol that describes the details of how information
-gets from one server to another but doesn’t specify what that information is.
-HTTP builds on top of TCP by defining the contents of the requests and
-responses. It’s technically possible to use HTTP with other protocols, but in
-the vast majority of cases, HTTP sends its data over TCP. We’ll work with the
-raw bytes of TCP and HTTP requests and responses.
+TCP jest protokołem niższego poziomu, który opisuje szczegóły dotyczące tego,
+jak informacja przechodzi z jednego serwera na drugi, ale nie określa, czym ta
+informacja jest. HTTP buduje na TCP, definiując zawartość żądań i odpowiedzi.
+Technicznie możliwe jest używanie HTTP z innymi protokołami, ale w ogromnej
+większości przypadków HTTP wysyła swoje dane przez TCP. Będziemy pracować z
+surowymi bajtami żądań i odpowiedzi TCP oraz HTTP.
 
-### Listening to the TCP Connection
+### Nasłuchiwanie Połączenia TCP
 
-Our web server needs to listen to a TCP connection, so that’s the first part
-we’ll work on. The standard library offers a `std::net` module that lets us do
-this. Let’s make a new project in the usual fashion:
+Nasz serwer WWW musi nasłuchiwać połączenia TCP, więc to jest pierwsza część,
+nad którą będziemy pracować. Biblioteka standardowa oferuje moduł `std::net`,
+który pozwala nam to zrobić. Stwórzmy nowy projekt w zwykły sposób:
 
 ```console
 $ cargo new hello
@@ -30,11 +30,11 @@ $ cargo new hello
 $ cd hello
 ```
 
-Now enter the code in Listing 21-1 in _src/main.rs_ to start. This code will
-listen at the local address `127.0.0.1:7878` for incoming TCP streams. When it
-gets an incoming stream, it will print `Connection established!`.
+Teraz wprowadź kod z Listingu 21-1 w _src/main.rs_, aby zacząć. Ten kod będzie
+nasłuchiwał pod lokalnym adresem `127.0.0.1:7878` przychodzących strumieni TCP.
+Gdy otrzyma przychodzący strumień, wypisze `Connection established!`.
 
-<Listing number="21-1" file-name="src/main.rs" caption="Listening for incoming streams and printing a message when we receive a stream">
+<Listing number="21-1" file-name="src/main.rs" caption="Nasłuchiwanie przychodzących strumieni i wypisywanie komunikatu, gdy otrzymamy strumień">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-01/src/main.rs}}
@@ -42,53 +42,55 @@ gets an incoming stream, it will print `Connection established!`.
 
 </Listing>
 
-Using `TcpListener`, we can listen for TCP connections at the address
-`127.0.0.1:7878`. In the address, the section before the colon is an IP address
-representing your computer (this is the same on every computer and doesn’t
-represent the authors’ computer specifically), and `7878` is the port. We’ve
-chosen this port for two reasons: HTTP isn’t normally accepted on this port, so
-our server is unlikely to conflict with any other web server you might have
-running on your machine, and 7878 is _rust_ typed on a telephone.
+Używając `TcpListener`, możemy nasłuchiwać połączeń TCP pod adresem
+`127.0.0.1:7878`. W adresie, sekcja przed dwukropkiem to adres IP
+reprezentujący twój komputer (jest taki sam na każdym komputerze i nie
+reprezentuje konkretnie komputera autorów), a `7878` to port. Wybraliśmy ten
+port z dwóch powodów: HTTP normalnie nie jest akceptowany na tym porcie, więc
+nasz serwer raczej nie będzie kolidował z żadnym innym serwerem WWW, który
+możesz mieć uruchomiony na swojej maszynie, oraz 7878 to _rust_ wpisany na
+telefonie.
 
-The `bind` function in this scenario works like the `new` function in that it
-will return a new `TcpListener` instance. The function is called `bind`
-because, in networking, connecting to a port to listen to is known as “binding
-to a port.”
+Funkcja `bind` w tym scenariuszu działa jak funkcja `new` w tym sensie, że
+zwróci nową instancję `TcpListener`. Funkcja nazywa się `bind`, ponieważ w
+sieciach łączenie się z portem w celu nasłuchiwania jest znane jako "wiązanie
+z portem" (binding to a port).
 
-The `bind` function returns a `Result<T, E>`, which indicates that it’s
-possible for binding to fail, for example, if we ran two instances of our
-program and so had two programs listening to the same port. Because we’re
-writing a basic server just for learning purposes, we won’t worry about
-handling these kinds of errors; instead, we use `unwrap` to stop the program if
-errors happen.
+Funkcja `bind` zwraca `Result<T, E>`, co wskazuje, że wiązanie może się nie
+udać, na przykład jeśli uruchomilibyśmy dwie instancje naszego programu i mieli
+dwa programy nasłuchujące na tym samym porcie. Ponieważ piszemy podstawowy
+serwer tylko w celach edukacyjnych, nie będziemy się martwić obsługą tego typu
+błędów; zamiast tego używamy `unwrap`, aby zatrzymać program, jeśli wystąpią
+błędy.
 
-The `incoming` method on `TcpListener` returns an iterator that gives us a
-sequence of streams (more specifically, streams of type `TcpStream`). A single
-_stream_ represents an open connection between the client and the server.
-_Connection_ is the name for the full request and response process in which a
-client connects to the server, the server generates a response, and the server
-closes the connection. As such, we will read from the `TcpStream` to see what
-the client sent and then write our response to the stream to send data back to
-the client. Overall, this `for` loop will process each connection in turn and
-produce a series of streams for us to handle.
+Metoda `incoming` na `TcpListener` zwraca iterator, który daje nam sekwencję
+strumieni (dokładniej, strumieni typu `TcpStream`). Pojedynczy _strumień_
+reprezentuje otwarte połączenie między klientem a serwerem. _Połączenie_ to
+nazwa dla pełnego procesu żądania i odpowiedzi, w którym klient łączy się z
+serwerem, serwer generuje odpowiedź, a serwer zamyka połączenie. W związku z
+tym będziemy czytać z `TcpStream`, aby zobaczyć, co klient wysłał, a następnie
+zapiszemy naszą odpowiedź do strumienia, aby wysłać dane z powrotem do klienta.
+Ogólnie rzecz biorąc, ta pętla `for` będzie przetwarzać każde połączenie po
+kolei i wygeneruje dla nas serię strumieni do obsłużenia.
 
-For now, our handling of the stream consists of calling `unwrap` to terminate
-our program if the stream has any errors; if there aren’t any errors, the
-program prints a message. We’ll add more functionality for the success case in
-the next listing. The reason we might receive errors from the `incoming` method
-when a client connects to the server is that we’re not actually iterating over
-connections. Instead, we’re iterating over _connection attempts_. The
-connection might not be successful for a number of reasons, many of them
-operating system specific. For example, many operating systems have a limit to
-the number of simultaneous open connections they can support; new connection
-attempts beyond that number will produce an error until some of the open
-connections are closed.
+Na razie nasza obsługa strumienia polega na wywołaniu `unwrap`, aby zakończyć
+nasz program, jeśli strumień ma jakieś błędy; jeśli nie ma żadnych błędów,
+program wypisuje komunikat. Dodamy więcej funkcjonalności dla przypadku sukcesu
+w następnym listingu. Powodem, dla którego możemy otrzymywać błędy z metody
+`incoming`, gdy klient łączy się z serwerem, jest to, że tak naprawdę nie
+iterujemy po połączeniach. Zamiast tego iterujemy po _próbach połączenia_.
+Połączenie może się nie udać z wielu powodów, wiele z nich specyficznych dla
+systemu operacyjnego. Na przykład wiele systemów operacyjnych ma limit liczby
+jednoczesnych otwartych połączeń, które mogą obsługiwać; nowe próby połączenia
+powyżej tej liczby będą generować błąd, dopóki niektóre z otwartych połączeń
+nie zostaną zamknięte.
 
-Let’s try running this code! Invoke `cargo run` in the terminal and then load
-_127.0.0.1:7878_ in a web browser. The browser should show an error message
-like “Connection reset” because the server isn’t currently sending back any
-data. But when you look at your terminal, you should see several messages that
-were printed when the browser connected to the server!
+Spróbujmy uruchomić ten kod! Wywołaj `cargo run` w terminalu, a następnie
+załaduj _127.0.0.1:7878_ w przeglądarce internetowej. Przeglądarka powinna
+pokazać komunikat błędu taki jak "Connection reset", ponieważ serwer obecnie
+nie wysyła żadnych danych. Ale gdy spojrzysz na swój terminal, powinieneś
+zobaczyć kilka komunikatów, które zostały wypisane, gdy przeglądarka połączyła
+się z serwerem!
 
 ```text
      Running `target/debug/hello`
@@ -97,42 +99,41 @@ Connection established!
 Connection established!
 ```
 
-Sometimes you’ll see multiple messages printed for one browser request; the
-reason might be that the browser is making a request for the page as well as a
-request for other resources, like the _favicon.ico_ icon that appears in the
-browser tab.
+Czasami zobaczysz wiele komunikatów wypisanych dla jednego żądania
+przeglądarki; powodem może być to, że przeglądarka wykonuje żądanie strony,
+a także żądanie innych zasobów, takich jak ikona _favicon.ico_, która pojawia
+się w zakładce przeglądarki.
 
-It could also be that the browser is trying to connect to the server multiple
-times because the server isn’t responding with any data. When `stream` goes out
-of scope and is dropped at the end of the loop, the connection is closed as
-part of the `drop` implementation. Browsers sometimes deal with closed
-connections by retrying, because the problem might be temporary.
+Może być też tak, że przeglądarka próbuje połączyć się z serwerem wiele razy,
+ponieważ serwer nie odpowiada żadnymi danymi. Gdy `stream` wychodzi poza zakres
+i jest usuwany na końcu pętli, połączenie jest zamykane jako część implementacji
+`drop`. Przeglądarki czasami radzą sobie z zamkniętymi połączeniami, ponawiając
+próbę, ponieważ problem może być tymczasowy.
 
-Browsers also sometimes open multiple connections to the server without sending
-any requests so that if they *do* later send requests, those requests can
-happen more quickly. When this occurs, our server will see each connection,
-regardless of whether there are any requests over that connection. Many
-versions of Chrome-based browsers do this, for example; you can disable that
-optimization by using private browsing mode or using a different browser.
+Przeglądarki czasami również otwierają wiele połączeń z serwerem bez wysyłania
+żadnych żądań, tak aby jeśli *faktycznie* później wyślą żądania, te żądania
+mogły się wydarzyć szybciej. Gdy to się dzieje, nasz serwer zobaczy każde
+połączenie, niezależnie od tego, czy są jakieś żądania przez to połączenie.
+Wiele wersji przeglądarek opartych na Chrome robi to, na przykład; możesz
+wyłączyć tę optymalizację, używając trybu prywatnego lub innej przeglądarki.
 
-The important factor is that we’ve successfully gotten a handle to a TCP
-connection!
+Ważnym czynnikiem jest to, że pomyślnie uzyskaliśmy uchwyt do połączenia TCP!
 
-Remember to stop the program by pressing <kbd>ctrl</kbd>-<kbd>C</kbd> when
-you’re done running a particular version of the code. Then, restart the program
-by invoking the `cargo run` command after you’ve made each set of code changes
-to make sure you’re running the newest code.
+Pamiętaj, aby zatrzymać program, naciskając <kbd>ctrl</kbd>-<kbd>C</kbd>, gdy
+skończysz uruchamiać konkretną wersję kodu. Następnie uruchom ponownie program,
+wywołując polecenie `cargo run` po dokonaniu każdego zestawu zmian w kodzie,
+aby upewnić się, że uruchamiasz najnowszy kod.
 
-### Reading the Request
+### Odczytywanie Żądania
 
-Let’s implement the functionality to read the request from the browser! To
-separate the concerns of first getting a connection and then taking some action
-with the connection, we’ll start a new function for processing connections. In
-this new `handle_connection` function, we’ll read data from the TCP stream and
-print it so that we can see the data being sent from the browser. Change the
-code to look like Listing 21-2.
+Zaimplementujmy funkcjonalność odczytywania żądania z przeglądarki! Aby
+rozdzielić zagadnienia najpierw uzyskania połączenia, a następnie podjęcia
+jakiejś akcji z połączeniem, rozpoczniemy nową funkcję do przetwarzania
+połączeń. W tej nowej funkcji `handle_connection` odczytamy dane ze strumienia
+TCP i wypiszemy je, abyśmy mogli zobaczyć dane wysyłane z przeglądarki. Zmień
+kod, aby wyglądał jak Listing 21-2.
 
-<Listing number="21-2" file-name="src/main.rs" caption="Reading from the `TcpStream` and printing the data">
+<Listing number="21-2" file-name="src/main.rs" caption="Odczytywanie z `TcpStream` i wypisywanie danych">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-02/src/main.rs}}
@@ -140,38 +141,38 @@ code to look like Listing 21-2.
 
 </Listing>
 
-We bring `std::io::BufReader` and `std::io::prelude` into scope to get access
-to traits and types that let us read from and write to the stream. In the `for`
-loop in the `main` function, instead of printing a message that says we made a
-connection, we now call the new `handle_connection` function and pass the
-`stream` to it.
+Wprowadzamy `std::io::BufReader` i `std::io::prelude` do zakresu, aby uzyskać
+dostęp do cech i typów, które pozwalają nam czytać ze strumienia i pisać do
+niego. W pętli `for` w funkcji `main`, zamiast wypisywać komunikat mówiący, że
+nawiązaliśmy połączenie, teraz wywołujemy nową funkcję `handle_connection` i
+przekazujemy do niej `stream`.
 
-In the `handle_connection` function, we create a new `BufReader` instance that
-wraps a reference to the `stream`. The `BufReader` adds buffering by managing
-calls to the `std::io::Read` trait methods for us.
+W funkcji `handle_connection` tworzymy nową instancję `BufReader`, która
+opakowuje referencję do `stream`. `BufReader` dodaje buforowanie, zarządzając
+wywołaniami metod cechy `std::io::Read` za nas.
 
-We create a variable named `http_request` to collect the lines of the request
-the browser sends to our server. We indicate that we want to collect these
-lines in a vector by adding the `Vec<_>` type annotation.
+Tworzymy zmienną o nazwie `http_request`, aby zebrać linie żądania, które
+przeglądarka wysyła do naszego serwera. Wskazujemy, że chcemy zebrać te linie
+w wektorze, dodając adnotację typu `Vec<_>`.
 
-`BufReader` implements the `std::io::BufRead` trait, which provides the `lines`
-method. The `lines` method returns an iterator of `Result<String,
-std::io::Error>` by splitting the stream of data whenever it sees a newline
-byte. To get each `String`, we `map` and `unwrap` each `Result`. The `Result`
-might be an error if the data isn’t valid UTF-8 or if there was a problem
-reading from the stream. Again, a production program should handle these errors
-more gracefully, but we’re choosing to stop the program in the error case for
-simplicity.
+`BufReader` implementuje cechę `std::io::BufRead`, która dostarcza metodę
+`lines`. Metoda `lines` zwraca iterator `Result<String, std::io::Error>`,
+dzieląc strumień danych za każdym razem, gdy widzi bajt nowej linii. Aby
+uzyskać każdy `String`, wykonujemy `map` i `unwrap` na każdym `Result`.
+`Result` może być błędem, jeśli dane nie są prawidłowym UTF-8 lub jeśli
+wystąpił problem z odczytem ze strumienia. Ponownie, program produkcyjny
+powinien obsługiwać te błędy bardziej elegancko, ale wybieramy zatrzymanie
+programu w przypadku błędu dla uproszczenia.
 
-The browser signals the end of an HTTP request by sending two newline
-characters in a row, so to get one request from the stream, we take lines until
-we get a line that is the empty string. Once we’ve collected the lines into the
-vector, we’re printing them out using pretty debug formatting so that we can
-take a look at the instructions the web browser is sending to our server.
+Przeglądarka sygnalizuje koniec żądania HTTP, wysyłając dwa znaki nowej linii
+pod rząd, więc aby uzyskać jedno żądanie ze strumienia, pobieramy linie, dopóki
+nie otrzymamy linii, która jest pustym ciągiem. Po zebraniu linii do wektora
+wypisujemy je, używając ładnego formatowania debugowania, abyśmy mogli przyjrzeć
+się instrukcjom, które przeglądarka internetowa wysyła do naszego serwera.
 
-Let’s try this code! Start the program and make a request in a web browser
-again. Note that we’ll still get an error page in the browser, but our
-program’s output in the terminal will now look similar to this:
+Wypróbujmy ten kod! Uruchom program i wykonaj żądanie w przeglądarce
+internetowej ponownie. Zauważ, że nadal otrzymamy stronę błędu w przeglądarce,
+ale wyjście naszego programu w terminalu będzie teraz wyglądać podobnie do tego:
 
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-02
@@ -203,24 +204,24 @@ Request: [
 ]
 ```
 
-Depending on your browser, you might get slightly different output. Now that
-we’re printing the request data, we can see why we get multiple connections
-from one browser request by looking at the path after `GET` in the first line
-of the request. If the repeated connections are all requesting _/_, we know the
-browser is trying to fetch _/_ repeatedly because it’s not getting a response
-from our program.
+W zależności od twojej przeglądarki możesz otrzymać nieco inne wyjście. Teraz,
+gdy wypisujemy dane żądania, możemy zobaczyć, dlaczego otrzymujemy wiele
+połączeń z jednego żądania przeglądarki, patrząc na ścieżkę po `GET` w
+pierwszej linii żądania. Jeśli powtarzające się połączenia wszystkie żądają
+_/_, wiemy, że przeglądarka próbuje pobrać _/_ wielokrotnie, ponieważ nie
+otrzymuje odpowiedzi z naszego programu.
 
-Let’s break down this request data to understand what the browser is asking of
-our program.
+Rozłóżmy te dane żądania na czynniki, aby zrozumieć, o co przeglądarka prosi
+nasz program.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-closer-look-at-an-http-request"></a>
 <a id="looking-closer-at-an-http-request"></a>
 
-### Looking More Closely at an HTTP Request
+### Bliższe Przyjrzenie się Żądaniu HTTP
 
-HTTP is a text-based protocol, and a request takes this format:
+HTTP jest protokołem tekstowym, a żądanie ma następujący format:
 
 ```text
 Method Request-URI HTTP-Version CRLF
@@ -228,41 +229,40 @@ headers CRLF
 message-body
 ```
 
-The first line is the _request line_ that holds information about what the
-client is requesting. The first part of the request line indicates the method
-being used, such as `GET` or `POST`, which describes how the client is making
-this request. Our client used a `GET` request, which means it is asking for
-information.
+Pierwsza linia to _linia żądania_, która zawiera informacje o tym, o co prosi
+klient. Pierwsza część linii żądania wskazuje używaną metodę, taką jak `GET`
+lub `POST`, która opisuje, jak klient wykonuje to żądanie. Nasz klient użył
+żądania `GET`, co oznacza, że prosi o informacje.
 
-The next part of the request line is _/_, which indicates the _uniform resource
-identifier_ _(URI)_ the client is requesting: A URI is almost, but not quite,
-the same as a _uniform resource locator_ _(URL)_. The difference between URIs
-and URLs isn’t important for our purposes in this chapter, but the HTTP spec
-uses the term _URI_, so we can just mentally substitute _URL_ for _URI_ here.
+Następna część linii żądania to _/_, która wskazuje _uniform resource
+identifier_ _(URI)_, o który prosi klient: URI jest prawie, ale nie całkiem,
+tym samym co _uniform resource locator_ _(URL)_. Różnica między URI a URL nie
+jest ważna dla naszych celów w tym rozdziale, ale specyfikacja HTTP używa
+terminu _URI_, więc możemy po prostu mentalnie podstawić _URL_ za _URI_ tutaj.
 
-The last part is the HTTP version the client uses, and then the request line
-ends in a CRLF sequence. (_CRLF_ stands for _carriage return_ and _line feed_,
-which are terms from the typewriter days!) The CRLF sequence can also be
-written as `\r\n`, where `\r` is a carriage return and `\n` is a line feed. The
-_CRLF sequence_ separates the request line from the rest of the request data.
-Note that when the CRLF is printed, we see a new line start rather than `\r\n`.
+Ostatnia część to wersja HTTP używana przez klienta, a następnie linia żądania
+kończy się sekwencją CRLF. (_CRLF_ oznacza _carriage return_ i _line feed_,
+które są terminami z czasów maszyn do pisania!) Sekwencja CRLF może być również
+zapisana jako `\r\n`, gdzie `\r` to carriage return, a `\n` to line feed.
+_Sekwencja CRLF_ oddziela linię żądania od reszty danych żądania. Zauważ, że
+gdy CRLF jest wypisywany, widzimy początek nowej linii zamiast `\r\n`.
 
-Looking at the request line data we received from running our program so far,
-we see that `GET` is the method, _/_ is the request URI, and `HTTP/1.1` is the
-version.
+Patrząc na dane linii żądania, które otrzymaliśmy z uruchomienia naszego
+programu do tej pory, widzimy, że `GET` to metoda, _/_ to URI żądania, a
+`HTTP/1.1` to wersja.
 
-After the request line, the remaining lines starting from `Host:` onward are
-headers. `GET` requests have no body.
+Po linii żądania pozostałe linie zaczynające się od `Host:` to nagłówki.
+Żądania `GET` nie mają ciała.
 
-Try making a request from a different browser or asking for a different
-address, such as _127.0.0.1:7878/test_, to see how the request data changes.
+Spróbuj wykonać żądanie z innej przeglądarki lub poprosić o inny adres, taki
+jak _127.0.0.1:7878/test_, aby zobaczyć, jak zmieniają się dane żądania.
 
-Now that we know what the browser is asking for, let’s send back some data!
+Teraz, gdy wiemy, o co przeglądarka prosi, wyślijmy z powrotem jakieś dane!
 
-### Writing a Response
+### Pisanie Odpowiedzi
 
-We’re going to implement sending data in response to a client request.
-Responses have the following format:
+Zamierzamy zaimplementować wysyłanie danych w odpowiedzi na żądanie klienta.
+Odpowiedzi mają następujący format:
 
 ```text
 HTTP-Version Status-Code Reason-Phrase CRLF
@@ -270,26 +270,24 @@ headers CRLF
 message-body
 ```
 
-The first line is a _status line_ that contains the HTTP version used in the
-response, a numeric status code that summarizes the result of the request, and
-a reason phrase that provides a text description of the status code. After the
-CRLF sequence are any headers, another CRLF sequence, and the body of the
-response.
+Pierwsza linia to _linia statusu_, która zawiera wersję HTTP używaną w
+odpowiedzi, numeryczny kod statusu, który podsumowuje wynik żądania, oraz frazę
+przyczyny, która dostarcza tekstowy opis kodu statusu. Po sekwencji CRLF są
+wszelkie nagłówki, kolejna sekwencja CRLF i ciało odpowiedzi.
 
-Here is an example response that uses HTTP version 1.1 and has a status code of
-200, an OK reason phrase, no headers, and no body:
+Oto przykładowa odpowiedź, która używa wersji HTTP 1.1 i ma kod statusu 200,
+frazę przyczyny OK, brak nagłówków i brak ciała:
 
 ```text
 HTTP/1.1 200 OK\r\n\r\n
 ```
 
-The status code 200 is the standard success response. The text is a tiny
-successful HTTP response. Let’s write this to the stream as our response to a
-successful request! From the `handle_connection` function, remove the
-`println!` that was printing the request data and replace it with the code in
-Listing 21-3.
+Kod statusu 200 to standardowa odpowiedź sukcesu. Tekst to maleńka udana
+odpowiedź HTTP. Zapiszmy to do strumienia jako naszą odpowiedź na udane
+żądanie! Z funkcji `handle_connection` usuń `println!`, który wypisywał dane
+żądania i zastąp go kodem z Listingu 21-3.
 
-<Listing number="21-3" file-name="src/main.rs" caption="Writing a tiny successful HTTP response to the stream">
+<Listing number="21-3" file-name="src/main.rs" caption="Zapisywanie maleńkiej udanej odpowiedzi HTTP do strumienia">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-03/src/main.rs:here}}
@@ -297,27 +295,27 @@ Listing 21-3.
 
 </Listing>
 
-The first new line defines the `response` variable that holds the success
-message’s data. Then, we call `as_bytes` on our `response` to convert the
-string data to bytes. The `write_all` method on `stream` takes a `&[u8]` and
-sends those bytes directly down the connection. Because the `write_all`
-operation could fail, we use `unwrap` on any error result as before. Again, in
-a real application, you would add error handling here.
+Pierwsza nowa linia definiuje zmienną `response`, która przechowuje dane
+komunikatu sukcesu. Następnie wywołujemy `as_bytes` na naszym `response`, aby
+przekonwertować dane ciągu na bajty. Metoda `write_all` na `stream` przyjmuje
+`&[u8]` i wysyła te bajty bezpośrednio przez połączenie. Ponieważ operacja
+`write_all` może się nie udać, używamy `unwrap` na każdym wyniku błędu jak
+poprzednio. Ponownie, w prawdziwej aplikacji dodałbyś tutaj obsługę błędów.
 
-With these changes, let’s run our code and make a request. We’re no longer
-printing any data to the terminal, so we won’t see any output other than the
-output from Cargo. When you load _127.0.0.1:7878_ in a web browser, you should
-get a blank page instead of an error. You’ve just handcoded receiving an HTTP
-request and sending a response!
+Z tymi zmianami uruchommy nasz kod i wykonajmy żądanie. Nie wypisujemy już
+żadnych danych do terminala, więc nie zobaczymy żadnego wyjścia poza wyjściem
+z Cargo. Gdy załadujesz _127.0.0.1:7878_ w przeglądarce internetowej, powinieneś
+otrzymać pustą stronę zamiast błędu. Właśnie ręcznie zakodowałeś odbieranie
+żądania HTTP i wysyłanie odpowiedzi!
 
-### Returning Real HTML
+### Zwracanie Prawdziwego HTML
 
-Let’s implement the functionality for returning more than a blank page. Create
-the new file _hello.html_ in the root of your project directory, not in the
-_src_ directory. You can input any HTML you want; Listing 21-4 shows one
-possibility.
+Zaimplementujmy funkcjonalność zwracania czegoś więcej niż pusta strona. Utwórz
+nowy plik _hello.html_ w katalogu głównym twojego projektu, nie w katalogu
+_src_. Możesz wprowadzić dowolny HTML, jaki chcesz; Listing 21-4 pokazuje jedną
+możliwość.
 
-<Listing number="21-4" file-name="hello.html" caption="A sample HTML file to return in a response">
+<Listing number="21-4" file-name="hello.html" caption="Przykładowy plik HTML do zwrócenia w odpowiedzi">
 
 ```html
 {{#include ../listings/ch21-web-server/listing-21-05/hello.html}}
@@ -325,12 +323,12 @@ possibility.
 
 </Listing>
 
-This is a minimal HTML5 document with a heading and some text. To return this
-from the server when a request is received, we’ll modify `handle_connection` as
-shown in Listing 21-5 to read the HTML file, add it to the response as a body,
-and send it.
+To jest minimalny dokument HTML5 z nagłówkiem i pewnym tekstem. Aby zwrócić to
+z serwera, gdy żądanie zostanie odebrane, zmodyfikujemy `handle_connection` jak
+pokazano w Listingu 21-5, aby odczytać plik HTML, dodać go do odpowiedzi jako
+ciało i wysłać.
 
-<Listing number="21-5" file-name="src/main.rs" caption="Sending the contents of *hello.html* as the body of the response">
+<Listing number="21-5" file-name="src/main.rs" caption="Wysyłanie zawartości *hello.html* jako ciała odpowiedzi">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-05/src/main.rs:here}}
@@ -338,38 +336,38 @@ and send it.
 
 </Listing>
 
-We’ve added `fs` to the `use` statement to bring the standard library’s
-filesystem module into scope. The code for reading the contents of a file to a
-string should look familiar; we used it when we read the contents of a file for
-our I/O project in Listing 12-4.
+Dodaliśmy `fs` do instrukcji `use`, aby wprowadzić moduł systemu plików
+biblioteki standardowej do zakresu. Kod do odczytywania zawartości pliku do
+ciągu powinien wyglądać znajomo; używaliśmy go, gdy czytaliśmy zawartość pliku
+dla naszego projektu I/O w Listingu 12-4.
 
-Next, we use `format!` to add the file’s contents as the body of the success
-response. To ensure a valid HTTP response, we add the `Content-Length` header,
-which is set to the size of our response body—in this case, the size of
-`hello.html`.
+Następnie używamy `format!`, aby dodać zawartość pliku jako ciało odpowiedzi
+sukcesu. Aby zapewnić prawidłową odpowiedź HTTP, dodajemy nagłówek
+`Content-Length`, który jest ustawiony na rozmiar ciała naszej odpowiedzi — w
+tym przypadku rozmiar `hello.html`.
 
-Run this code with `cargo run` and load _127.0.0.1:7878_ in your browser; you
-should see your HTML rendered!
+Uruchom ten kod za pomocą `cargo run` i załaduj _127.0.0.1:7878_ w swojej
+przeglądarce; powinieneś zobaczyć swój HTML wyrenderowany!
 
-Currently, we’re ignoring the request data in `http_request` and just sending
-back the contents of the HTML file unconditionally. That means if you try
-requesting _127.0.0.1:7878/something-else_ in your browser, you’ll still get
-back this same HTML response. At the moment, our server is very limited and
-does not do what most web servers do. We want to customize our responses
-depending on the request and only send back the HTML file for a well-formed
-request to _/_.
+Obecnie ignorujemy dane żądania w `http_request` i po prostu wysyłamy z
+powrotem zawartość pliku HTML bezwarunkowo. Oznacza to, że jeśli spróbujesz
+zażądać _127.0.0.1:7878/something-else_ w swojej przeglądarce, nadal otrzymasz
+tę samą odpowiedź HTML. W tej chwili nasz serwer jest bardzo ograniczony i nie
+robi tego, co robią większość serwerów WWW. Chcemy dostosować nasze odpowiedzi
+w zależności od żądania i wysyłać z powrotem plik HTML tylko dla dobrze
+sformułowanego żądania do _/_.
 
-### Validating the Request and Selectively Responding
+### Walidacja Żądania i Selektywne Odpowiadanie
 
-Right now, our web server will return the HTML in the file no matter what the
-client requested. Let’s add functionality to check that the browser is
-requesting _/_ before returning the HTML file and to return an error if the
-browser requests anything else. For this we need to modify `handle_connection`,
-as shown in Listing 21-6. This new code checks the content of the request
-received against what we know a request for _/_ looks like and adds `if` and
-`else` blocks to treat requests differently.
+W tej chwili nasz serwer WWW zwróci HTML w pliku bez względu na to, o co
+poprosił klient. Dodajmy funkcjonalność sprawdzania, czy przeglądarka żąda _/_
+przed zwróceniem pliku HTML i zwracania błędu, jeśli przeglądarka żąda czegoś
+innego. W tym celu musimy zmodyfikować `handle_connection`, jak pokazano w
+Listingu 21-6. Ten nowy kod sprawdza zawartość otrzymanego żądania względem
+tego, jak wygląda żądanie dla _/_ i dodaje bloki `if` i `else`, aby traktować
+żądania inaczej.
 
-<Listing number="21-6" file-name="src/main.rs" caption="Handling requests to */* differently from other requests">
+<Listing number="21-6" file-name="src/main.rs" caption="Obsługa żądań do */* inaczej niż innych żądań">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-06/src/main.rs:here}}
@@ -377,32 +375,31 @@ received against what we know a request for _/_ looks like and adds `if` and
 
 </Listing>
 
-We’re only going to be looking at the first line of the HTTP request, so rather
-than reading the entire request into a vector, we’re calling `next` to get the
-first item from the iterator. The first `unwrap` takes care of the `Option` and
-stops the program if the iterator has no items. The second `unwrap` handles the
-`Result` and has the same effect as the `unwrap` that was in the `map` added in
-Listing 21-2.
+Będziemy patrzeć tylko na pierwszą linię żądania HTTP, więc zamiast czytać
+całe żądanie do wektora, wywołujemy `next`, aby uzyskać pierwszy element z
+iteratora. Pierwszy `unwrap` zajmuje się `Option` i zatrzymuje program, jeśli
+iterator nie ma elementów. Drugi `unwrap` obsługuje `Result` i ma taki sam
+efekt jak `unwrap`, który był w `map` dodanym w Listingu 21-2.
 
-Next, we check the `request_line` to see if it equals the request line of a GET
-request to the _/_ path. If it does, the `if` block returns the contents of our
-HTML file.
+Następnie sprawdzamy `request_line`, aby zobaczyć, czy równa się linii żądania
+żądania GET do ścieżki _/_. Jeśli tak, blok `if` zwraca zawartość naszego pliku
+HTML.
 
-If the `request_line` does _not_ equal the GET request to the _/_ path, it
-means we’ve received some other request. We’ll add code to the `else` block in
-a moment to respond to all other requests.
+Jeśli `request_line` _nie_ równa się żądaniu GET do ścieżki _/_, oznacza to, że
+otrzymaliśmy jakieś inne żądanie. Za chwilę dodamy kod do bloku `else`, aby
+odpowiedzieć na wszystkie inne żądania.
 
-Run this code now and request _127.0.0.1:7878_; you should get the HTML in
-_hello.html_. If you make any other request, such as
-_127.0.0.1:7878/something-else_, you’ll get a connection error like those you
-saw when running the code in Listing 21-1 and Listing 21-2.
+Uruchom ten kod teraz i zażądaj _127.0.0.1:7878_; powinieneś otrzymać HTML w
+_hello.html_. Jeśli wykonasz jakiekolwiek inne żądanie, takie jak
+_127.0.0.1:7878/something-else_, otrzymasz błąd połączenia taki jak te, które
+widziałeś podczas uruchamiania kodu w Listingu 21-1 i Listingu 21-2.
 
-Now let’s add the code in Listing 21-7 to the `else` block to return a response
-with the status code 404, which signals that the content for the request was
-not found. We’ll also return some HTML for a page to render in the browser
-indicating the response to the end user.
+Teraz dodajmy kod z Listingu 21-7 do bloku `else`, aby zwrócić odpowiedź z
+kodem statusu 404, który sygnalizuje, że zawartość dla żądania nie została
+znaleziona. Zwrócimy również trochę HTML dla strony do wyrenderowania w
+przeglądarce wskazującej odpowiedź użytkownikowi końcowemu.
 
-<Listing number="21-7" file-name="src/main.rs" caption="Responding with status code 404 and an error page if anything other than */* was requested">
+<Listing number="21-7" file-name="src/main.rs" caption="Odpowiadanie kodem statusu 404 i stroną błędu, jeśli zażądano czegokolwiek innego niż */*">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-07/src/main.rs:here}}
@@ -410,13 +407,12 @@ indicating the response to the end user.
 
 </Listing>
 
-Here, our response has a status line with status code 404 and the reason phrase
-`NOT FOUND`. The body of the response will be the HTML in the file _404.html_.
-You’ll need to create a _404.html_ file next to _hello.html_ for the error
-page; again, feel free to use any HTML you want, or use the example HTML in
-Listing 21-8.
+Tutaj nasza odpowiedź ma linię statusu z kodem statusu 404 i frazą przyczyny
+`NOT FOUND`. Ciało odpowiedzi będzie HTML w pliku _404.html_. Będziesz musiał
+utworzyć plik _404.html_ obok _hello.html_ dla strony błędu; ponownie, możesz
+użyć dowolnego HTML, jaki chcesz, lub użyć przykładowego HTML z Listingu 21-8.
 
-<Listing number="21-8" file-name="404.html" caption="Sample content for the page to send back with any 404 response">
+<Listing number="21-8" file-name="404.html" caption="Przykładowa zawartość strony do wysłania z powrotem z każdą odpowiedzią 404">
 
 ```html
 {{#include ../listings/ch21-web-server/listing-21-07/404.html}}
@@ -424,26 +420,25 @@ Listing 21-8.
 
 </Listing>
 
-With these changes, run your server again. Requesting _127.0.0.1:7878_ should
-return the contents of _hello.html_, and any other request, like
-_127.0.0.1:7878/foo_, should return the error HTML from _404.html_.
+Z tymi zmianami uruchom swój serwer ponownie. Żądanie _127.0.0.1:7878_ powinno
+zwrócić zawartość _hello.html_, a każde inne żądanie, takie jak
+_127.0.0.1:7878/foo_, powinno zwrócić HTML błędu z _404.html_.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-touch-of-refactoring"></a>
 
-### Refactoring
+### Refaktoryzacja
 
-At the moment, the `if` and `else` blocks have a lot of repetition: They’re
-both reading files and writing the contents of the files to the stream. The
-only differences are the status line and the filename. Let’s make the code more
-concise by pulling out those differences into separate `if` and `else` lines
-that will assign the values of the status line and the filename to variables;
-we can then use those variables unconditionally in the code to read the file
-and write the response. Listing 21-9 shows the resultant code after replacing
-the large `if` and `else` blocks.
+W tej chwili bloki `if` i `else` mają dużo powtórzeń: oba czytają pliki i
+zapisują zawartość plików do strumienia. Jedyne różnice to linia statusu i nazwa
+pliku. Uczyńmy kod bardziej zwięzłym, wyciągając te różnice do oddzielnych
+linii `if` i `else`, które przypiszą wartości linii statusu i nazwy pliku do
+zmiennych; możemy następnie użyć tych zmiennych bezwarunkowo w kodzie do
+odczytania pliku i zapisania odpowiedzi. Listing 21-9 pokazuje wynikowy kod po
+zastąpieniu dużych bloków `if` i `else`.
 
-<Listing number="21-9" file-name="src/main.rs" caption="Refactoring the `if` and `else` blocks to contain only the code that differs between the two cases">
+<Listing number="21-9" file-name="src/main.rs" caption="Refaktoryzacja bloków `if` i `else`, aby zawierały tylko kod, który różni się między dwoma przypadkami">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-09/src/main.rs:here}}
@@ -451,23 +446,22 @@ the large `if` and `else` blocks.
 
 </Listing>
 
-Now the `if` and `else` blocks only return the appropriate values for the
-status line and filename in a tuple; we then use destructuring to assign these
-two values to `status_line` and `filename` using a pattern in the `let`
-statement, as discussed in Chapter 19.
+Teraz bloki `if` i `else` zwracają tylko odpowiednie wartości dla linii statusu
+i nazwy pliku w krotce; następnie używamy destrukturyzacji, aby przypisać te
+dwie wartości do `status_line` i `filename`, używając wzorca w instrukcji `let`,
+jak omówiono w Rozdziale 19.
 
-The previously duplicated code is now outside the `if` and `else` blocks and
-uses the `status_line` and `filename` variables. This makes it easier to see
-the difference between the two cases, and it means we have only one place to
-update the code if we want to change how the file reading and response writing
-work. The behavior of the code in Listing 21-9 will be the same as that in
-Listing 21-7.
+Wcześniej zduplikowany kod jest teraz poza blokami `if` i `else` i używa
+zmiennych `status_line` i `filename`. To ułatwia zobaczenie różnicy między
+dwoma przypadkami i oznacza, że mamy tylko jedno miejsce do aktualizacji kodu,
+jeśli chcemy zmienić sposób działania odczytu pliku i zapisywania odpowiedzi.
+Zachowanie kodu w Listingu 21-9 będzie takie samo jak w Listingu 21-7.
 
-Awesome! We now have a simple web server in approximately 40 lines of Rust code
-that responds to one request with a page of content and responds to all other
-requests with a 404 response.
+Wspaniale! Mamy teraz prosty serwer WWW w około 40 liniach kodu Rust, który
+odpowiada na jedno żądanie stroną z zawartością i odpowiada na wszystkie inne
+żądania odpowiedzią 404.
 
-Currently, our server runs in a single thread, meaning it can only serve one
-request at a time. Let’s examine how that can be a problem by simulating some
-slow requests. Then, we’ll fix it so that our server can handle multiple
-requests at once.
+Obecnie nasz serwer działa w jednym wątku, co oznacza, że może obsługiwać tylko
+jedno żądanie na raz. Przyjrzyjmy się, jak może to być problemem, symulując
+kilka wolnych żądań. Następnie naprawimy to, aby nasz serwer mógł obsługiwać
+wiele żądań jednocześnie.

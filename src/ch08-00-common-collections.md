@@ -1,25 +1,25 @@
-# Common Collections
+# Powszechne kolekcje
 
-Rust’s standard library includes a number of very useful data structures called
-_collections_. Most other data types represent one specific value, but
-collections can contain multiple values. Unlike the built-in array and tuple
-types, the data that these collections point to is stored on the heap, which
-means the amount of data does not need to be known at compile time and can grow
-or shrink as the program runs. Each kind of collection has different
-capabilities and costs, and choosing an appropriate one for your current
-situation is a skill you’ll develop over time. In this chapter, we’ll discuss
-three collections that are used very often in Rust programs:
+Biblioteka standardowa Rusta zawiera wiele bardzo użytecznych struktur danych nazywanych
+_kolekcjami_. Większość innych typów danych reprezentuje jedną konkretną wartość, ale
+kolekcje mogą zawierać wiele wartości. W przeciwieństwie do wbudowanych typów tablicy i krotki,
+dane, na które wskazują te kolekcje, są przechowywane na stercie, co
+oznacza, że ilość danych nie musi być znana w czasie kompilacji i może rosnąć
+lub maleć podczas działania programu. Każdy rodzaj kolekcji ma różne
+możliwości i koszty, a wybór odpowiedniej dla twojej bieżącej
+sytuacji to umiejętność, którą rozwiniesz z czasem. W tym rozdziale omówimy
+trzy kolekcje, które są bardzo często używane w programach Rust:
 
-- A _vector_ allows you to store a variable number of values next to each other.
-- A _string_ is a collection of characters. We’ve mentioned the `String` type
-  previously, but in this chapter, we’ll talk about it in depth.
-- A _hash map_ allows you to associate a value with a specific key. It’s a
-  particular implementation of the more general data structure called a _map_.
+- _Wektor_ pozwala ci przechowywać zmienną liczbę wartości obok siebie.
+- _Łańcuch_ to kolekcja znaków. Wspomnieliśmy wcześniej o typie `String`,
+  ale w tym rozdziale porozmawiamy o nim dogłębnie.
+- _Mapa haszująca_ pozwala ci powiązać wartość z konkretnym kluczem. To
+  konkretna implementacja bardziej ogólnej struktury danych nazywanej _mapą_.
 
-To learn about the other kinds of collections provided by the standard library,
-see [the documentation][collections].
+Aby dowiedzieć się o innych rodzajach kolekcji dostarczanych przez bibliotekę standardową,
+zobacz [dokumentację][collections].
 
-We’ll discuss how to create and update vectors, strings, and hash maps, as well
-as what makes each special.
+Omówimy, jak tworzyć i aktualizować wektory, łańcuchy i mapy haszujące, a także
+co czyni każdą z nich wyjątkową.
 
 [collections]: ../std/collections/index.html

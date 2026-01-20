@@ -1,7 +1,8 @@
-## Appendix F: Translations of the Book
+## Dodatek F: Tłumaczenia książki
 
-For resources in languages other than English. Most are still in progress; see
-[the Translations label][label] to help or let us know about a new translation!
+Zasoby w językach innych niż angielski. Większość jest nadal w trakcie realizacji;
+zobacz [etykietę Translations][label], aby pomóc lub poinformować nas o nowym
+tłumaczeniu!
 
 [label]: https://github.com/rust-lang/book/issues?q=is%3Aopen+is%3Aissue+label%3ATranslations
 

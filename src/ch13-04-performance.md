@@ -2,56 +2,56 @@
 
 <a id="comparing-performance-loops-vs-iterators"></a>
 
-## Performance in Loops vs. Iterators
+## Wydajność w pętlach vs. iteratorach
 
-To determine whether to use loops or iterators, you need to know which
-implementation is faster: the version of the `search` function with an explicit
-`for` loop or the version with iterators.
+Aby określić, czy używać pętli, czy iteratorów, musisz wiedzieć, która
+implementacja jest szybsza: wersja funkcji `search` z jawną
+pętlą `for` czy wersja z iteratorami.
 
-We ran a benchmark by loading the entire contents of _The Adventures of
-Sherlock Holmes_ by Sir Arthur Conan Doyle into a `String` and looking for the
-word _the_ in the contents. Here are the results of the benchmark on the
-version of `search` using the `for` loop and the version using iterators:
+Uruchomiliśmy benchmark, ładując całą zawartość _Przygód
+Sherlocka Holmesa_ autorstwa Sir Arthura Conana Doyle'a do `String` i szukając
+słowa _the_ w zawartości. Oto wyniki benchmarku dla
+wersji `search` używającej pętli `for` i wersji używającej iteratorów:
 
 ```text
 test bench_search_for  ... bench:  19,620,300 ns/iter (+/- 915,700)
 test bench_search_iter ... bench:  19,234,900 ns/iter (+/- 657,200)
 ```
 
-The two implementations have similar performance! We won’t explain the
-benchmark code here because the point is not to prove that the two versions
-are equivalent but to get a general sense of how these two implementations
-compare performance-wise.
+Obie implementacje mają podobną wydajność! Nie będziemy wyjaśniać
+kodu benchmarku tutaj, ponieważ celem nie jest udowodnienie, że obie wersje
+są równoważne, ale uzyskanie ogólnego wyobrażenia o tym, jak te dwie implementacje
+wypadają pod względem wydajności.
 
-For a more comprehensive benchmark, you should check using various texts of
-various sizes as the `contents`, different words and words of different lengths
-as the `query`, and all kinds of other variations. The point is this:
-Iterators, although a high-level abstraction, get compiled down to roughly the
-same code as if you’d written the lower-level code yourself. Iterators are one
-of Rust’s _zero-cost abstractions_, by which we mean that using the abstraction
-imposes no additional runtime overhead. This is analogous to how Bjarne
-Stroustrup, the original designer and implementor of C++, defines
-zero-overhead in his 2012 ETAPS keynote presentation “Foundations of C++”:
+Dla bardziej kompleksowego benchmarku powinieneś sprawdzić, używając różnych tekstów o
+różnych rozmiarach jako `contents`, różnych słów i słów o różnych długościach
+jako `query` oraz wszelkiego rodzaju innych wariantów. Chodzi o to:
+Iteratory, mimo że są abstrakcją wysokiego poziomu, są kompilowane do mniej więcej tego
+samego kodu, jakbyś napisał kod niższego poziomu samodzielnie. Iteratory są jedną
+z _abstrakcji zerowego kosztu_ Rusta, przez co rozumiemy, że używanie abstrakcji
+nie nakłada żadnego dodatkowego narzutu w czasie wykonania. Jest to analogiczne do tego, jak Bjarne
+Stroustrup, oryginalny projektant i implementator C++, definiuje
+zero-overhead w swojej prezentacji ETAPS z 2012 roku "Foundations of C++":
 
-> In general, C++ implementations obey the zero-overhead principle: What you
-> don’t use, you don’t pay for. And further: What you do use, you couldn’t hand
-> code any better.
+> Ogólnie rzecz biorąc, implementacje C++ przestrzegają zasady zero-overhead: Czego
+> nie używasz, za to nie płacisz. I dalej: Czego używasz, nie mógłbyś
+> zakodować ręcznie lepiej.
 
-In many cases, Rust code using iterators compiles to the same assembly you’d
-write by hand. Optimizations such as loop unrolling and eliminating bounds
-checking on array access apply and make the resultant code extremely efficient.
-Now that you know this, you can use iterators and closures without fear! They
-make code seem like it’s higher level but don’t impose a runtime performance
-penalty for doing so.
+W wielu przypadkach kod Rusta używający iteratorów kompiluje się do tego samego assemblera, który
+napisałbyś ręcznie. Optymalizacje takie jak rozwijanie pętli i eliminowanie sprawdzania granic
+przy dostępie do tablicy są stosowane i sprawiają, że wynikowy kod jest niezwykle wydajny.
+Teraz, gdy to wiesz, możesz używać iteratorów i domknięć bez obaw! Sprawiają,
+że kod wydaje się być wyższego poziomu, ale nie nakładają kary wydajnościowej w czasie wykonania
+za to.
 
-## Summary
+## Podsumowanie
 
-Closures and iterators are Rust features inspired by functional programming
-language ideas. They contribute to Rust’s capability to clearly express
-high-level ideas at low-level performance. The implementations of closures and
-iterators are such that runtime performance is not affected. This is part of
-Rust’s goal to strive to provide zero-cost abstractions.
+Domknięcia i iteratory to cechy Rusta zainspirowane pomysłami z programowania funkcyjnego.
+Przyczyniają się do zdolności Rusta do jasnego wyrażania
+pomysłów wysokiego poziomu przy wydajności niskiego poziomu. Implementacje domknięć i
+iteratorów są takie, że wydajność w czasie wykonania nie jest dotknięta. To jest część
+celu Rusta, aby dążyć do zapewnienia abstrakcji zerowego kosztu.
 
-Now that we’ve improved the expressiveness of our I/O project, let’s look at
-some more features of `cargo` that will help us share the project with the
-world.
+Teraz, gdy ulepszyliśmy ekspresywność naszego projektu I/O, spójrzmy na
+kilka dodatkowych funkcji `cargo`, które pomogą nam udostępnić projekt
+światu.

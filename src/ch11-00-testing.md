@@ -1,34 +1,34 @@
-# Writing Automated Tests
+# Pisanie automatycznych testów
 
-In his 1972 essay “The Humble Programmer,” Edsger W. Dijkstra said that “program
-testing can be a very effective way to show the presence of bugs, but it is
-hopelessly inadequate for showing their absence.” That doesn’t mean we shouldn’t
-try to test as much as we can!
+W swoim eseju z 1972 roku "The Humble Programmer" Edsger W. Dijkstra powiedział, że "testowanie
+programów może być bardzo skutecznym sposobem na pokazanie obecności błędów, ale jest
+beznadziejnie niewystarczające do pokazania ich braku." To nie znaczy, że nie powinniśmy
+próbować testować tak dużo, jak możemy!
 
-_Correctness_ in our programs is the extent to which our code does what we
-intend it to do. Rust is designed with a high degree of concern about the
-correctness of programs, but correctness is complex and not easy to prove.
-Rust’s type system shoulders a huge part of this burden, but the type system
-cannot catch everything. As such, Rust includes support for writing automated
-software tests.
+_Poprawność_ w naszych programach to stopień, w jakim nasz kod robi to, co
+zamierzamy, aby robił. Rust jest zaprojektowany z wysokim stopniem troski o
+poprawność programów, ale poprawność jest złożona i niełatwa do udowodnienia.
+System typów Rusta bierze na siebie ogromną część tego ciężaru, ale system typów
+nie może wychwycić wszystkiego. W związku z tym Rust zawiera wsparcie dla pisania automatycznych
+testów oprogramowania.
 
-Say we write a function `add_two` that adds 2 to whatever number is passed to
-it. This function’s signature accepts an integer as a parameter and returns an
-integer as a result. When we implement and compile that function, Rust does all
-the type checking and borrow checking that you’ve learned so far to ensure
-that, for instance, we aren’t passing a `String` value or an invalid reference
-to this function. But Rust _can’t_ check that this function will do precisely
-what we intend, which is return the parameter plus 2 rather than, say, the
-parameter plus 10 or the parameter minus 50! That’s where tests come in.
+Powiedzmy, że piszemy funkcję `add_two`, która dodaje 2 do dowolnej liczby przekazanej do
+niej. Sygnatura tej funkcji akceptuje liczbę całkowitą jako parametr i zwraca
+liczbę całkowitą jako wynik. Gdy implementujemy i kompilujemy tę funkcję, Rust wykonuje całe
+sprawdzanie typów i sprawdzanie pożyczek, których nauczyłeś się do tej pory, aby zapewnić,
+że na przykład nie przekazujemy wartości `String` lub niepoprawnej referencji
+do tej funkcji. Ale Rust _nie może_ sprawdzić, że ta funkcja zrobi dokładnie
+to, co zamierzamy, czyli zwróci parametr plus 2, a nie, powiedzmy,
+parametr plus 10 lub parametr minus 50! Tu wkraczają testy.
 
-We can write tests that assert, for example, that when we pass `3` to the
-`add_two` function, the returned value is `5`. We can run these tests whenever
-we make changes to our code to make sure any existing correct behavior has not
-changed.
+Możemy pisać testy, które twierdzą, na przykład, że gdy przekazujemy `3` do
+funkcji `add_two`, zwrócona wartość to `5`. Możemy uruchamiać te testy, gdy
+wprowadzamy zmiany do naszego kodu, aby upewnić się, że żadne istniejące poprawne zachowanie nie
+zmieniło się.
 
-Testing is a complex skill: Although we can’t cover in one chapter every detail
-about how to write good tests, in this chapter we will discuss the mechanics of
-Rust’s testing facilities. We’ll talk about the annotations and macros
-available to you when writing your tests, the default behavior and options
-provided for running your tests, and how to organize tests into unit tests and
-integration tests.
+Testowanie to złożona umiejętność: Chociaż nie możemy omówić w jednym rozdziale każdego szczegółu
+o tym, jak pisać dobre testy, w tym rozdziale omówimy mechanikę
+narzędzi testowych Rusta. Porozmawiamy o adnotacjach i makrach
+dostępnych dla ciebie podczas pisania testów, domyślnym zachowaniu i opcjach
+dostarczonych do uruchamiania testów oraz o tym, jak organizować testy w testy jednostkowe i
+testy integracyjne.

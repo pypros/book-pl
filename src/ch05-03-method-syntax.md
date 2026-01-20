@@ -1,25 +1,25 @@
-## Methods
+## Metody
 
-Methods are similar to functions: We declare them with the `fn` keyword and a
-name, they can have parameters and a return value, and they contain some code
-that’s run when the method is called from somewhere else. Unlike functions,
-methods are defined within the context of a struct (or an enum or a trait
-object, which we cover in [Chapter 6][enums]<!-- ignore --> and [Chapter
-18][trait-objects]<!-- ignore -->, respectively), and their first parameter is
-always `self`, which represents the instance of the struct the method is being
-called on.
+Metody są podobne do funkcji: Deklarujemy je za pomocą słowa kluczowego `fn` i
+nazwy, mogą mieć parametry i wartość zwracaną i zawierają kod,
+który jest uruchamiany, gdy metoda jest wywoływana z innego miejsca. W przeciwieństwie do funkcji,
+metody są definiowane w kontekście struktury (lub enuma lub obiektu traitu,
+które omówimy odpowiednio w [Rozdziale 6][enums]<!-- ignore --> i [Rozdziale
+18][trait-objects]<!-- ignore -->), a ich pierwszy parametr jest
+zawsze `self`, który reprezentuje instancję struktury, na której metoda jest
+wywoływana.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="defining-methods"></a>
 
-### Method Syntax
+### Składnia metod
 
-Let’s change the `area` function that has a `Rectangle` instance as a parameter
-and instead make an `area` method defined on the `Rectangle` struct, as shown
-in Listing 5-13.
+Zmieńmy funkcję `area`, która ma instancję `Rectangle` jako parametr,
+i zamiast tego stwórzmy metodę `area` zdefiniowaną na strukturze `Rectangle`, jak pokazano
+w Listingu 5-13.
 
-<Listing number="5-13" file-name="src/main.rs" caption="Defining an `area` method on the `Rectangle` struct">
+<Listing number="5-13" file-name="src/main.rs" caption="Definiowanie metody `area` na strukturze `Rectangle`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-13/src/main.rs}}
@@ -27,45 +27,45 @@ in Listing 5-13.
 
 </Listing>
 
-To define the function within the context of `Rectangle`, we start an `impl`
-(implementation) block for `Rectangle`. Everything within this `impl` block
-will be associated with the `Rectangle` type. Then, we move the `area` function
-within the `impl` curly brackets and change the first (and in this case, only)
-parameter to be `self` in the signature and everywhere within the body. In
-`main`, where we called the `area` function and passed `rect1` as an argument,
-we can instead use _method syntax_ to call the `area` method on our `Rectangle`
-instance. The method syntax goes after an instance: We add a dot followed by
-the method name, parentheses, and any arguments.
+Aby zdefiniować funkcję w kontekście `Rectangle`, zaczynamy blok `impl`
+(implementacja) dla `Rectangle`. Wszystko w tym bloku `impl`
+będzie powiązane z typem `Rectangle`. Następnie przenosimy funkcję `area`
+wewnątrz nawiasów klamrowych `impl` i zmieniamy pierwszy (i w tym przypadku jedyny)
+parametr na `self` w sygnaturze i wszędzie w ciele. W
+`main`, gdzie wywołaliśmy funkcję `area` i przekazaliśmy `rect1` jako argument,
+możemy zamiast tego użyć _składni metody_, aby wywołać metodę `area` na naszej instancji `Rectangle`.
+Składnia metody idzie po instancji: Dodajemy kropkę, po której następuje
+nazwa metody, nawiasy i wszelkie argumenty.
 
-In the signature for `area`, we use `&self` instead of `rectangle: &Rectangle`.
-The `&self` is actually short for `self: &Self`. Within an `impl` block, the
-type `Self` is an alias for the type that the `impl` block is for. Methods must
-have a parameter named `self` of type `Self` for their first parameter, so Rust
-lets you abbreviate this with only the name `self` in the first parameter spot.
-Note that we still need to use the `&` in front of the `self` shorthand to
-indicate that this method borrows the `Self` instance, just as we did in
-`rectangle: &Rectangle`. Methods can take ownership of `self`, borrow `self`
-immutably, as we’ve done here, or borrow `self` mutably, just as they can any
-other parameter.
+W sygnaturze dla `area` używamy `&self` zamiast `rectangle: &Rectangle`.
+`&self` jest w rzeczywistości skrótem dla `self: &Self`. W bloku `impl` typ
+`Self` jest aliasem dla typu, dla którego jest blok `impl`. Metody muszą
+mieć parametr o nazwie `self` typu `Self` jako pierwszy parametr, więc Rust
+pozwala ci skrócić to tylko nazwą `self` w miejscu pierwszego parametru.
+Zauważ, że nadal musimy użyć `&` przed skrótem `self`, aby
+wskazać, że ta metoda wypożycza instancję `Self`, tak jak zrobiliśmy w
+`rectangle: &Rectangle`. Metody mogą przejąć własność `self`, wypożyczyć `self`
+niemutowalnie, jak zrobiliśmy tutaj, lub wypożyczyć `self` mutowalnie, tak jak mogą każdy
+inny parametr.
 
-We chose `&self` here for the same reason we used `&Rectangle` in the function
-version: We don’t want to take ownership, and we just want to read the data in
-the struct, not write to it. If we wanted to change the instance that we’ve
-called the method on as part of what the method does, we’d use `&mut self` as
-the first parameter. Having a method that takes ownership of the instance by
-using just `self` as the first parameter is rare; this technique is usually
-used when the method transforms `self` into something else and you want to
-prevent the caller from using the original instance after the transformation.
+Wybraliśmy `&self` tutaj z tego samego powodu, dla którego użyliśmy `&Rectangle` w wersji
+funkcji: Nie chcemy przejąć własności i chcemy tylko odczytać dane w
+strukturze, a nie do niej pisać. Gdybyśmy chcieli zmienić instancję, na której
+wywołaliśmy metodę, jako część tego, co metoda robi, użylibyśmy `&mut self` jako
+pierwszego parametru. Posiadanie metody, która przejmuje własność instancji przez
+użycie tylko `self` jako pierwszego parametru, jest rzadkie; ta technika jest zwykle
+używana, gdy metoda przekształca `self` w coś innego i chcesz
+zapobiec wywołującemu używaniu oryginalnej instancji po transformacji.
 
-The main reason for using methods instead of functions, in addition to
-providing method syntax and not having to repeat the type of `self` in every
-method’s signature, is for organization. We’ve put all the things we can do
-with an instance of a type in one `impl` block rather than making future users
-of our code search for capabilities of `Rectangle` in various places in the
-library we provide.
+Głównym powodem używania metod zamiast funkcji, oprócz
+zapewnienia składni metody i nie konieczności powtarzania typu `self` w
+sygnaturze każdej metody, jest organizacja. Umieściliśmy wszystkie rzeczy, które możemy zrobić
+z instancją typu, w jednym bloku `impl`, zamiast zmuszać przyszłych użytkowników
+naszego kodu do szukania możliwości `Rectangle` w różnych miejscach w
+bibliotece, którą dostarczamy.
 
-Note that we can choose to give a method the same name as one of the struct’s
-fields. For example, we can define a method on `Rectangle` that is also named
+Zauważ, że możemy wybrać nadanie metodzie tej samej nazwy co jedno z pól struktury.
+Na przykład możemy zdefiniować metodę na `Rectangle`, która również nazywa się
 `width`:
 
 <Listing file-name="src/main.rs">
@@ -76,37 +76,37 @@ fields. For example, we can define a method on `Rectangle` that is also named
 
 </Listing>
 
-Here, we’re choosing to make the `width` method return `true` if the value in
-the instance’s `width` field is greater than `0` and `false` if the value is
-`0`: We can use a field within a method of the same name for any purpose. In
-`main`, when we follow `rect1.width` with parentheses, Rust knows we mean the
-method `width`. When we don’t use parentheses, Rust knows we mean the field
+Tutaj wybieramy, aby metoda `width` zwracała `true`, jeśli wartość w
+polu `width` instancji jest większa niż `0`, i `false`, jeśli wartość wynosi
+`0`: Możemy użyć pola w metodzie o tej samej nazwie w dowolnym celu. W
+`main`, gdy podążamy za `rect1.width` nawiasami, Rust wie, że mamy na myśli
+metodę `width`. Gdy nie używamy nawiasów, Rust wie, że mamy na myśli pole
 `width`.
 
-Often, but not always, when we give a method the same name as a field we want
-it to only return the value in the field and do nothing else. Methods like this
-are called _getters_, and Rust does not implement them automatically for struct
-fields as some other languages do. Getters are useful because you can make the
-field private but the method public and thus enable read-only access to that
-field as part of the type’s public API. We will discuss what public and private
-are and how to designate a field or method as public or private in [Chapter
+Często, ale nie zawsze, gdy nadajemy metodzie tę samą nazwę co pole, chcemy,
+aby tylko zwracała wartość w polu i nic więcej nie robiła. Metody takie jak ta
+są nazywane _getterami_, a Rust nie implementuje ich automatycznie dla pól
+struktur, jak robią to niektóre inne języki. Gettery są przydatne, ponieważ możesz uczynić
+pole prywatnym, ale metodę publiczną, a tym samym umożliwić dostęp tylko do odczytu do tego
+pola jako część publicznego API typu. Omówimy, czym są publiczne i prywatne
+oraz jak oznaczyć pole lub metodę jako publiczną lub prywatną w [Rozdziale
 7][public]<!-- ignore -->.
 
-> ### Where’s the `->` Operator?
+> ### Gdzie jest operator `->`?
 >
-> In C and C++, two different operators are used for calling methods: You use
-> `.` if you’re calling a method on the object directly and `->` if you’re
-> calling the method on a pointer to the object and need to dereference the
-> pointer first. In other words, if `object` is a pointer,
-> `object->something()` is similar to `(*object).something()`.
+> W C i C++ dwa różne operatory są używane do wywoływania metod: Używasz
+> `.`, jeśli wywołujesz metodę bezpośrednio na obiekcie, i `->`, jeśli
+> wywołujesz metodę na wskaźniku do obiektu i musisz najpierw zdereferencjonować
+> wskaźnik. Innymi słowy, jeśli `object` jest wskaźnikiem,
+> `object->something()` jest podobne do `(*object).something()`.
 >
-> Rust doesn’t have an equivalent to the `->` operator; instead, Rust has a
-> feature called _automatic referencing and dereferencing_. Calling methods is
-> one of the few places in Rust with this behavior.
+> Rust nie ma odpowiednika operatora `->`; zamiast tego Rust ma
+> funkcję o nazwie _automatyczne referencjonowanie i dereferencjonowanie_. Wywoływanie metod jest
+> jednym z niewielu miejsc w Rust z tym zachowaniem.
 >
-> Here’s how it works: When you call a method with `object.something()`, Rust
-> automatically adds in `&`, `&mut`, or `*` so that `object` matches the
-> signature of the method. In other words, the following are the same:
+> Oto jak to działa: Gdy wywołujesz metodę za pomocą `object.something()`, Rust
+> automatycznie dodaje `&`, `&mut` lub `*`, aby `object` pasował do
+> sygnatury metody. Innymi słowy, następujące są takie same:
 >
 > <!-- CAN'T EXTRACT SEE BUG https://github.com/rust-lang/mdBook/issues/1127 -->
 >
@@ -128,26 +128,26 @@ are and how to designate a field or method as public or private in [Chapter
 > # let p1 = Point { x: 0.0, y: 0.0 };
 > # let p2 = Point { x: 5.0, y: 6.5 };
 > p1.distance(&p2);
-> (&p1).distance(&p2);
+ (&p1).distance(&p2);
 > ```
 >
-> The first one looks much cleaner. This automatic referencing behavior works
-> because methods have a clear receiver—the type of `self`. Given the receiver
-> and name of a method, Rust can figure out definitively whether the method is
-> reading (`&self`), mutating (`&mut self`), or consuming (`self`). The fact
-> that Rust makes borrowing implicit for method receivers is a big part of
-> making ownership ergonomic in practice.
+> Pierwszy wygląda znacznie czyściej. To automatyczne zachowanie referencjonowania działa,
+> ponieważ metody mają jasnego odbiorcę—typ `self`. Mając odbiorcę
+> i nazwę metody, Rust może definitywnie ustalić, czy metoda
+> czyta (`&self`), mutuje (`&mut self`), czy konsumuje (`self`). Fakt,
+> że Rust czyni wypożyczanie niejawnym dla odbiorców metod, jest dużą częścią
+> czynienia własności ergonomiczną w praktyce.
 
-### Methods with More Parameters
+### Metody z większą liczbą parametrów
 
-Let’s practice using methods by implementing a second method on the `Rectangle`
-struct. This time we want an instance of `Rectangle` to take another instance
-of `Rectangle` and return `true` if the second `Rectangle` can fit completely
-within `self` (the first `Rectangle`); otherwise, it should return `false`.
-That is, once we’ve defined the `can_hold` method, we want to be able to write
-the program shown in Listing 5-14.
+Poćwiczmy używanie metod przez zaimplementowanie drugiej metody na strukturze `Rectangle`.
+Tym razem chcemy, aby instancja `Rectangle` przyjęła inną instancję
+`Rectangle` i zwróciła `true`, jeśli drugi `Rectangle` może zmieścić się całkowicie
+w `self` (pierwszym `Rectangle`); w przeciwnym razie powinna zwrócić `false`.
+To znaczy, gdy zdefiniujemy metodę `can_hold`, chcemy móc napisać
+program pokazany w Listingu 5-14.
 
-<Listing number="5-14" file-name="src/main.rs" caption="Using the as-yet-unwritten `can_hold` method">
+<Listing number="5-14" file-name="src/main.rs" caption="Używanie jeszcze nienapisa nej metody `can_hold`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-14/src/main.rs}}
@@ -155,8 +155,8 @@ the program shown in Listing 5-14.
 
 </Listing>
 
-The expected output would look like the following because both dimensions of
-`rect2` are smaller than the dimensions of `rect1`, but `rect3` is wider than
+Oczekiwane wyjście wyglądałoby następująco, ponieważ oba wymiary
+`rect2` są mniejsze niż wymiary `rect1`, ale `rect3` jest szerszy niż
 `rect1`:
 
 ```text
@@ -164,21 +164,21 @@ Can rect1 hold rect2? true
 Can rect1 hold rect3? false
 ```
 
-We know we want to define a method, so it will be within the `impl Rectangle`
-block. The method name will be `can_hold`, and it will take an immutable borrow
-of another `Rectangle` as a parameter. We can tell what the type of the
-parameter will be by looking at the code that calls the method:
-`rect1.can_hold(&rect2)` passes in `&rect2`, which is an immutable borrow to
-`rect2`, an instance of `Rectangle`. This makes sense because we only need to
-read `rect2` (rather than write, which would mean we’d need a mutable borrow),
-and we want `main` to retain ownership of `rect2` so that we can use it again
-after calling the `can_hold` method. The return value of `can_hold` will be a
-Boolean, and the implementation will check whether the width and height of
-`self` are greater than the width and height of the other `Rectangle`,
-respectively. Let’s add the new `can_hold` method to the `impl` block from
-Listing 5-13, shown in Listing 5-15.
+Wiemy, że chcemy zdefiniować metodę, więc będzie w bloku `impl Rectangle`.
+Nazwa metody będzie `can_hold` i przyjmie niemutowalne wypożyczenie
+innego `Rectangle` jako parametr. Możemy powiedzieć, jaki będzie typ
+parametru, patrząc na kod, który wywołuje metodę:
+`rect1.can_hold(&rect2)` przekazuje `&rect2`, które jest niemutowalnym wypożyczeniem
+`rect2`, instancji `Rectangle`. To ma sens, ponieważ musimy tylko
+odczytać `rect2` (a nie pisać, co oznaczałoby, że potrzebowalibyśmy mutowalnego wypożyczenia),
+i chcemy, aby `main` zachowało własność `rect2`, abyśmy mogli użyć go ponownie
+po wywołaniu metody `can_hold`. Wartość zwracana `can_hold` będzie
+wartością logiczną, a implementacja sprawdzi, czy szerokość i wysokość
+`self` są większe niż szerokość i wysokość innego `Rectangle`,
+odpowiednio. Dodajmy nową metodę `can_hold` do bloku `impl` z
+Listingu 5-13, pokazanego w Listingu 5-15.
 
-<Listing number="5-15" file-name="src/main.rs" caption="Implementing the `can_hold` method on `Rectangle` that takes another `Rectangle` instance as a parameter">
+<Listing number="5-15" file-name="src/main.rs" caption="Implementowanie metody `can_hold` na `Rectangle`, która przyjmuje inną instancję `Rectangle` jako parametr">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-15/src/main.rs:here}}
@@ -186,51 +186,51 @@ Listing 5-13, shown in Listing 5-15.
 
 </Listing>
 
-When we run this code with the `main` function in Listing 5-14, we’ll get our
-desired output. Methods can take multiple parameters that we add to the
-signature after the `self` parameter, and those parameters work just like
-parameters in functions.
+Gdy uruchomimy ten kod z funkcją `main` w Listingu 5-14, otrzymamy nasze
+pożądane wyjście. Metody mogą przyjmować wiele parametrów, które dodajemy do
+sygnatury po parametrze `self`, a te parametry działają tak samo jak
+parametry w funkcjach.
 
-### Associated Functions
+### Funkcje powiązane
 
-All functions defined within an `impl` block are called _associated functions_
-because they’re associated with the type named after the `impl`. We can define
-associated functions that don’t have `self` as their first parameter (and thus
-are not methods) because they don’t need an instance of the type to work with.
-We’ve already used one function like this: the `String::from` function that’s
-defined on the `String` type.
+Wszystkie funkcje zdefiniowane w bloku `impl` są nazywane _funkcjami powiązanymi_,
+ponieważ są powiązane z typem nazwanym po `impl`. Możemy definiować
+funkcje powiązane, które nie mają `self` jako pierwszego parametru (a więc
+nie są metodami), ponieważ nie potrzebują instancji typu do pracy.
+Używaliśmy już jednej takiej funkcji: funkcji `String::from`, która jest
+zdefiniowana na typie `String`.
 
-Associated functions that aren’t methods are often used for constructors that
-will return a new instance of the struct. These are often called `new`, but
-`new` isn’t a special name and isn’t built into the language. For example, we
-could choose to provide an associated function named `square` that would have
-one dimension parameter and use that as both width and height, thus making it
-easier to create a square `Rectangle` rather than having to specify the same
-value twice:
+Funkcje powiązane, które nie są metodami, są często używane dla konstruktorów, które
+zwrócą nową instancję struktury. Są one często nazywane `new`, ale
+`new` nie jest specjalną nazwą i nie jest wbudowane w język. Na przykład
+moglibyśmy wybrać dostarczenie funkcji powiązanej o nazwie `square`, która miałaby
+jeden parametr wymiaru i użyłaby go jako szerokości i wysokości, czyniąc w ten sposób
+łatwiejszym utworzenie kwadratowego `Rectangle` zamiast konieczności określenia tej samej
+wartości dwa razy:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/no-listing-03-associated-functions/src/main.rs:here}}
 ```
 
-The `Self` keywords in the return type and in the body of the function are
-aliases for the type that appears after the `impl` keyword, which in this case
-is `Rectangle`.
+Słowa kluczowe `Self` w typie zwracanym i w ciele funkcji są
+aliasami dla typu, który pojawia się po słowie kluczowym `impl`, którym w tym przypadku
+jest `Rectangle`.
 
-To call this associated function, we use the `::` syntax with the struct name;
-`let sq = Rectangle::square(3);` is an example. This function is namespaced by
-the struct: The `::` syntax is used for both associated functions and
-namespaces created by modules. We’ll discuss modules in [Chapter
+Aby wywołać tę funkcję powiązaną, używamy składni `::` z nazwą struktury;
+`let sq = Rectangle::square(3);` jest przykładem. Ta funkcja jest przestrzennie nazwana przez
+strukturę: Składnia `::` jest używana zarówno dla funkcji powiązanych, jak i
+przestrzeni nazw tworzonych przez moduły. Omówimy moduły w [Rozdziale
 7][modules]<!-- ignore -->.
 
-### Multiple `impl` Blocks
+### Wiele bloków `impl`
 
-Each struct is allowed to have multiple `impl` blocks. For example, Listing
-5-15 is equivalent to the code shown in Listing 5-16, which has each method in
-its own `impl` block.
+Każda struktura może mieć wiele bloków `impl`. Na przykład Listing
+5-15 jest równoważny kodowi pokazanemu w Listingu 5-16, który ma każdą metodę w
+swoim własnym bloku `impl`.
 
-<Listing number="5-16" caption="Rewriting Listing 5-15 using multiple `impl` blocks">
+<Listing number="5-16" caption="Przepisywanie Listingu 5-15 używając wielu bloków `impl`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-16/src/main.rs:here}}
@@ -238,21 +238,21 @@ its own `impl` block.
 
 </Listing>
 
-There’s no reason to separate these methods into multiple `impl` blocks here,
-but this is valid syntax. We’ll see a case in which multiple `impl` blocks are
-useful in Chapter 10, where we discuss generic types and traits.
+Nie ma powodu, aby rozdzielać te metody na wiele bloków `impl` tutaj,
+ale to jest poprawna składnia. Zobaczymy przypadek, w którym wiele bloków `impl` jest
+przydatnych w Rozdziale 10, gdzie omówimy typy generyczne i traity.
 
-## Summary
+## Podsumowanie
 
-Structs let you create custom types that are meaningful for your domain. By
-using structs, you can keep associated pieces of data connected to each other
-and name each piece to make your code clear. In `impl` blocks, you can define
-functions that are associated with your type, and methods are a kind of
-associated function that let you specify the behavior that instances of your
-structs have.
+Struktury pozwalają ci tworzyć niestandardowe typy, które są znaczące dla twojej domeny. Przez
+używanie struktur możesz utrzymywać powiązane fragmenty danych połączone ze sobą
+i nazwać każdy fragment, aby uczynić twój kod jasnym. W blokach `impl` możesz definiować
+funkcje, które są powiązane z twoim typem, a metody są rodzajem
+funkcji powiązanej, która pozwala ci określić zachowanie, które mają instancje twoich
+struktur.
 
-But structs aren’t the only way you can create custom types: Let’s turn to
-Rust’s enum feature to add another tool to your toolbox.
+Ale struktury nie są jedynym sposobem, w jaki możesz tworzyć niestandardowe typy: Przejdźmy do
+funkcji enumów Rusta, aby dodać kolejne narzędzie do twojego zestawu narzędzi.
 
 [enums]: ch06-00-enums.html
 [trait-objects]: ch18-02-trait-objects.md

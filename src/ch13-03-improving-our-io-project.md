@@ -1,19 +1,19 @@
-## Improving Our I/O Project
+## Ulepszanie naszego projektu I/O
 
-With this new knowledge about iterators, we can improve the I/O project in
-Chapter 12 by using iterators to make places in the code clearer and more
-concise. Let’s look at how iterators can improve our implementation of the
-`Config::build` function and the `search` function.
+Dzięki tej nowej wiedzy o iteratorach możemy ulepszyć projekt I/O z
+Rozdziału 12, używając iteratorów, aby uczynić miejsca w kodzie jaśniejszymi i bardziej
+zwięzłymi. Zobaczmy, jak iteratory mogą ulepszyć naszą implementację
+funkcji `Config::build` i funkcji `search`.
 
-### Removing a `clone` Using an Iterator
+### Usuwanie `clone` za pomocą iteratora
 
-In Listing 12-6, we added code that took a slice of `String` values and created
-an instance of the `Config` struct by indexing into the slice and cloning the
-values, allowing the `Config` struct to own those values. In Listing 13-17,
-we’ve reproduced the implementation of the `Config::build` function as it was
-in Listing 12-23.
+W Listingu 12-6 dodaliśmy kod, który przyjmował wycinek wartości `String` i tworzył
+instancję struktury `Config` przez indeksowanie do wycinka i klonowanie
+wartości, pozwalając strukturze `Config` posiadać te wartości. W Listingu 13-17
+odtworzyliśmy implementację funkcji `Config::build` taką, jaka była
+w Listingu 12-23.
 
-<Listing number="13-17" file-name="src/main.rs" caption="Reproduction of the `Config::build` function from Listing 12-23">
+<Listing number="13-17" file-name="src/main.rs" caption="Reprodukcja funkcji `Config::build` z Listingu 12-23">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch13-functional-features/listing-12-23-reproduced/src/main.rs:ch13}}
@@ -21,40 +21,40 @@ in Listing 12-23.
 
 </Listing>
 
-At the time, we said not to worry about the inefficient `clone` calls because
-we would remove them in the future. Well, that time is now!
+W tamtym czasie powiedzieliśmy, aby nie martwić się o nieefektywne wywołania `clone`, ponieważ
+usuniemy je w przyszłości. Cóż, ten czas nadszedł!
 
-We needed `clone` here because we have a slice with `String` elements in the
-parameter `args`, but the `build` function doesn’t own `args`. To return
-ownership of a `Config` instance, we had to clone the values from the `query`
-and `file_path` fields of `Config` so that the `Config` instance can own its
-values.
+Potrzebowaliśmy `clone` tutaj, ponieważ mamy wycinek z elementami `String` w
+parametrze `args`, ale funkcja `build` nie jest właścicielem `args`. Aby zwrócić
+własność instancji `Config`, musieliśmy sklonować wartości z pól `query`
+i `file_path` struktury `Config`, aby instancja `Config` mogła posiadać swoje
+wartości.
 
-With our new knowledge about iterators, we can change the `build` function to
-take ownership of an iterator as its argument instead of borrowing a slice.
-We’ll use the iterator functionality instead of the code that checks the length
-of the slice and indexes into specific locations. This will clarify what the
-`Config::build` function is doing because the iterator will access the values.
+Dzięki naszej nowej wiedzy o iteratorach możemy zmienić funkcję `build`, aby
+przejęła własność iteratora jako swojego argumentu zamiast pożyczać wycinek.
+Użyjemy funkcjonalności iteratora zamiast kodu, który sprawdza długość
+wycinka i indeksuje do określonych lokalizacji. To wyjaśni, co
+funkcja `Config::build` robi, ponieważ iterator będzie uzyskiwać dostęp do wartości.
 
-Once `Config::build` takes ownership of the iterator and stops using indexing
-operations that borrow, we can move the `String` values from the iterator into
-`Config` rather than calling `clone` and making a new allocation.
+Gdy `Config::build` przejmie własność iteratora i przestanie używać operacji indeksowania,
+które pożyczają, możemy przenieść wartości `String` z iteratora do
+`Config` zamiast wywoływać `clone` i dokonywać nowej alokacji.
 
-#### Using the Returned Iterator Directly
+#### Bezpośrednie używanie zwróconego iteratora
 
-Open your I/O project’s _src/main.rs_ file, which should look like this:
+Otwórz plik _src/main.rs_ swojego projektu I/O, który powinien wyglądać tak:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nazwa pliku: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch13-functional-features/listing-12-24-reproduced/src/main.rs:ch13}}
 ```
 
-We’ll first change the start of the `main` function that we had in Listing
-12-24 to the code in Listing 13-18, which this time uses an iterator. This
-won’t compile until we update `Config::build` as well.
+Najpierw zmienimy początek funkcji `main`, którą mieliśmy w Listingu
+12-24, na kod w Listingu 13-18, który tym razem używa iteratora. To
+nie skompiluje się, dopóki nie zaktualizujemy również `Config::build`.
 
-<Listing number="13-18" file-name="src/main.rs" caption="Passing the return value of `env::args` to `Config::build`">
+<Listing number="13-18" file-name="src/main.rs" caption="Przekazywanie wartości zwracanej przez `env::args` do `Config::build`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-18/src/main.rs:here}}
@@ -62,16 +62,16 @@ won’t compile until we update `Config::build` as well.
 
 </Listing>
 
-The `env::args` function returns an iterator! Rather than collecting the
-iterator values into a vector and then passing a slice to `Config::build`, now
-we’re passing ownership of the iterator returned from `env::args` to
-`Config::build` directly.
+Funkcja `env::args` zwraca iterator! Zamiast zbierać
+wartości iteratora do wektora, a następnie przekazywać wycinek do `Config::build`, teraz
+przekazujemy własność iteratora zwróconego z `env::args` do
+`Config::build` bezpośrednio.
 
-Next, we need to update the definition of `Config::build`. Let’s change the
-signature of `Config::build` to look like Listing 13-19. This still won’t
-compile, because we need to update the function body.
+Następnie musimy zaktualizować definicję `Config::build`. Zmieńmy
+sygnaturę `Config::build`, aby wyglądała jak Listing 13-19. To nadal się nie
+skompiluje, ponieważ musimy zaktualizować ciało funkcji.
 
-<Listing number="13-19" file-name="src/main.rs" caption="Updating the signature of `Config::build` to expect an iterator">
+<Listing number="13-19" file-name="src/main.rs" caption="Aktualizacja sygnatury `Config::build`, aby oczekiwała iteratora">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-19/src/main.rs:here}}
@@ -79,32 +79,32 @@ compile, because we need to update the function body.
 
 </Listing>
 
-The standard library documentation for the `env::args` function shows that the
-type of the iterator it returns is `std::env::Args`, and that type implements
-the `Iterator` trait and returns `String` values.
+Dokumentacja biblioteki standardowej dla funkcji `env::args` pokazuje, że
+typ iteratora, który zwraca, to `std::env::Args`, i ten typ implementuje
+cechę `Iterator` i zwraca wartości `String`.
 
-We’ve updated the signature of the `Config::build` function so that the
-parameter `args` has a generic type with the trait bounds `impl Iterator<Item =
-String>` instead of `&[String]`. This usage of the `impl Trait` syntax we
-discussed in the [“Using Traits as Parameters”][impl-trait]<!-- ignore -->
-section of Chapter 10 means that `args` can be any type that implements the
-`Iterator` trait and returns `String` items.
+Zaktualizowaliśmy sygnaturę funkcji `Config::build` tak, aby
+parametr `args` miał typ generyczny z ograniczeniami cechy `impl Iterator<Item =
+String>` zamiast `&[String]`. To użycie składni `impl Trait`, którą
+omówiliśmy w sekcji ["Używanie cech jako parametrów"][impl-trait]<!-- ignore -->
+Rozdziału 10, oznacza, że `args` może być dowolnym typem, który implementuje cechę
+`Iterator` i zwraca elementy `String`.
 
-Because we’re taking ownership of `args` and we’ll be mutating `args` by
-iterating over it, we can add the `mut` keyword into the specification of the
-`args` parameter to make it mutable.
+Ponieważ przejmujemy własność `args` i będziemy mutować `args` przez
+iterowanie po nim, możemy dodać słowo kluczowe `mut` do specyfikacji
+parametru `args`, aby uczynić go mutowalnym.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-iterator-trait-methods-instead-of-indexing"></a>
 
-#### Using `Iterator` Trait Methods
+#### Używanie metod cechy `Iterator`
 
-Next, we’ll fix the body of `Config::build`. Because `args` implements the
-`Iterator` trait, we know we can call the `next` method on it! Listing 13-20
-updates the code from Listing 12-23 to use the `next` method.
+Następnie naprawimy ciało `Config::build`. Ponieważ `args` implementuje
+cechę `Iterator`, wiemy, że możemy wywołać na nim metodę `next`! Listing 13-20
+aktualizuje kod z Listingu 12-23, aby używał metody `next`.
 
-<Listing number="13-20" file-name="src/main.rs" caption="Changing the body of `Config::build` to use iterator methods">
+<Listing number="13-20" file-name="src/main.rs" caption="Zmiana ciała `Config::build`, aby używało metod iteratora">
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-20/src/main.rs:here}}
@@ -112,24 +112,24 @@ updates the code from Listing 12-23 to use the `next` method.
 
 </Listing>
 
-Remember that the first value in the return value of `env::args` is the name of
-the program. We want to ignore that and get to the next value, so first we call
-`next` and do nothing with the return value. Then, we call `next` to get the
-value we want to put in the `query` field of `Config`. If `next` returns
-`Some`, we use a `match` to extract the value. If it returns `None`, it means
-not enough arguments were given, and we return early with an `Err` value. We do
-the same thing for the `file_path` value.
+Pamiętaj, że pierwsza wartość w wartości zwracanej przez `env::args` to nazwa
+programu. Chcemy ją zignorować i przejść do następnej wartości, więc najpierw wywołujemy
+`next` i nic nie robimy z wartością zwracaną. Następnie wywołujemy `next`, aby uzyskać
+wartość, którą chcemy umieścić w polu `query` struktury `Config`. Jeśli `next` zwraca
+`Some`, używamy `match`, aby wyodrębnić wartość. Jeśli zwraca `None`, oznacza to, że
+podano za mało argumentów i zwracamy wcześnie wartość `Err`. Robimy
+to samo dla wartości `file_path`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="making-code-clearer-with-iterator-adapters"></a>
 
-### Clarifying Code with Iterator Adapters
+### Wyjaśnianie kodu za pomocą adapterów iteratorów
 
-We can also take advantage of iterators in the `search` function in our I/O
-project, which is reproduced here in Listing 13-21 as it was in Listing 12-19.
+Możemy również wykorzystać iteratory w funkcji `search` w naszym projekcie I/O,
+która jest odtworzona tutaj w Listingu 13-21 tak, jak była w Listingu 12-19.
 
-<Listing number="13-21" file-name="src/lib.rs" caption="The implementation of the `search` function from Listing 12-19">
+<Listing number="13-21" file-name="src/lib.rs" caption="Implementacja funkcji `search` z Listingu 12-19">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:ch13}}
@@ -137,14 +137,14 @@ project, which is reproduced here in Listing 13-21 as it was in Listing 12-19.
 
 </Listing>
 
-We can write this code in a more concise way using iterator adapter methods.
-Doing so also lets us avoid having a mutable intermediate `results` vector. The
-functional programming style prefers to minimize the amount of mutable state to
-make code clearer. Removing the mutable state might enable a future enhancement
-to make searching happen in parallel because we wouldn’t have to manage
-concurrent access to the `results` vector. Listing 13-22 shows this change.
+Możemy napisać ten kod w bardziej zwięzły sposób, używając metod adaptera iteratora.
+Dzięki temu możemy również uniknąć posiadania mutowalnego pośredniego wektora `results`.
+Styl programowania funkcyjnego preferuje minimalizację ilości mutowalnego stanu, aby
+uczynić kod jaśniejszym. Usunięcie mutowalnego stanu może umożliwić przyszłe ulepszenie,
+aby wyszukiwanie odbywało się równolegle, ponieważ nie musielibyśmy zarządzać
+współbieżnym dostępem do wektora `results`. Listing 13-22 pokazuje tę zmianę.
 
-<Listing number="13-22" file-name="src/lib.rs" caption="Using iterator adapter methods in the implementation of the `search` function">
+<Listing number="13-22" file-name="src/lib.rs" caption="Używanie metod adaptera iteratora w implementacji funkcji `search`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-22/src/lib.rs:here}}
@@ -152,42 +152,42 @@ concurrent access to the `results` vector. Listing 13-22 shows this change.
 
 </Listing>
 
-Recall that the purpose of the `search` function is to return all lines in
-`contents` that contain the `query`. Similar to the `filter` example in Listing
-13-16, this code uses the `filter` adapter to keep only the lines for which
-`line.contains(query)` returns `true`. We then collect the matching lines into
-another vector with `collect`. Much simpler! Feel free to make the same change
-to use iterator methods in the `search_case_insensitive` function as well.
+Przypomnij sobie, że celem funkcji `search` jest zwrócenie wszystkich linii w
+`contents`, które zawierają `query`. Podobnie do przykładu `filter` w Listingu
+13-16, ten kod używa adaptera `filter`, aby zachować tylko linie, dla których
+`line.contains(query)` zwraca `true`. Następnie zbieramy pasujące linie do
+innego wektora za pomocą `collect`. Znacznie prostsze! Możesz również dokonać tej samej zmiany,
+aby używać metod iteratora w funkcji `search_case_insensitive`.
 
-For a further improvement, return an iterator from the `search` function by
-removing the call to `collect` and changing the return type to `impl
-Iterator<Item = &'a str>` so that the function becomes an iterator adapter.
-Note that you’ll also need to update the tests! Search through a large file
-using your `minigrep` tool before and after making this change to observe the
-difference in behavior. Before this change, the program won’t print any results
-until it has collected all of the results, but after the change, the results
-will be printed as each matching line is found because the `for` loop in the
-`run` function is able to take advantage of the laziness of the iterator.
+Dla dalszego ulepszenia zwróć iterator z funkcji `search` przez
+usunięcie wywołania `collect` i zmianę typu zwracanego na `impl
+Iterator<Item = &'a str>`, aby funkcja stała się adapterem iteratora.
+Zauważ, że będziesz musiał również zaktualizować testy! Przeszukaj duży plik
+używając swojego narzędzia `minigrep` przed i po dokonaniu tej zmiany, aby zaobserwować
+różnicę w zachowaniu. Przed tą zmianą program nie wydrukuje żadnych wyników,
+dopóki nie zbierze wszystkich wyników, ale po zmianie wyniki
+będą drukowane w miarę znajdowania każdej pasującej linii, ponieważ pętla `for` w
+funkcji `run` może wykorzystać leniwość iteratora.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="choosing-between-loops-or-iterators"></a>
 
-### Choosing Between Loops and Iterators
+### Wybór między pętlami a iteratorami
 
-The next logical question is which style you should choose in your own code and
-why: the original implementation in Listing 13-21 or the version using
-iterators in Listing 13-22 (assuming we’re collecting all the results before
-returning them rather than returning the iterator). Most Rust programmers
-prefer to use the iterator style. It’s a bit tougher to get the hang of at
-first, but once you get a feel for the various iterator adapters and what they
-do, iterators can be easier to understand. Instead of fiddling with the various
-bits of looping and building new vectors, the code focuses on the high-level
-objective of the loop. This abstracts away some of the commonplace code so that
-it’s easier to see the concepts that are unique to this code, such as the
-filtering condition each element in the iterator must pass.
+Następne logiczne pytanie brzmi, który styl powinieneś wybrać we własnym kodzie i
+dlaczego: oryginalną implementację w Listingu 13-21 czy wersję używającą
+iteratorów w Listingu 13-22 (zakładając, że zbieramy wszystkie wyniki przed
+ich zwróceniem, a nie zwracamy iteratora). Większość programistów Rusta
+woli używać stylu iteratora. Jest trochę trudniejszy do opanowania na
+początku, ale gdy już poczujesz różne adaptery iteratorów i co
+robią, iteratory mogą być łatwiejsze do zrozumienia. Zamiast majstrować przy różnych
+elementach pętli i budować nowe wektory, kod skupia się na wysokopoziomowym
+celu pętli. To abstrahuje część powszechnego kodu, aby
+łatwiej było zobaczyć koncepcje, które są unikalne dla tego kodu, takie jak
+warunek filtrowania, który każdy element w iteratorze musi spełnić.
 
-But are the two implementations truly equivalent? The intuitive assumption
-might be that the lower-level loop will be faster. Let’s talk about performance.
+Ale czy te dwie implementacje są naprawdę równoważne? Intuicyjne założenie
+może być takie, że pętla niższego poziomu będzie szybsza. Porozmawiajmy o wydajności.
 
 [impl-trait]: ch10-02-traits.html#traits-as-parameters

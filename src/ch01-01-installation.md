@@ -1,126 +1,126 @@
-## Installation
+## Instalacja
 
-The first step is to install Rust. We’ll download Rust through `rustup`, a
-command line tool for managing Rust versions and associated tools. You’ll need
-an internet connection for the download.
+Pierwszym krokiem jest zainstalowanie Rusta. Pobierzemy Rusta przez `rustup`,
+narzędzie wiersza poleceń do zarządzania wersjami Rusta i powiązanymi narzędziami. Będziesz potrzebować
+połączenia internetowego do pobrania.
 
-> Note: If you prefer not to use `rustup` for some reason, please see the
-> [Other Rust Installation Methods page][otherinstall] for more options.
+> Uwaga: Jeśli z jakiegoś powodu wolisz nie używać `rustup`, zobacz
+> [stronę Innych metod instalacji Rusta][otherinstall] po więcej opcji.
 
-The following steps install the latest stable version of the Rust compiler.
-Rust’s stability guarantees ensure that all the examples in the book that
-compile will continue to compile with newer Rust versions. The output might
-differ slightly between versions because Rust often improves error messages and
-warnings. In other words, any newer, stable version of Rust you install using
-these steps should work as expected with the content of this book.
+Następujące kroki instalują najnowszą stabilną wersję kompilatora Rusta.
+Gwarancje stabilności Rusta zapewniają, że wszystkie przykłady w książce, które
+się kompilują, będą nadal kompilować się z nowszymi wersjami Rusta. Wynik może
+różnić się nieznacznie między wersjami, ponieważ Rust często ulepsza komunikaty błędów i
+ostrzeżenia. Innymi słowy, każda nowsza, stabilna wersja Rusta, którą zainstalujesz używając
+tych kroków, powinna działać zgodnie z oczekiwaniami z zawartością tej książki.
 
-> ### Command Line Notation
+> ### Notacja wiersza poleceń
 >
-> In this chapter and throughout the book, we’ll show some commands used in the
-> terminal. Lines that you should enter in a terminal all start with `$`. You
-> don’t need to type the `$` character; it’s the command line prompt shown to
-> indicate the start of each command. Lines that don’t start with `$` typically
-> show the output of the previous command. Additionally, PowerShell-specific
-> examples will use `>` rather than `$`.
+> W tym rozdziale i w całej książce pokażemy niektóre komendy używane w
+> terminalu. Linie, które powinieneś wprowadzić w terminalu, wszystkie zaczynają się od `$`. Nie
+> musisz wpisywać znaku `$`; to prompt wiersza poleceń pokazany, aby
+> wskazać początek każdej komendy. Linie, które nie zaczynają się od `$`, zazwyczaj
+> pokazują wynik poprzedniej komendy. Dodatkowo, przykłady specyficzne dla PowerShell
+> będą używać `>` zamiast `$`.
 
-### Installing `rustup` on Linux or macOS
+### Instalowanie `rustup` na Linux lub macOS
 
-If you’re using Linux or macOS, open a terminal and enter the following command:
+Jeśli używasz Linux lub macOS, otwórz terminal i wprowadź następującą komendę:
 
 ```console
 $ curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
 ```
 
-The command downloads a script and starts the installation of the `rustup`
-tool, which installs the latest stable version of Rust. You might be prompted
-for your password. If the install is successful, the following line will appear:
+Komenda pobiera skrypt i rozpoczyna instalację narzędzia `rustup`,
+które instaluje najnowszą stabilną wersję Rusta. Możesz zostać poproszony
+o hasło. Jeśli instalacja się powiedzie, pojawi się następująca linia:
 
 ```text
 Rust is installed now. Great!
 ```
 
-You will also need a _linker_, which is a program that Rust uses to join its
-compiled outputs into one file. It is likely you already have one. If you get
-linker errors, you should install a C compiler, which will typically include a
-linker. A C compiler is also useful because some common Rust packages depend on
-C code and will need a C compiler.
+Będziesz również potrzebować _linkera_, który jest programem, którego Rust używa do łączenia
+skompilowanych wyników w jeden plik. Prawdopodobnie już go masz. Jeśli otrzymasz
+błędy linkera, powinieneś zainstalować kompilator C, który zazwyczaj zawiera
+linker. Kompilator C jest również użyteczny, ponieważ niektóre popularne pakiety Rusta zależą od
+kodu C i będą potrzebować kompilatora C.
 
-On macOS, you can get a C compiler by running:
+Na macOS możesz uzyskać kompilator C uruchamiając:
 
 ```console
 $ xcode-select --install
 ```
 
-Linux users should generally install GCC or Clang, according to their
-distribution’s documentation. For example, if you use Ubuntu, you can install
-the `build-essential` package.
+Użytkownicy Linuxa powinni generalnie zainstalować GCC lub Clang, zgodnie z
+dokumentacją swojej dystrybucji. Na przykład, jeśli używasz Ubuntu, możesz zainstalować
+pakiet `build-essential`.
 
-### Installing `rustup` on Windows
+### Instalowanie `rustup` na Windows
 
-On Windows, go to [https://www.rust-lang.org/tools/install][install]<!-- ignore
---> and follow the instructions for installing Rust. At some point in the
-installation, you’ll be prompted to install Visual Studio. This provides a
-linker and the native libraries needed to compile programs. If you need more
-help with this step, see
+Na Windows, przejdź do [https://www.rust-lang.org/tools/install][install]<!-- ignore
+--> i postępuj zgodnie z instrukcjami instalacji Rusta. W pewnym momencie
+instalacji zostaniesz poproszony o zainstalowanie Visual Studio. To zapewnia
+linker i natywne biblioteki potrzebne do kompilacji programów. Jeśli potrzebujesz więcej
+pomocy z tym krokiem, zobacz
 [https://rust-lang.github.io/rustup/installation/windows-msvc.html][msvc]<!--
 ignore -->.
 
-The rest of this book uses commands that work in both _cmd.exe_ and PowerShell.
-If there are specific differences, we’ll explain which to use.
+Reszta tej książki używa komend, które działają zarówno w _cmd.exe_, jak i PowerShell.
+Jeśli są specyficzne różnice, wyjaśnimy, której użyć.
 
-### Troubleshooting
+### Rozwiązywanie problemów
 
-To check whether you have Rust installed correctly, open a shell and enter this
-line:
+Aby sprawdzić, czy masz poprawnie zainstalowanego Rusta, otwórz powłokę i wprowadź tę
+linię:
 
 ```console
 $ rustc --version
 ```
 
-You should see the version number, commit hash, and commit date for the latest
-stable version that has been released, in the following format:
+Powinieneś zobaczyć numer wersji, hash commitu i datę commitu dla najnowszej
+stabilnej wersji, która została wydana, w następującym formacie:
 
 ```text
 rustc x.y.z (abcabcabc yyyy-mm-dd)
 ```
 
-If you see this information, you have installed Rust successfully! If you don’t
-see this information, check that Rust is in your `%PATH%` system variable as
-follows.
+Jeśli widzisz te informacje, zainstalowałeś Rusta pomyślnie! Jeśli nie
+widzisz tych informacji, sprawdź, czy Rust jest w Twojej zmiennej systemowej `%PATH%` w
+następujący sposób.
 
-In Windows CMD, use:
+W Windows CMD użyj:
 
 ```console
 > echo %PATH%
 ```
 
-In PowerShell, use:
+W PowerShell użyj:
 
 ```powershell
 > echo $env:Path
 ```
 
-In Linux and macOS, use:
+W Linux i macOS użyj:
 
 ```console
 $ echo $PATH
 ```
 
-If that’s all correct and Rust still isn’t working, there are a number of
-places you can get help. Find out how to get in touch with other Rustaceans (a
-silly nickname we call ourselves) on [the community page][community].
+Jeśli to wszystko jest poprawne, a Rust nadal nie działa, jest wiele
+miejsc, gdzie możesz uzyskać pomoc. Dowiedz się, jak skontaktować się z innymi Rustaceanami (głupie
+przezwisko, którym się nazywamy) na [stronie społeczności][community].
 
-### Updating and Uninstalling
+### Aktualizacja i odinstalowanie
 
-Once Rust is installed via `rustup`, updating to a newly released version is
-easy. From your shell, run the following update script:
+Gdy Rust jest zainstalowany przez `rustup`, aktualizacja do nowo wydanej wersji jest
+łatwa. Z Twojej powłoki uruchom następujący skrypt aktualizacji:
 
 ```console
 $ rustup update
 ```
 
-To uninstall Rust and `rustup`, run the following uninstall script from your
-shell:
+Aby odinstalować Rusta i `rustup`, uruchom następujący skrypt odinstalowania z Twojej
+powłoki:
 
 ```console
 $ rustup self uninstall
@@ -129,34 +129,34 @@ $ rustup self uninstall
 <!-- Old headings. Do not remove or links may break. -->
 <a id="local-documentation"></a>
 
-### Reading the Local Documentation
+### Czytanie lokalnej dokumentacji
 
-The installation of Rust also includes a local copy of the documentation so
-that you can read it offline. Run `rustup doc` to open the local documentation
-in your browser.
+Instalacja Rusta zawiera również lokalną kopię dokumentacji, abyś
+mógł czytać ją offline. Uruchom `rustup doc`, aby otworzyć lokalną dokumentację
+w przeglądarce.
 
-Any time a type or function is provided by the standard library and you’re not
-sure what it does or how to use it, use the application programming interface
-(API) documentation to find out!
+Za każdym razem, gdy typ lub funkcja jest dostarczana przez bibliotekę standardową i nie jesteś
+pewien, co robi lub jak jej użyć, użyj dokumentacji interfejsu programowania aplikacji
+(API), aby się dowiedzieć!
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="text-editors-and-integrated-development-environments"></a>
 
-### Using Text Editors and IDEs
+### Używanie edytorów tekstu i IDE
 
-This book makes no assumptions about what tools you use to author Rust code.
-Just about any text editor will get the job done! However, many text editors and
-integrated development environments (IDEs) have built-in support for Rust. You
-can always find a fairly current list of many editors and IDEs on [the tools
-page][tools] on the Rust website.
+Ta książka nie zakłada, jakich narzędzi używasz do pisania kodu Rusta.
+Prawie każdy edytor tekstu wykona zadanie! Jednak wiele edytorów tekstu i
+zintegrowanych środowisk programistycznych (IDE) ma wbudowane wsparcie dla Rusta. Możesz
+zawsze znaleźć dość aktualną listę wielu edytorów i IDE na [stronie
+narzędzi][tools] na stronie Rusta.
 
-### Working Offline with This Book
+### Praca offline z tą książką
 
-In several examples, we will use Rust packages beyond the standard library. To
-work through those examples, you will either need to have an internet connection
-or to have downloaded those dependencies ahead of time. To download the
-dependencies ahead of time, you can run the following commands. (We’ll explain
-what `cargo` is and what each of these commands does in detail later.)
+W kilku przykładach użyjemy pakietów Rusta poza biblioteką standardową. Aby
+przepracować te przykłady, będziesz potrzebować połączenia internetowego
+lub pobrać te zależności z wyprzedzeniem. Aby pobrać
+zależności z wyprzedzeniem, możesz uruchomić następujące komendy. (Wyjaśnimy
+czym jest `cargo` i co robi każda z tych komend szczegółowo później.)
 
 ```console
 $ cargo new get-dependencies
@@ -164,11 +164,11 @@ $ cd get-dependencies
 $ cargo add rand@0.8.5 trpl@0.2.0
 ```
 
-This will cache the downloads for these packages so you will not need to
-download them later. Once you have run this command, you do not need to keep the
-`get-dependencies` folder. If you have run this command, you can use the
-`--offline` flag with all `cargo` commands in the rest of the book to use these
-cached versions instead of attempting to use the network.
+To zapisze w pamięci podręcznej pobrania dla tych pakietów, więc nie będziesz musiał
+pobierać ich później. Po uruchomieniu tej komendy nie musisz zachowywać folderu
+`get-dependencies`. Jeśli uruchomiłeś tę komendę, możesz użyć
+flagi `--offline` ze wszystkimi komendami `cargo` w reszcie książki, aby użyć tych
+zapisanych wersji zamiast próbować użyć sieci.
 
 [otherinstall]: https://forge.rust-lang.org/infra/other-installation-methods.html
 [install]: https://www.rust-lang.org/tools/install

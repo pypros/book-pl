@@ -1,28 +1,28 @@
-## Advanced Functions and Closures
+## Zaawansowane funkcje i domknięcia
 
-This section explores some advanced features related to functions and closures,
-including function pointers and returning closures.
+Ta sekcja bada niektóre zaawansowane funkcje związane z funkcjami i domknięciami,
+w tym wskaźniki funkcji i zwracanie domknięć.
 
-### Function Pointers
+### Wskaźniki funkcji
 
-We’ve talked about how to pass closures to functions; you can also pass regular
-functions to functions! This technique is useful when you want to pass a
-function you’ve already defined rather than defining a new closure. Functions
-coerce to the type `fn` (with a lowercase _f_), not to be confused with the
-`Fn` closure trait. The `fn` type is called a _function pointer_. Passing
-functions with function pointers will allow you to use functions as arguments
-to other functions.
+Rozmawialiśmy o tym, jak przekazywać domknięcia do funkcji; możesz również przekazywać zwykłe
+funkcje do funkcji! Ta technika jest użyteczna, gdy chcesz przekazać
+funkcję, którą już zdefiniowałeś, zamiast definiować nowe domknięcie. Funkcje
+są koercjonowane do typu `fn` (z małą literą _f_), nie mylić z
+cechą domknięcia `Fn`. Typ `fn` nazywa się _wskaźnikiem funkcji_. Przekazywanie
+funkcji za pomocą wskaźników funkcji pozwoli ci używać funkcji jako argumentów
+do innych funkcji.
 
-The syntax for specifying that a parameter is a function pointer is similar to
-that of closures, as shown in Listing 20-28, where we’ve defined a function
-`add_one` that adds 1 to its parameter. The function `do_twice` takes two
-parameters: a function pointer to any function that takes an `i32` parameter
-and returns an `i32`, and one `i32` value. The `do_twice` function calls the
-function `f` twice, passing it the `arg` value, then adds the two function call
-results together. The `main` function calls `do_twice` with the arguments
-`add_one` and `5`.
+Składnia określania, że parametr jest wskaźnikiem funkcji, jest podobna do
+tej dla domknięć, jak pokazano w Listingu 20-28, gdzie zdefiniowaliśmy funkcję
+`add_one`, która dodaje 1 do swojego parametru. Funkcja `do_twice` przyjmuje dwa
+parametry: wskaźnik funkcji do dowolnej funkcji, która przyjmuje parametr `i32`
+i zwraca `i32`, oraz jedną wartość `i32`. Funkcja `do_twice` wywołuje
+funkcję `f` dwa razy, przekazując jej wartość `arg`, a następnie dodaje dwa wyniki wywołań funkcji
+razem. Funkcja `main` wywołuje `do_twice` z argumentami
+`add_one` i `5`.
 
-<Listing number="20-28" file-name="src/main.rs" caption="Using the `fn` type to accept a function pointer as an argument">
+<Listing number="20-28" file-name="src/main.rs" caption="Używanie typu `fn` do akceptowania wskaźnika funkcji jako argumentu">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-28/src/main.rs}}
@@ -30,31 +30,31 @@ results together. The `main` function calls `do_twice` with the arguments
 
 </Listing>
 
-This code prints `The answer is: 12`. We specify that the parameter `f` in
-`do_twice` is an `fn` that takes one parameter of type `i32` and returns an
-`i32`. We can then call `f` in the body of `do_twice`. In `main`, we can pass
-the function name `add_one` as the first argument to `do_twice`.
+Ten kod drukuje `The answer is: 12`. Określamy, że parametr `f` w
+`do_twice` jest `fn`, który przyjmuje jeden parametr typu `i32` i zwraca
+`i32`. Możemy następnie wywołać `f` w ciele `do_twice`. W `main` możemy przekazać
+nazwę funkcji `add_one` jako pierwszy argument do `do_twice`.
 
-Unlike closures, `fn` is a type rather than a trait, so we specify `fn` as the
-parameter type directly rather than declaring a generic type parameter with one
-of the `Fn` traits as a trait bound.
+W przeciwieństwie do domknięć, `fn` jest typem, a nie cechą, więc określamy `fn` jako
+typ parametru bezpośrednio, zamiast deklarować parametr typu generycznego z jedną
+z cech `Fn` jako ograniczeniem cechy.
 
-Function pointers implement all three of the closure traits (`Fn`, `FnMut`, and
-`FnOnce`), meaning you can always pass a function pointer as an argument for a
-function that expects a closure. It’s best to write functions using a generic
-type and one of the closure traits so that your functions can accept either
-functions or closures.
+Wskaźniki funkcji implementują wszystkie trzy cechy domknięć (`Fn`, `FnMut` i
+`FnOnce`), co oznacza, że zawsze możesz przekazać wskaźnik funkcji jako argument dla
+funkcji, która oczekuje domknięcia. Najlepiej jest pisać funkcje używając typu generycznego
+i jednej z cech domknięć, aby twoje funkcje mogły akceptować zarówno
+funkcje, jak i domknięcia.
 
-That said, one example of where you would want to only accept `fn` and not
-closures is when interfacing with external code that doesn’t have closures: C
-functions can accept functions as arguments, but C doesn’t have closures.
+To powiedziawszy, jednym z przykładów, gdzie chciałbyś akceptować tylko `fn`, a nie
+domknięcia, jest interfejsowanie z zewnętrznym kodem, który nie ma domknięć: funkcje C
+mogą akceptować funkcje jako argumenty, ale C nie ma domknięć.
 
-As an example of where you could use either a closure defined inline or a named
-function, let’s look at a use of the `map` method provided by the `Iterator`
-trait in the standard library. To use the `map` method to turn a vector of
-numbers into a vector of strings, we could use a closure, as in Listing 20-29.
+Jako przykład, gdzie możesz użyć albo domknięcia zdefiniowanego inline, albo nazwanej
+funkcji, przyjrzyjmy się użyciu metody `map` dostarczonej przez cechę `Iterator`
+w bibliotece standardowej. Aby użyć metody `map` do przekształcenia wektora
+liczb w wektor ciągów znaków, moglibyśmy użyć domknięcia, jak w Listingu 20-29.
 
-<Listing number="20-29" caption="Using a closure with the `map` method to convert numbers to strings">
+<Listing number="20-29" caption="Używanie domknięcia z metodą `map` do konwersji liczb na ciągi znaków">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-29/src/main.rs:here}}
@@ -62,10 +62,10 @@ numbers into a vector of strings, we could use a closure, as in Listing 20-29.
 
 </Listing>
 
-Or we could name a function as the argument to `map` instead of the closure.
-Listing 20-30 shows what this would look like.
+Lub moglibyśmy nazwać funkcję jako argument do `map` zamiast domknięcia.
+Listing 20-30 pokazuje, jak by to wyglądało.
 
-<Listing number="20-30" caption="Using the `String::to_string` function with the `map` method to convert numbers to strings">
+<Listing number="20-30" caption="Używanie funkcji `String::to_string` z metodą `map` do konwersji liczb na ciągi znaków">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-30/src/main.rs:here}}
@@ -73,21 +73,21 @@ Listing 20-30 shows what this would look like.
 
 </Listing>
 
-Note that we must use the fully qualified syntax that we talked about in the
-[“Advanced Traits”][advanced-traits]<!-- ignore --> section because there are
-multiple functions available named `to_string`.
+Zauważ, że musimy użyć w pełni kwalifikowanej składni, o której rozmawialiśmy w
+sekcji ["Zaawansowane cechy"][advanced-traits]<!-- ignore -->, ponieważ jest
+wiele funkcji dostępnych o nazwie `to_string`.
 
-Here, we’re using the `to_string` function defined in the `ToString` trait,
-which the standard library has implemented for any type that implements
+Tutaj używamy funkcji `to_string` zdefiniowanej w cesze `ToString`,
+którą biblioteka standardowa zaimplementowała dla każdego typu, który implementuje
 `Display`.
 
-Recall from the [“Enum Values”][enum-values]<!-- ignore --> section in Chapter
-6 that the name of each enum variant that we define also becomes an initializer
-function. We can use these initializer functions as function pointers that
-implement the closure traits, which means we can specify the initializer
-functions as arguments for methods that take closures, as seen in Listing 20-31.
+Przypomnij sobie z sekcji ["Wartości enum"][enum-values]<!-- ignore --> w Rozdziale
+6, że nazwa każdego wariantu enum, który definiujemy, staje się również funkcją inicjalizującą.
+Możemy użyć tych funkcji inicjalizujących jako wskaźników funkcji, które
+implementują cechy domknięć, co oznacza, że możemy określić funkcje inicjalizujące
+jako argumenty dla metod, które przyjmują domknięcia, jak widać w Listingu 20-31.
 
-<Listing number="20-31" caption="Using an enum initializer with the `map` method to create a `Status` instance from numbers">
+<Listing number="20-31" caption="Używanie inicjalizatora enum z metodą `map` do utworzenia instancji `Status` z liczb">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-31/src/main.rs:here}}
@@ -95,26 +95,26 @@ functions as arguments for methods that take closures, as seen in Listing 20-31.
 
 </Listing>
 
-Here, we create `Status::Value` instances using each `u32` value in the range
-that `map` is called on by using the initializer function of `Status::Value`.
-Some people prefer this style and some people prefer to use closures. They
-compile to the same code, so use whichever style is clearer to you.
+Tutaj tworzymy instancje `Status::Value` używając każdej wartości `u32` w zakresie,
+na którym `map` jest wywoływane, używając funkcji inicjalizującej `Status::Value`.
+Niektórzy ludzie preferują ten styl, a niektórzy wolą używać domknięć. Kompilują się
+do tego samego kodu, więc użyj stylu, który jest dla ciebie jaśniejszy.
 
-### Returning Closures
+### Zwracanie domknięć
 
-Closures are represented by traits, which means you can’t return closures
-directly. In most cases where you might want to return a trait, you can instead
-use the concrete type that implements the trait as the return value of the
-function. However, you can’t usually do that with closures because they don’t
-have a concrete type that is returnable; you’re not allowed to use the function
-pointer `fn` as a return type if the closure captures any values from its
-scope, for example.
+Domknięcia są reprezentowane przez cechy, co oznacza, że nie możesz zwracać domknięć
+bezpośrednio. W większości przypadków, gdy możesz chcieć zwrócić cechę, możesz zamiast tego
+użyć konkretnego typu, który implementuje cechę jako wartości zwracanej
+funkcji. Jednak zazwyczaj nie możesz tego zrobić z domknięciami, ponieważ nie
+mają konkretnego typu, który można zwrócić; nie możesz użyć wskaźnika
+funkcji `fn` jako typu zwracanego, jeśli domknięcie przechwytuje jakiekolwiek wartości ze swojego
+zakresu, na przykład.
 
-Instead, you will normally use the `impl Trait` syntax we learned about in
-Chapter 10. You can return any function type, using `Fn`, `FnOnce`, and `FnMut`.
-For example, the code in Listing 20-32 will compile just fine.
+Zamiast tego normalnie użyjesz składni `impl Trait`, której nauczyliśmy się w
+Rozdziale 10. Możesz zwrócić dowolny typ funkcji, używając `Fn`, `FnOnce` i `FnMut`.
+Na przykład kod w Listingu 20-32 skompiluje się bez problemu.
 
-<Listing number="20-32" caption="Returning a closure from a function using the `impl Trait` syntax">
+<Listing number="20-32" caption="Zwracanie domknięcia z funkcji używając składni `impl Trait`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-32/src/lib.rs}}
@@ -122,14 +122,14 @@ For example, the code in Listing 20-32 will compile just fine.
 
 </Listing>
 
-However, as we noted in the [“Inferring and Annotating Closure
-Types”][closure-types]<!-- ignore --> section in Chapter 13, each closure is
-also its own distinct type. If you need to work with multiple functions that
-have the same signature but different implementations, you will need to use a
-trait object for them. Consider what happens if you write code like that shown
-in Listing 20-33.
+Jednak, jak zauważyliśmy w sekcji ["Wnioskowanie i adnotowanie typów
+domknięć"][closure-types]<!-- ignore --> w Rozdziale 13, każde domknięcie jest
+również swoim własnym odrębnym typem. Jeśli musisz pracować z wieloma funkcjami, które
+mają tę samą sygnaturę, ale różne implementacje, będziesz musiał użyć
+obiektu cechy dla nich. Rozważ, co się dzieje, gdy piszesz kod taki jak pokazany
+w Listingu 20-33.
 
-<Listing file-name="src/main.rs" number="20-33" caption="Creating a `Vec<T>` of closures defined by functions that return `impl Fn` types">
+<Listing file-name="src/main.rs" number="20-33" caption="Tworzenie `Vec<T>` domknięć zdefiniowanych przez funkcje, które zwracają typy `impl Fn`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-33/src/main.rs}}
@@ -137,27 +137,27 @@ in Listing 20-33.
 
 </Listing>
 
-Here we have two functions, `returns_closure` and `returns_initialized_closure`,
-which both return `impl Fn(i32) -> i32`. Notice that the closures that they
-return are different, even though they implement the same type. If we try to
-compile this, Rust lets us know that it won’t work:
+Tutaj mamy dwie funkcje, `returns_closure` i `returns_initialized_closure`,
+które obie zwracają `impl Fn(i32) -> i32`. Zauważ, że domknięcia, które
+zwracają, są różne, mimo że implementują ten sam typ. Jeśli spróbujemy
+skompilować to, Rust daje nam znać, że to nie zadziała:
 
 ```text
 {{#include ../listings/ch20-advanced-features/listing-20-33/output.txt}}
 ```
 
-The error message tells us that whenever we return an `impl Trait`, Rust
-creates a unique _opaque type_, a type where we cannot see into the details of
-what Rust constructs for us, nor can we guess the type Rust will generate to
-write ourselves. So, even though these functions return closures that implement
-the same trait, `Fn(i32) -> i32`, the opaque types Rust generates for each are
-distinct. (This is similar to how Rust produces different concrete types for
-distinct async blocks even when they have the same output type, as we saw in
-[“The `Pin` Type and the `Unpin` Trait”][future-types]<!-- ignore --> in
-Chapter 17.) We have seen a solution to this problem a few times now: We can
-use a trait object, as in Listing 20-34.
+Komunikat o błędzie mówi nam, że za każdym razem, gdy zwracamy `impl Trait`, Rust
+tworzy unikalny _typ nieprzezroczysty_, typ, w którym nie możemy zajrzeć w szczegóły tego,
+co Rust konstruuje dla nas, ani nie możemy odgadnąć typu, który Rust wygeneruje, aby
+napisać go sami. Więc, mimo że te funkcje zwracają domknięcia, które implementują
+tę samą cechę, `Fn(i32) -> i32`, typy nieprzezroczyste, które Rust generuje dla każdego, są
+odrębne. (Jest to podobne do tego, jak Rust produkuje różne konkretne typy dla
+odrębnych bloków async, nawet gdy mają ten sam typ wyjściowy, jak widzieliśmy w
+["Typ `Pin` i cecha `Unpin`"][future-types]<!-- ignore --> w
+Rozdziale 17.) Widzieliśmy rozwiązanie tego problemu kilka razy: Możemy
+użyć obiektu cechy, jak w Listingu 20-34.
 
-<Listing number="20-34" caption="Creating a `Vec<T>` of closures defined by functions that return `Box<dyn Fn>` so that they have the same type">
+<Listing number="20-34" caption="Tworzenie `Vec<T>` domknięć zdefiniowanych przez funkcje, które zwracają `Box<dyn Fn>`, aby miały ten sam typ">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-34/src/main.rs:here}}
@@ -165,11 +165,11 @@ use a trait object, as in Listing 20-34.
 
 </Listing>
 
-This code will compile just fine. For more about trait objects, refer to the
-section [“Using Trait Objects To Abstract over Shared
-Behavior”][trait-objects]<!-- ignore --> in Chapter 18.
+Ten kod skompiluje się bez problemu. Aby dowiedzieć się więcej o obiektach cech, odwołaj się do
+sekcji ["Używanie obiektów cech do abstrakcji nad wspólnym
+zachowaniem"][trait-objects]<!-- ignore --> w Rozdziale 18.
 
-Next, let’s look at macros!
+Następnie przyjrzyjmy się makrom!
 
 [advanced-traits]: ch20-02-advanced-traits.html#advanced-traits
 [enum-values]: ch06-01-defining-an-enum.html#enum-values

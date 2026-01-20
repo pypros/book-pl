@@ -1,16 +1,16 @@
-## References and Borrowing
+## Referencje i wypożyczanie
 
-The issue with the tuple code in Listing 4-5 is that we have to return the
-`String` to the calling function so that we can still use the `String` after
-the call to `calculate_length`, because the `String` was moved into
-`calculate_length`. Instead, we can provide a reference to the `String` value.
-A reference is like a pointer in that it’s an address we can follow to access
-the data stored at that address; that data is owned by some other variable.
-Unlike a pointer, a reference is guaranteed to point to a valid value of a
-particular type for the life of that reference.
+Problem z kodem krotki w Listingu 4-5 polega na tym, że musimy zwrócić
+`String` do wywołującej funkcji, abyśmy mogli nadal używać `String` po
+wywołaniu `calculate_length`, ponieważ `String` został przeniesiony do
+`calculate_length`. Zamiast tego możemy dostarczyć referencję do wartości `String`.
+Referencja jest jak wskaźnik w tym, że jest adresem, który możemy śledzić, aby uzyskać dostęp
+do danych przechowywanych pod tym adresem; te dane są własnością innej zmiennej.
+W przeciwieństwie do wskaźnika, referencja jest gwarantowana, że wskazuje na poprawną wartość
+określonego typu przez cały czas życia tej referencji.
 
-Here is how you would define and use a `calculate_length` function that has a
-reference to an object as a parameter instead of taking ownership of the value:
+Oto jak zdefiniowałbyś i użył funkcji `calculate_length`, która ma
+referencję do obiektu jako parametr zamiast przejmowania własności wartości:
 
 <Listing file-name="src/main.rs">
 
@@ -20,56 +20,56 @@ reference to an object as a parameter instead of taking ownership of the value:
 
 </Listing>
 
-First, notice that all the tuple code in the variable declaration and the
-function return value is gone. Second, note that we pass `&s1` into
-`calculate_length` and, in its definition, we take `&String` rather than
-`String`. These ampersands represent references, and they allow you to refer to
-some value without taking ownership of it. Figure 4-6 depicts this concept.
+Po pierwsze, zauważ, że cały kod krotki w deklaracji zmiennej i
+wartości zwracanej funkcji zniknął. Po drugie, zauważ, że przekazujemy `&s1` do
+`calculate_length` i w jej definicji przyjmujemy `&String` zamiast
+`String`. Te ampersandy reprezentują referencje i pozwalają ci odwoływać się do
+jakiejś wartości bez przejmowania jej własności. Rysunek 4-6 przedstawia tę koncepcję.
 
-<img alt="Three tables: the table for s contains only a pointer to the table
-for s1. The table for s1 contains the stack data for s1 and points to the
-string data on the heap." src="img/trpl04-06.svg" class="center" />
+<img alt="Trzy tabele: tabela dla s zawiera tylko wskaźnik do tabeli
+dla s1. Tabela dla s1 zawiera dane stosu dla s1 i wskazuje na
+dane łańcucha na stercie." src="img/trpl04-06.svg" class="center" />
 
-<span class="caption">Figure 4-6: A diagram of `&String` `s` pointing at
+<span class="caption">Rysunek 4-6: Diagram `&String` `s` wskazującego na
 `String` `s1`</span>
 
-> Note: The opposite of referencing by using `&` is _dereferencing_, which is
-> accomplished with the dereference operator, `*`. We’ll see some uses of the
-> dereference operator in Chapter 8 and discuss details of dereferencing in
-> Chapter 15.
+> Uwaga: Przeciwieństwem referencjonowania za pomocą `&` jest _dereferencjonowanie_, które jest
+> realizowane za pomocą operatora dereferencji, `*`. Zobaczymy kilka zastosowań
+> operatora dereferencji w Rozdziale 8 i omówimy szczegóły dereferencjonowania w
+> Rozdziale 15.
 
-Let’s take a closer look at the function call here:
+Przyjrzyjmy się bliżej wywołaniu funkcji tutaj:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-07-reference/src/main.rs:here}}
 ```
 
-The `&s1` syntax lets us create a reference that _refers_ to the value of `s1`
-but does not own it. Because the reference does not own it, the value it points
-to will not be dropped when the reference stops being used.
+Składnia `&s1` pozwala nam stworzyć referencję, która _odnosi się_ do wartości `s1`,
+ale nie jest jej właścicielem. Ponieważ referencja nie jest jej właścicielem, wartość, na którą wskazuje,
+nie zostanie usunięta, gdy referencja przestanie być używana.
 
-Likewise, the signature of the function uses `&` to indicate that the type of
-the parameter `s` is a reference. Let’s add some explanatory annotations:
+Podobnie, sygnatura funkcji używa `&`, aby wskazać, że typ
+parametru `s` jest referencją. Dodajmy kilka wyjaśniających adnotacji:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-08-reference-with-annotations/src/main.rs:here}}
 ```
 
-The scope in which the variable `s` is valid is the same as any function
-parameter’s scope, but the value pointed to by the reference is not dropped
-when `s` stops being used, because `s` doesn’t have ownership. When functions
-have references as parameters instead of the actual values, we won’t need to
-return the values in order to give back ownership, because we never had
-ownership.
+Zakres, w którym zmienna `s` jest poprawna, jest taki sam jak zakres każdego
+parametru funkcji, ale wartość wskazywana przez referencję nie jest usuwana,
+gdy `s` przestaje być używane, ponieważ `s` nie ma własności. Gdy funkcje
+mają referencje jako parametry zamiast rzeczywistych wartości, nie będziemy musieli
+zwracać wartości, aby oddać własność, ponieważ nigdy nie mieliśmy
+własności.
 
-We call the action of creating a reference _borrowing_. As in real life, if a
-person owns something, you can borrow it from them. When you’re done, you have
-to give it back. You don’t own it.
+Nazywamy akcję tworzenia referencji _wypożyczaniem_. Jak w prawdziwym życiu, jeśli
+osoba coś posiada, możesz to od niej pożyczyć. Gdy skończysz, musisz
+to oddać. Nie jesteś tego właścicielem.
 
-So, what happens if we try to modify something we’re borrowing? Try the code in
-Listing 4-6. Spoiler alert: It doesn’t work!
+Więc co się stanie, jeśli spróbujemy zmodyfikować coś, co pożyczamy? Spróbuj kodu w
+Listingu 4-6. Uwaga spoilerowa: To nie działa!
 
-<Listing number="4-6" file-name="src/main.rs" caption="Attempting to modify a borrowed value">
+<Listing number="4-6" file-name="src/main.rs" caption="Próba modyfikacji wypożyczonej wartości">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-06/src/main.rs}}
@@ -77,19 +77,19 @@ Listing 4-6. Spoiler alert: It doesn’t work!
 
 </Listing>
 
-Here’s the error:
+Oto błąd:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/listing-04-06/output.txt}}
 ```
 
-Just as variables are immutable by default, so are references. We’re not
-allowed to modify something we have a reference to.
+Tak jak zmienne są domyślnie niemutowalne, tak samo są referencje. Nie możemy
+modyfikować czegoś, do czego mamy referencję.
 
-### Mutable References
+### Mutowalne referencje
 
-We can fix the code from Listing 4-6 to allow us to modify a borrowed value
-with just a few small tweaks that use, instead, a _mutable reference_:
+Możemy naprawić kod z Listingu 4-6, aby pozwolić nam modyfikować wypożyczoną wartość
+za pomocą kilku małych poprawek, które używają zamiast tego _mutowalnej referencji_:
 
 <Listing file-name="src/main.rs">
 
@@ -99,14 +99,14 @@ with just a few small tweaks that use, instead, a _mutable reference_:
 
 </Listing>
 
-First, we change `s` to be `mut`. Then, we create a mutable reference with
-`&mut s` where we call the `change` function and update the function signature
-to accept a mutable reference with `some_string: &mut String`. This makes it
-very clear that the `change` function will mutate the value it borrows.
+Po pierwsze, zmieniamy `s` na `mut`. Następnie tworzymy mutowalną referencję za pomocą
+`&mut s`, gdzie wywołujemy funkcję `change` i aktualizujemy sygnaturę funkcji,
+aby akceptowała mutowalną referencję za pomocą `some_string: &mut String`. To sprawia, że
+jest bardzo jasne, że funkcja `change` zmutuje wartość, którą pożycza.
 
-Mutable references have one big restriction: If you have a mutable reference to
-a value, you can have no other references to that value. This code that
-attempts to create two mutable references to `s` will fail:
+Mutowalne referencje mają jedno duże ograniczenie: Jeśli masz mutowalną referencję do
+wartości, nie możesz mieć żadnych innych referencji do tej wartości. Ten kod, który
+próbuje stworzyć dwie mutowalne referencje do `s`, nie powiedzie się:
 
 <Listing file-name="src/main.rs">
 
@@ -116,93 +116,92 @@ attempts to create two mutable references to `s` will fail:
 
 </Listing>
 
-Here’s the error:
+Oto błąd:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-10-multiple-mut-not-allowed/output.txt}}
 ```
 
-This error says that this code is invalid because we cannot borrow `s` as
-mutable more than once at a time. The first mutable borrow is in `r1` and must
-last until it’s used in the `println!`, but between the creation of that
-mutable reference and its usage, we tried to create another mutable reference
-in `r2` that borrows the same data as `r1`.
+Ten błąd mówi, że ten kod jest niepoprawny, ponieważ nie możemy wypożyczyć `s` jako
+mutowalnego więcej niż raz w tym samym czasie. Pierwsze mutowalne wypożyczenie jest w `r1` i musi
+trwać, dopóki nie zostanie użyte w `println!`, ale między utworzeniem tej
+mutowalnej referencji a jej użyciem spróbowaliśmy stworzyć inną mutowalną referencję
+w `r2`, która pożycza te same dane co `r1`.
 
-The restriction preventing multiple mutable references to the same data at the
-same time allows for mutation but in a very controlled fashion. It’s something
-that new Rustaceans struggle with because most languages let you mutate
-whenever you’d like. The benefit of having this restriction is that Rust can
-prevent data races at compile time. A _data race_ is similar to a race
-condition and happens when these three behaviors occur:
+Ograniczenie zapobiegające wielu mutowalnym referencjom do tych samych danych w tym
+samym czasie pozwala na mutację, ale w bardzo kontrolowany sposób. To coś,
+z czym nowi Rustowcy mają trudności, ponieważ większość języków pozwala mutować,
+kiedy tylko chcesz. Korzyścią z tego ograniczenia jest to, że Rust może
+zapobiec wyścigom danych w czasie kompilacji. _Wyścig danych_ jest podobny do warunku
+wyścigu i występuje, gdy zachodzą te trzy zachowania:
 
-- Two or more pointers access the same data at the same time.
-- At least one of the pointers is being used to write to the data.
-- There’s no mechanism being used to synchronize access to the data.
+- Dwa lub więcej wskaźników uzyskuje dostęp do tych samych danych w tym samym czasie.
+- Co najmniej jeden ze wskaźników jest używany do zapisu do danych.
+- Nie ma mechanizmu używanego do synchronizacji dostępu do danych.
 
-Data races cause undefined behavior and can be difficult to diagnose and fix
-when you’re trying to track them down at runtime; Rust prevents this problem by
-refusing to compile code with data races!
+Wyścigi danych powodują niezdefiniowane zachowanie i mogą być trudne do zdiagnozowania i naprawienia,
+gdy próbujesz je wyśledzić w czasie wykonania; Rust zapobiega temu problemowi przez
+odmowę kompilacji kodu z wyścigami danych!
 
-As always, we can use curly brackets to create a new scope, allowing for
-multiple mutable references, just not _simultaneous_ ones:
+Jak zawsze, możemy użyć nawiasów klamrowych, aby stworzyć nowy zakres, pozwalając na
+wiele mutowalnych referencji, tylko nie _jednoczesnych_:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-11-muts-in-separate-scopes/src/main.rs:here}}
 ```
 
-Rust enforces a similar rule for combining mutable and immutable references.
-This code results in an error:
+Rust wymusza podobną regułę dla łączenia mutowalnych i niemutowalnych referencji.
+Ten kod skutkuje błędem:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-12-immutable-and-mutable-not-allowed/src/main.rs:here}}
 ```
 
-Here’s the error:
+Oto błąd:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-12-immutable-and-mutable-not-allowed/output.txt}}
 ```
 
-Whew! We _also_ cannot have a mutable reference while we have an immutable one
-to the same value.
+Uff! _Również_ nie możemy mieć mutowalnej referencji, gdy mamy niemutowalną
+do tej samej wartości.
 
-Users of an immutable reference don’t expect the value to suddenly change out
-from under them! However, multiple immutable references are allowed because no
-one who is just reading the data has the ability to affect anyone else’s
-reading of the data.
+Użytkownicy niemutowalnej referencji nie oczekują, że wartość nagle się zmieni
+spod nich! Jednak wiele niemutowalnych referencji jest dozwolonych, ponieważ nikt,
+kto tylko czyta dane, nie ma możliwości wpłynięcia na czytanie danych przez kogoś innego.
 
-Note that a reference’s scope starts from where it is introduced and continues
-through the last time that reference is used. For instance, this code will
-compile because the last usage of the immutable references is in the `println!`,
-before the mutable reference is introduced:
+Zauważ, że zakres referencji zaczyna się od miejsca, w którym jest wprowadzona, i trwa
+przez ostatni raz, gdy ta referencja jest używana. Na przykład ten kod się
+skompiluje, ponieważ ostatnie użycie niemutowalnych referencji jest w `println!`,
+przed wprowadzeniem mutowalnej referencji:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-13-reference-scope-ends/src/main.rs:here}}
 ```
 
-The scopes of the immutable references `r1` and `r2` end after the `println!`
-where they are last used, which is before the mutable reference `r3` is
-created. These scopes don’t overlap, so this code is allowed: The compiler can
-tell that the reference is no longer being used at a point before the end of
-the scope.
+Zakresy niemutowalnych referencji `r1` i `r2` kończą się po `println!`,
+gdzie są ostatnio używane, co jest przed utworzeniem mutowalnej referencji `r3`.
+Te zakresy się nie nakładają, więc ten kod jest dozwolony: Kompilator może
+stwierdzić, że referencja nie jest już używana w punkcie przed końcem
+zakresu.
 
-Even though borrowing errors may be frustrating at times, remember that it’s
-the Rust compiler pointing out a potential bug early (at compile time rather
-than at runtime) and showing you exactly where the problem is. Then, you don’t
-have to track down why your data isn’t what you thought it was.
+Mimo że błędy wypożyczania mogą być czasami frustrujące, pamiętaj, że to
+kompilator Rusta wskazuje potencjalny błąd wcześnie (w czasie kompilacji, a nie
+w czasie wykonania) i pokazuje ci dokładnie, gdzie jest problem. Wtedy nie
+musisz wyśledzać, dlaczego twoje dane nie są tym, czym myślałeś, że są.
 
-### Dangling References
+### Wiszące referencje
 
-In languages with pointers, it’s easy to erroneously create a _dangling
-pointer_—a pointer that references a location in memory that may have been
-given to someone else—by freeing some memory while preserving a pointer to that
-memory. In Rust, by contrast, the compiler guarantees that references will
-never be dangling references: If you have a reference to some data, the
-compiler will ensure that the data will not go out of scope before the
-reference to the data does.
+W językach ze wskaźnikami łatwo jest błędnie stworzyć _wiszący
+wskaźnik_—wskaźnik, który odnosi się do lokalizacji w pamięci, która mogła zostać
+przekazana komuś innemu—przez zwolnienie pamięci przy zachowaniu wskaźnika do tej
+pamięci. W Rust, w przeciwieństwie, kompilator gwarantuje, że referencje nigdy
+nie będą wiszącymi referencjami: Jeśli masz referencję do jakichś danych, kompilator
+zapewni, że dane nie wyjdą poza zakres przed
+referencją do danych.
 
-Let’s try to create a dangling reference to see how Rust prevents them with a
-compile-time error:
+Spróbujmy stworzyć wiszącą referencję, aby zobaczyć, jak Rust im zapobiega za pomocą
+błędu czasu kompilacji:
 
 <Listing file-name="src/main.rs">
 
@@ -212,23 +211,23 @@ compile-time error:
 
 </Listing>
 
-Here’s the error:
+Oto błąd:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-14-dangling-reference/output.txt}}
 ```
 
-This error message refers to a feature we haven’t covered yet: lifetimes. We’ll
-discuss lifetimes in detail in Chapter 10. But, if you disregard the parts
-about lifetimes, the message does contain the key to why this code is a problem:
+Ten komunikat błędu odnosi się do funkcji, której jeszcze nie omówiliśmy: czasów życia. Omówimy
+czasy życia szczegółowo w Rozdziale 10. Ale jeśli zignorujesz części
+o czasach życia, komunikat zawiera klucz do tego, dlaczego ten kod jest problemem:
 
 ```text
 this function's return type contains a borrowed value, but there is no value
 for it to be borrowed from
 ```
 
-Let’s take a closer look at exactly what’s happening at each stage of our
-`dangle` code:
+Przyjrzyjmy się bliżej dokładnie temu, co się dzieje na każdym etapie naszego
+kodu `dangle`:
 
 <Listing file-name="src/main.rs">
 
@@ -238,26 +237,26 @@ Let’s take a closer look at exactly what’s happening at each stage of our
 
 </Listing>
 
-Because `s` is created inside `dangle`, when the code of `dangle` is finished,
-`s` will be deallocated. But we tried to return a reference to it. That means
-this reference would be pointing to an invalid `String`. That’s no good! Rust
-won’t let us do this.
+Ponieważ `s` jest tworzone wewnątrz `dangle`, gdy kod `dangle` jest zakończony,
+`s` zostanie zdealokowane. Ale próbowaliśmy zwrócić do niego referencję. To oznacza,
+że ta referencja wskazywałaby na niepoprawny `String`. To nie jest dobre! Rust
+nie pozwoli nam tego zrobić.
 
-The solution here is to return the `String` directly:
+Rozwiązaniem tutaj jest zwrócenie `String` bezpośrednio:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-16-no-dangle/src/main.rs:here}}
 ```
 
-This works without any problems. Ownership is moved out, and nothing is
-deallocated.
+To działa bez żadnych problemów. Własność jest przenoszona na zewnątrz i nic nie jest
+zdealokowane.
 
-### The Rules of References
+### Zasady referencji
 
-Let’s recap what we’ve discussed about references:
+Podsumujmy to, co omówiliśmy o referencjach:
 
-- At any given time, you can have _either_ one mutable reference _or_ any
-  number of immutable references.
-- References must always be valid.
+- W dowolnym momencie możesz mieć _albo_ jedną mutowalną referencję _albo_ dowolną
+  liczbę niemutowalnych referencji.
+- Referencje muszą zawsze być poprawne.
 
-Next, we’ll look at a different kind of reference: slices.
+Następnie przyjrzymy się innemu rodzajowi referencji: wycinkom.

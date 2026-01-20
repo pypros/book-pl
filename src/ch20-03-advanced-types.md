@@ -1,84 +1,84 @@
-## Advanced Types
+## Zaawansowane typy
 
-The Rust type system has some features that we’ve so far mentioned but haven’t
-yet discussed. We’ll start by discussing newtypes in general as we examine why
-they are useful as types. Then, we’ll move on to type aliases, a feature
-similar to newtypes but with slightly different semantics. We’ll also discuss
-the `!` type and dynamically sized types.
+System typów Rusta ma pewne funkcje, które do tej pory wspomnieliśmy, ale jeszcze nie
+omówiliśmy. Zaczniemy od omówienia newtypes ogólnie, gdy zbadamy, dlaczego
+są użyteczne jako typy. Następnie przejdziemy do aliasów typów, funkcji
+podobnej do newtypes, ale z nieco inną semantyką. Omówimy również
+typ `!` i typy o dynamicznym rozmiarze.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-the-newtype-pattern-for-type-safety-and-abstraction"></a>
 
-### Type Safety and Abstraction with the Newtype Pattern
+### Bezpieczeństwo typów i abstrakcja ze wzorcem Newtype
 
-This section assumes you’ve read the earlier section [“Implementing External
-Traits with the Newtype Pattern”][newtype]<!-- ignore -->. The newtype pattern
-is also useful for tasks beyond those we’ve discussed so far, including
-statically enforcing that values are never confused and indicating the units of
-a value. You saw an example of using newtypes to indicate units in Listing
-20-16: Recall that the `Millimeters` and `Meters` structs wrapped `u32` values
-in a newtype. If we wrote a function with a parameter of type `Millimeters`, we
-wouldn’t be able to compile a program that accidentally tried to call that
-function with a value of type `Meters` or a plain `u32`.
+Ta sekcja zakłada, że przeczytałeś wcześniejszą sekcję ["Implementowanie zewnętrznych
+cech ze wzorcem Newtype"][newtype]<!-- ignore -->. Wzorzec newtype
+jest również użyteczny do zadań wykraczających poza te, które omówiliśmy do tej pory, w tym
+statycznego wymuszania, że wartości nigdy nie są mylone, oraz wskazywania jednostek
+wartości. Widziałeś przykład użycia newtypes do wskazania jednostek w Listingu
+20-16: Przypomnij sobie, że struktury `Millimeters` i `Meters` opakowywały wartości `u32`
+w newtype. Gdybyśmy napisali funkcję z parametrem typu `Millimeters`, nie
+moglibyśmy skompilować programu, który przypadkowo próbował wywołać tę
+funkcję z wartością typu `Meters` lub zwykłym `u32`.
 
-We can also use the newtype pattern to abstract away some implementation
-details of a type: The new type can expose a public API that is different from
-the API of the private inner type.
+Możemy również użyć wzorca newtype do abstrakcji niektórych szczegółów implementacji
+typu: Nowy typ może ujawnić publiczne API, które różni się od
+API prywatnego typu wewnętrznego.
 
-Newtypes can also hide internal implementation. For example, we could provide a
-`People` type to wrap a `HashMap<i32, String>` that stores a person’s ID
-associated with their name. Code using `People` would only interact with the
-public API we provide, such as a method to add a name string to the `People`
-collection; that code wouldn’t need to know that we assign an `i32` ID to names
-internally. The newtype pattern is a lightweight way to achieve encapsulation
-to hide implementation details, which we discussed in the [“Encapsulation that
-Hides Implementation
-Details”][encapsulation-that-hides-implementation-details]<!-- ignore -->
-section in Chapter 18.
+Newtypes mogą również ukrywać wewnętrzną implementację. Na przykład moglibyśmy dostarczyć
+typ `People` do owinięcia `HashMap<i32, String>`, który przechowuje ID osoby
+powiązane z jej imieniem. Kod używający `People` wchodziłby w interakcję tylko z
+publicznym API, które dostarczamy, takim jak metoda dodawania ciągu imienia do kolekcji `People`;
+ten kod nie musiałby wiedzieć, że wewnętrznie przypisujemy ID `i32` do imion.
+Wzorzec newtype to lekki sposób osiągnięcia enkapsulacji
+do ukrycia szczegółów implementacji, które omówiliśmy w sekcji ["Enkapsulacja, która
+ukrywa szczegóły
+implementacji"][encapsulation-that-hides-implementation-details]<!-- ignore -->
+w Rozdziale 18.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-type-synonyms-with-type-aliases"></a>
 
-### Type Synonyms and Type Aliases
+### Synonimy typów i aliasy typów
 
-Rust provides the ability to declare a _type alias_ to give an existing type
-another name. For this we use the `type` keyword. For example, we can create
-the alias `Kilometers` to `i32` like so:
+Rust zapewnia możliwość deklarowania _aliasu typu_, aby nadać istniejącemu typowi
+inną nazwę. W tym celu używamy słowa kluczowego `type`. Na przykład możemy utworzyć
+alias `Kilometers` do `i32` w ten sposób:
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-04-kilometers-alias/src/main.rs:here}}
 ```
 
-Now the alias `Kilometers` is a _synonym_ for `i32`; unlike the `Millimeters`
-and `Meters` types we created in Listing 20-16, `Kilometers` is not a separate,
-new type. Values that have the type `Kilometers` will be treated the same as
-values of type `i32`:
+Teraz alias `Kilometers` jest _synonimem_ dla `i32`; w przeciwieństwie do typów `Millimeters`
+i `Meters`, które utworzyliśmy w Listingu 20-16, `Kilometers` nie jest oddzielnym,
+nowym typem. Wartości, które mają typ `Kilometers`, będą traktowane tak samo jak
+wartości typu `i32`:
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-04-kilometers-alias/src/main.rs:there}}
 ```
 
-Because `Kilometers` and `i32` are the same type, we can add values of both
-types and can pass `Kilometers` values to functions that take `i32`
-parameters. However, using this method, we don’t get the type-checking benefits
-that we get from the newtype pattern discussed earlier. In other words, if we
-mix up `Kilometers` and `i32` values somewhere, the compiler will not give us
-an error.
+Ponieważ `Kilometers` i `i32` są tym samym typem, możemy dodawać wartości obu
+typów i możemy przekazywać wartości `Kilometers` do funkcji, które przyjmują parametry `i32`.
+Jednak używając tej metody, nie otrzymujemy korzyści ze sprawdzania typów,
+które otrzymujemy ze wzorca newtype omówionego wcześniej. Innymi słowy, jeśli
+pomylimy wartości `Kilometers` i `i32` gdzieś, kompilator nie da nam
+błędu.
 
-The main use case for type synonyms is to reduce repetition. For example, we
-might have a lengthy type like this:
+Głównym przypadkiem użycia dla synonimów typów jest redukcja powtórzeń. Na przykład
+możemy mieć długi typ taki jak ten:
 
 ```rust,ignore
 Box<dyn Fn() + Send + 'static>
 ```
 
-Writing this lengthy type in function signatures and as type annotations all
-over the code can be tiresome and error-prone. Imagine having a project full of
-code like that in Listing 20-25.
+Pisanie tego długiego typu w sygnaturach funkcji i jako adnotacje typów w całym
+kodzie może być męczące i podatne na błędy. Wyobraź sobie projekt pełen
+kodu takiego jak w Listingu 20-25.
 
-<Listing number="20-25" caption="Using a long type in many places">
+<Listing number="20-25" caption="Używanie długiego typu w wielu miejscach">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-25/src/main.rs:here}}
@@ -86,11 +86,11 @@ code like that in Listing 20-25.
 
 </Listing>
 
-A type alias makes this code more manageable by reducing the repetition. In
-Listing 20-26, we’ve introduced an alias named `Thunk` for the verbose type and
-can replace all uses of the type with the shorter alias `Thunk`.
+Alias typu czyni ten kod bardziej zarządzalnym, redukując powtórzenia. W
+Listingu 20-26 wprowadziliśmy alias o nazwie `Thunk` dla rozwlekłego typu i
+możemy zastąpić wszystkie użycia typu krótszym aliasem `Thunk`.
 
-<Listing number="20-26" caption="Introducing a type alias, `Thunk`, to reduce repetition">
+<Listing number="20-26" caption="Wprowadzenie aliasu typu, `Thunk`, aby zredukować powtórzenia">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-26/src/main.rs:here}}
@@ -98,64 +98,64 @@ can replace all uses of the type with the shorter alias `Thunk`.
 
 </Listing>
 
-This code is much easier to read and write! Choosing a meaningful name for a
-type alias can help communicate your intent as well (_thunk_ is a word for code
-to be evaluated at a later time, so it’s an appropriate name for a closure that
-gets stored).
+Ten kod jest znacznie łatwiejszy do odczytania i napisania! Wybór znaczącej nazwy dla
+aliasu typu może pomóc w komunikowaniu twojego zamiaru (_thunk_ to słowo dla kodu,
+który ma być oceniony później, więc jest to odpowiednia nazwa dla domknięcia, które
+jest przechowywane).
 
-Type aliases are also commonly used with the `Result<T, E>` type for reducing
-repetition. Consider the `std::io` module in the standard library. I/O
-operations often return a `Result<T, E>` to handle situations when operations
-fail to work. This library has a `std::io::Error` struct that represents all
-possible I/O errors. Many of the functions in `std::io` will be returning
-`Result<T, E>` where the `E` is `std::io::Error`, such as these functions in
-the `Write` trait:
+Aliasy typów są również powszechnie używane z typem `Result<T, E>` do redukcji
+powtórzeń. Rozważ moduł `std::io` w bibliotece standardowej. Operacje I/O
+często zwracają `Result<T, E>`, aby obsłużyć sytuacje, gdy operacje
+nie działają. Ta biblioteka ma strukturę `std::io::Error`, która reprezentuje wszystkie
+możliwe błędy I/O. Wiele funkcji w `std::io` będzie zwracać
+`Result<T, E>`, gdzie `E` to `std::io::Error`, takie jak te funkcje w
+cesze `Write`:
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-05-write-trait/src/lib.rs}}
 ```
 
-The `Result<..., Error>` is repeated a lot. As such, `std::io` has this type
-alias declaration:
+`Result<..., Error>` jest powtarzane wiele razy. W związku z tym `std::io` ma tę
+deklarację aliasu typu:
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-06-result-alias/src/lib.rs:here}}
 ```
 
-Because this declaration is in the `std::io` module, we can use the fully
-qualified alias `std::io::Result<T>`; that is, a `Result<T, E>` with the `E`
-filled in as `std::io::Error`. The `Write` trait function signatures end up
-looking like this:
+Ponieważ ta deklaracja jest w module `std::io`, możemy użyć w pełni
+kwalifikowanego aliasu `std::io::Result<T>`; to znaczy `Result<T, E>` z `E`
+wypełnionym jako `std::io::Error`. Sygnatury funkcji cechy `Write` kończą się
+wyglądając tak:
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-06-result-alias/src/lib.rs:there}}
 ```
 
-The type alias helps in two ways: It makes code easier to write _and_ it gives
-us a consistent interface across all of `std::io`. Because it’s an alias, it’s
-just another `Result<T, E>`, which means we can use any methods that work on
-`Result<T, E>` with it, as well as special syntax like the `?` operator.
+Alias typu pomaga na dwa sposoby: Ułatwia pisanie kodu _i_ daje
+nam spójny interfejs w całym `std::io`. Ponieważ jest to alias, jest to
+po prostu inny `Result<T, E>`, co oznacza, że możemy używać z nim wszystkich metod, które działają na
+`Result<T, E>`, a także specjalnej składni, takiej jak operator `?`.
 
-### The Never Type That Never Returns
+### Typ Never, który nigdy nie zwraca
 
-Rust has a special type named `!` that’s known in type theory lingo as the
-_empty type_ because it has no values. We prefer to call it the _never type_
-because it stands in the place of the return type when a function will never
-return. Here is an example:
+Rust ma specjalny typ o nazwie `!`, który jest znany w żargonie teorii typów jako
+_typ pusty_, ponieważ nie ma wartości. Wolimy nazywać go _typem never_,
+ponieważ stoi w miejscu typu zwracanego, gdy funkcja nigdy nie
+zwróci. Oto przykład:
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-07-never-type/src/lib.rs:here}}
 ```
 
-This code is read as “the function `bar` returns never.” Functions that return
-never are called _diverging functions_. We can’t create values of the type `!`,
-so `bar` can never possibly return.
+Ten kod jest czytany jako "funkcja `bar` zwraca never." Funkcje, które zwracają
+never, nazywane są _funkcjami rozbieżnymi_. Nie możemy tworzyć wartości typu `!`,
+więc `bar` nigdy nie może zwrócić.
 
-But what use is a type you can never create values for? Recall the code from
-Listing 2-5, part of the number-guessing game; we’ve reproduced a bit of it
-here in Listing 20-27.
+Ale do czego jest typ, dla którego nigdy nie możesz utworzyć wartości? Przypomnij sobie kod z
+Listingu 2-5, część gry zgadywania liczb; odtworzyliśmy trochę z niego
+tutaj w Listingu 20-27.
 
-<Listing number="20-27" caption="A `match` with an arm that ends in `continue`">
+<Listing number="20-27" caption="`match` z ramieniem, które kończy się na `continue`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-05/src/main.rs:ch19}}
@@ -163,138 +163,138 @@ here in Listing 20-27.
 
 </Listing>
 
-At the time, we skipped over some details in this code. In [“The `match`
-Control Flow Construct”][the-match-control-flow-construct]<!-- ignore -->
-section in Chapter 6, we discussed that `match` arms must all return the same
-type. So, for example, the following code doesn’t work:
+W tamtym czasie pominęliśmy niektóre szczegóły w tym kodzie. W sekcji ["Konstrukcja przepływu sterowania
+`match`"][the-match-control-flow-construct]<!-- ignore -->
+w Rozdziale 6 omówiliśmy, że ramiona `match` muszą wszystkie zwracać ten sam
+typ. Więc, na przykład, następujący kod nie działa:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-08-match-arms-different-types/src/main.rs:here}}
 ```
 
-The type of `guess` in this code would have to be an integer _and_ a string,
-and Rust requires that `guess` have only one type. So, what does `continue`
-return? How were we allowed to return a `u32` from one arm and have another arm
-that ends with `continue` in Listing 20-27?
+Typ `guess` w tym kodzie musiałby być liczbą całkowitą _i_ ciągiem znaków,
+a Rust wymaga, aby `guess` miało tylko jeden typ. Więc co zwraca `continue`?
+Jak mogliśmy zwrócić `u32` z jednego ramienia i mieć inne ramię,
+które kończy się na `continue` w Listingu 20-27?
 
-As you might have guessed, `continue` has a `!` value. That is, when Rust
-computes the type of `guess`, it looks at both match arms, the former with a
-value of `u32` and the latter with a `!` value. Because `!` can never have a
-value, Rust decides that the type of `guess` is `u32`.
+Jak mogłeś się domyślić, `continue` ma wartość `!`. To znaczy, gdy Rust
+oblicza typ `guess`, patrzy na oba ramiona match, pierwsze z
+wartością `u32`, a drugie z wartością `!`. Ponieważ `!` nigdy nie może mieć
+wartości, Rust decyduje, że typ `guess` to `u32`.
 
-The formal way of describing this behavior is that expressions of type `!` can
-be coerced into any other type. We’re allowed to end this `match` arm with
-`continue` because `continue` doesn’t return a value; instead, it moves control
-back to the top of the loop, so in the `Err` case, we never assign a value to
+Formalny sposób opisania tego zachowania jest taki, że wyrażenia typu `!` mogą
+być koercjonowane do dowolnego innego typu. Możemy zakończyć to ramię `match`
+`continue`, ponieważ `continue` nie zwraca wartości; zamiast tego przenosi kontrolę
+z powrotem na początek pętli, więc w przypadku `Err` nigdy nie przypisujemy wartości do
 `guess`.
 
-The never type is useful with the `panic!` macro as well. Recall the `unwrap`
-function that we call on `Option<T>` values to produce a value or panic with
-this definition:
+Typ never jest użyteczny również z makrem `panic!`. Przypomnij sobie funkcję `unwrap`,
+którą wywołujemy na wartościach `Option<T>`, aby wyprodukować wartość lub wywołać panikę z
+tą definicją:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-09-unwrap-definition/src/lib.rs:here}}
 ```
 
-In this code, the same thing happens as in the `match` in Listing 20-27: Rust
-sees that `val` has the type `T` and `panic!` has the type `!`, so the result
-of the overall `match` expression is `T`. This code works because `panic!`
-doesn’t produce a value; it ends the program. In the `None` case, we won’t be
-returning a value from `unwrap`, so this code is valid.
+W tym kodzie dzieje się to samo, co w `match` w Listingu 20-27: Rust
+widzi, że `val` ma typ `T`, a `panic!` ma typ `!`, więc wynik
+całego wyrażenia `match` to `T`. Ten kod działa, ponieważ `panic!`
+nie produkuje wartości; kończy program. W przypadku `None` nie będziemy
+zwracać wartości z `unwrap`, więc ten kod jest poprawny.
 
-One final expression that has the type `!` is a loop:
+Jedno ostatnie wyrażenie, które ma typ `!`, to pętla:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-10-loop-returns-never/src/main.rs:here}}
 ```
 
-Here, the loop never ends, so `!` is the value of the expression. However, this
-wouldn’t be true if we included a `break`, because the loop would terminate
-when it got to the `break`.
+Tutaj pętla nigdy się nie kończy, więc `!` jest wartością wyrażenia. Jednak to
+nie byłoby prawdą, gdybyśmy uwzględnili `break`, ponieważ pętla zakończyłaby się,
+gdy dotarłaby do `break`.
 
-### Dynamically Sized Types and the `Sized` Trait
+### Typy o dynamicznym rozmiarze i cecha `Sized`
 
-Rust needs to know certain details about its types, such as how much space to
-allocate for a value of a particular type. This leaves one corner of its type
-system a little confusing at first: the concept of _dynamically sized types_.
-Sometimes referred to as _DSTs_ or _unsized types_, these types let us write
-code using values whose size we can know only at runtime.
+Rust musi znać pewne szczegóły dotyczące swoich typów, takie jak ile miejsca
+przydzielić dla wartości określonego typu. To pozostawia jeden zakątek jego systemu
+typów trochę mylący na początku: koncepcję _typów o dynamicznym rozmiarze_.
+Czasami określanych jako _DST_ lub _typy bez rozmiaru_, te typy pozwalają nam pisać
+kod używający wartości, których rozmiar możemy poznać tylko w czasie wykonywania.
 
-Let’s dig into the details of a dynamically sized type called `str`, which
-we’ve been using throughout the book. That’s right, not `&str`, but `str` on
-its own, is a DST. In many cases, such as when storing text entered by a user,
-we can’t know how long the string is until runtime. That means we can’t create
-a variable of type `str`, nor can we take an argument of type `str`. Consider
-the following code, which does not work:
+Zagłębmy się w szczegóły typu o dynamicznym rozmiarze o nazwie `str`, którego
+używaliśmy przez całą książkę. Zgadza się, nie `&str`, ale `str` sam
+w sobie jest DST. W wielu przypadkach, takich jak przechowywanie tekstu wprowadzonego przez użytkownika,
+nie możemy wiedzieć, jak długi jest ciąg znaków, dopóki nie nastąpi czas wykonywania. To oznacza, że nie możemy utworzyć
+zmiennej typu `str`, ani nie możemy przyjąć argumentu typu `str`. Rozważ
+następujący kod, który nie działa:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-11-cant-create-str/src/main.rs:here}}
 ```
 
-Rust needs to know how much memory to allocate for any value of a particular
-type, and all values of a type must use the same amount of memory. If Rust
-allowed us to write this code, these two `str` values would need to take up the
-same amount of space. But they have different lengths: `s1` needs 12 bytes of
-storage and `s2` needs 15. This is why it’s not possible to create a variable
-holding a dynamically sized type.
+Rust musi wiedzieć, ile pamięci przydzielić dla dowolnej wartości określonego
+typu, a wszystkie wartości typu muszą używać tej samej ilości pamięci. Gdyby Rust
+pozwolił nam napisać ten kod, te dwie wartości `str` musiałyby zajmować
+tę samą ilość miejsca. Ale mają różne długości: `s1` potrzebuje 12 bajtów
+pamięci, a `s2` potrzebuje 15. Dlatego nie jest możliwe utworzenie zmiennej
+przechowującej typ o dynamicznym rozmiarze.
 
-So, what do we do? In this case, you already know the answer: We make the type
-of `s1` and `s2` string slice (`&str`) rather than `str`. Recall from the
-[“String Slices”][string-slices]<!-- ignore --> section in Chapter 4 that the
-slice data structure only stores the starting position and the length of the
-slice. So, although `&T` is a single value that stores the memory address of
-where the `T` is located, a string slice is _two_ values: the address of the
-`str` and its length. As such, we can know the size of a string slice value at
-compile time: It’s twice the length of a `usize`. That is, we always know the
-size of a string slice, no matter how long the string it refers to is. In
-general, this is the way in which dynamically sized types are used in Rust:
-They have an extra bit of metadata that stores the size of the dynamic
-information. The golden rule of dynamically sized types is that we must always
-put values of dynamically sized types behind a pointer of some kind.
+Więc co robimy? W tym przypadku już znasz odpowiedź: Czynimy typ
+`s1` i `s2` wycinkiem ciągu znaków (`&str`) zamiast `str`. Przypomnij sobie z
+sekcji ["Wycinki ciągów znaków"][string-slices]<!-- ignore --> w Rozdziale 4, że
+struktura danych wycinka przechowuje tylko pozycję początkową i długość
+wycinka. Więc, chociaż `&T` jest pojedynczą wartością, która przechowuje adres pamięci,
+gdzie znajduje się `T`, wycinek ciągu znaków to _dwie_ wartości: adres
+`str` i jego długość. W związku z tym możemy znać rozmiar wartości wycinka ciągu znaków w
+czasie kompilacji: To dwukrotność długości `usize`. To znaczy, zawsze znamy
+rozmiar wycinka ciągu znaków, bez względu na to, jak długi jest ciąg znaków, do którego się odnosi. Ogólnie
+rzecz biorąc, w ten sposób typy o dynamicznym rozmiarze są używane w Ruście:
+Mają dodatkowy bit metadanych, który przechowuje rozmiar dynamicznych
+informacji. Złota zasada typów o dynamicznym rozmiarze jest taka, że zawsze musimy
+umieszczać wartości typów o dynamicznym rozmiarze za wskaźnikiem jakiegoś rodzaju.
 
-We can combine `str` with all kinds of pointers: for example, `Box<str>` or
-`Rc<str>`. In fact, you’ve seen this before but with a different dynamically
-sized type: traits. Every trait is a dynamically sized type we can refer to by
-using the name of the trait. In the [“Using Trait Objects to Abstract over
-Shared Behavior”][using-trait-objects-to-abstract-over-shared-behavior]<!--
-ignore --> section in Chapter 18, we mentioned that to use traits as trait
-objects, we must put them behind a pointer, such as `&dyn Trait` or `Box<dyn
-Trait>` (`Rc<dyn Trait>` would work too).
+Możemy łączyć `str` ze wszystkimi rodzajami wskaźników: na przykład `Box<str>` lub
+`Rc<str>`. W rzeczywistości widziałeś to wcześniej, ale z innym typem o dynamicznym
+rozmiarze: cechami. Każda cecha jest typem o dynamicznym rozmiarze, do którego możemy się odnieść,
+używając nazwy cechy. W sekcji ["Używanie obiektów cech do abstrakcji nad
+wspólnym zachowaniem"][using-trait-objects-to-abstract-over-shared-behavior]<!--
+ignore --> w Rozdziale 18 wspomnieliśmy, że aby używać cech jako obiektów cech,
+musimy umieścić je za wskaźnikiem, takim jak `&dyn Trait` lub `Box<dyn
+Trait>` (`Rc<dyn Trait>` również by działało).
 
-To work with DSTs, Rust provides the `Sized` trait to determine whether or not
-a type’s size is known at compile time. This trait is automatically implemented
-for everything whose size is known at compile time. In addition, Rust
-implicitly adds a bound on `Sized` to every generic function. That is, a
-generic function definition like this:
+Aby pracować z DST, Rust dostarcza cechę `Sized`, aby określić, czy
+rozmiar typu jest znany w czasie kompilacji. Ta cecha jest automatycznie implementowana
+dla wszystkiego, czego rozmiar jest znany w czasie kompilacji. Ponadto Rust
+niejawnie dodaje ograniczenie na `Sized` do każdej funkcji generycznej. To znaczy
+definicja funkcji generycznej taka jak ta:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-12-generic-fn-definition/src/lib.rs}}
 ```
 
-is actually treated as though we had written this:
+jest faktycznie traktowana tak, jakbyśmy napisali to:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-13-generic-implicit-sized-bound/src/lib.rs}}
 ```
 
-By default, generic functions will work only on types that have a known size at
-compile time. However, you can use the following special syntax to relax this
-restriction:
+Domyślnie funkcje generyczne będą działać tylko na typach, które mają znany rozmiar w
+czasie kompilacji. Jednak możesz użyć następującej specjalnej składni, aby złagodzić to
+ograniczenie:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-14-generic-maybe-sized/src/lib.rs}}
 ```
 
-A trait bound on `?Sized` means “`T` may or may not be `Sized`,” and this
-notation overrides the default that generic types must have a known size at
-compile time. The `?Trait` syntax with this meaning is only available for
-`Sized`, not any other traits.
+Ograniczenie cechy na `?Sized` oznacza "`T` może, ale nie musi być `Sized`", a ta
+notacja nadpisuje domyślne, że typy generyczne muszą mieć znany rozmiar w
+czasie kompilacji. Składnia `?Trait` z tym znaczeniem jest dostępna tylko dla
+`Sized`, a nie dla żadnych innych cech.
 
-Also note that we switched the type of the `t` parameter from `T` to `&T`.
-Because the type might not be `Sized`, we need to use it behind some kind of
-pointer. In this case, we’ve chosen a reference.
+Zauważ również, że zmieniliśmy typ parametru `t` z `T` na `&T`.
+Ponieważ typ może nie być `Sized`, musimy użyć go za jakimś rodzajem
+wskaźnika. W tym przypadku wybraliśmy referencję.
 
-Next, we’ll talk about functions and closures!
+Następnie porozmawiamy o funkcjach i domknięciach!
 
 [encapsulation-that-hides-implementation-details]: ch18-01-what-is-oo.html#encapsulation-that-hides-implementation-details
 [string-slices]: ch04-03-slices.html#string-slices
